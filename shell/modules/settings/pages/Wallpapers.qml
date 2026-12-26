@@ -29,7 +29,11 @@ Page {
     }
     Group {
         title: "Fuente en línea"; note: "Apagada de serie. Al usarla, tus búsquedas viajan a wallhaven.cc; solo se pide contenido apto."
-        Line { title: "Wallhaven"; hint: "Añade un estante «En línea» a la galería"; Switch { checked: p.c.online; onToggled: v => Config.wallpaper.online = v } }
+        Line { title: "Wallhaven"; hint: "Añade un estante «En línea» a la galería. Puedes buscar en español"; Switch { checked: p.c.online; onToggled: v => Config.wallpaper.online = v } }
         Line { title: "Búsqueda inicial"; on: p.c.online; Field { width: 280 * Theme.k; text: p.c.onlineQuery; onAccepted: t => Config.wallpaper.onlineQuery = t } }
+        Line { title: "Carpeta de descargas"; hint: Paths.pretty(Walls.downloads); on: p.c.online
+            Row { spacing: 8 * Theme.k
+                Button { visible: p.c.downloads !== ""; text: "La de siempre"; kind: "plain"; onClicked: Config.wallpaper.downloads = "" }
+                Button { text: "Elegir"; glyph: "folder"; onClicked: Shell.pick("downloads") } } }
     }
 }

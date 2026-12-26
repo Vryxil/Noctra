@@ -43,13 +43,7 @@ PanelWindow {
         y: w.out ? 0 : (w.top_ ? -w.tall : w.tall); opacity: w.out ? 1 : 0
         Behavior on y { NumberAnimation { duration: Motion.base; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.settle } }
         Behavior on opacity { NumberAnimation { duration: Motion.quick } }
-        // Over windows it needs ground; over the wallpaper only a breath of shade.
-        Rectangle { id: ground; anchors.fill: parent
-            readonly property real o: Config.ui.barOpacity
-            readonly property real near: w.auto_ ? (o < 0.4 ? o * 2.3 : 0.92 + (o - 0.4) * 0.134) : Math.min(1, o * 1.15)
-            readonly property real far: w.auto_ ? (o < 0.4 ? o * 2 : 0.80 + (o - 0.4) * 0.334) : Math.max(0, (o - 0.4) / 0.6)
-            gradient: Gradient {
-            GradientStop { position: w.top_ ? 0 : 1; color: Theme.alpha(Theme.abyss, ground.near) } GradientStop { position: w.top_ ? 1 : 0; color: Theme.alpha(Theme.abyss, ground.far) } } }
+        BarGround { anchors.fill: parent; top_: w.top_; over: w.auto_ }
 
         // --- where ----------------------------------------------------------------------------------
         Row {

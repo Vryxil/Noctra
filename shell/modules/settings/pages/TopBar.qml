@@ -1,0 +1,33 @@
+import QtQuick
+import qs.core
+import qs.design
+import qs.components
+import qs.services
+import qs.modules.settings
+
+Page {
+    id: p
+    // Ajustes covers the real one, so this is how it will look over your wallpaper.
+    Item {
+        id: look
+        width: parent?.width ?? 0; height: 190 * Theme.k
+        readonly property bool up: Config.ui.barSide !== "abajo"
+        Photo { anchors.fill: parent; radius: Theme.r; source: Paths.url(Walls.current); centre: Qt.point(0.5, look.up ? 0 : 1) }
+        Item {
+            x: 0; y: look.up ? 0 : parent.height - height; width: parent.width; height: 48 * Theme.k; clip: true
+            opacity: Config.ui.bar === "oculta" ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Motion.base } }
+            BarGround { width: parent.width; height: parent.height + radius; y: look.up ? 0 : -radius; radius: Theme.r; top_: look.up }
+            Rectangle { x: 16 * Theme.k; anchors.verticalCenter: parent.verticalCenter; width: 40 * Theme.k; height: 26 * Theme.k; radius: height / 2; color: Theme.ink; Txt { anchors.centerIn: parent; text: "1"; color: Theme.abyss; weight: 640 } }
+            Txt { anchors.centerIn: parent; text: Qt.formatTime(new Date(), "HH:mm"); weight: 620 }
+            Row { anchors { right: parent.right; rightMargin: 20 * Theme.k; verticalCenter: parent.verticalCenter } spacing: 12 * Theme.k
+                Repeater { model: ["wifi", "speaker"]; Glyph { required property string modelData; name: modelData; size: 18 * Theme.k; color: Theme.ink } } }
+        }
+        Txt { anchors.centerIn: parent; visible: Config.ui.bar === "oculta"; text: "Sin panel"; tone: 1 }
+    }
+    Group {
+        Line { title: "Presencia"; hint: ({ fija: "Siempre a la vista, reserva su espacio", auto: "Aparece al llevar el puntero al borde", oculta: "Solo atajos de teclado" })[Config.ui.bar]; Tabs { options: [{ id: "fija", text: "Fija" }, { id: "auto", text: "Al acercarme" }, { id: "oculta", text: "Oculta" }]; value: Config.ui.bar; onPicked: v => Config.ui.bar = v } }
+        Line { title: "Lugar"; on: Config.ui.bar !== "oculta"; Tabs { options: [{ id: "arriba", text: "Arriba" }, { id: "abajo", text: "Abajo" }]; value: Config.ui.barSide; onPicked: v => Config.ui.barSide = v } }
+        Range { title: "Opacidad"; on: Config.ui.bar !== "oculta"; hint: value < 0.02 ? "Solo el texto sobre el fondo" : value > 0.98 ? "Un panel sólido" : "Cuánto se oscurece el fondo bajo el panel"; value: Config.ui.barOpacity
+            onMoved: v => Config.ui.barOpacity = Math.round(v * 100) / 100 }
+    }
+}

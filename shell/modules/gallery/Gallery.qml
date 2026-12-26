@@ -32,10 +32,40 @@ FocusScope {
     function step(d) { if (list.length) index = Math.max(0, Math.min(list.length - 1, index + d)) }
     // Choosing is leaving: the change is meant to be watched on the desktop.
     property bool leaving: false
-    function use() { if (!item) return; if (online) { leaving = true; Walls.download(item) } else { Walls.apply(item.path, monitor); Shell.close() } }
-    Connections { target: Walls; function onApplied() { if (g.leaving) Shell.close() } function onFetchingChanged() { if (!Walls.fetching && Walls.remoteState) g.leaving = false } }
+    function use() { if (!item || Walls.fetching) return; if (online) { leaving = true; Walls.download(item, monitor) } else { Walls.apply(item.path, monitor); Shell.close() } }
+    Connections { target: Walls; function onApplied() { if (g.leaving) Shell.close() } function onTroubleChanged() { if (Walls.trouble) g.leaving = false } function onFound() { g.index = 0; Qt.callLater(front) } }
+    // The views follow what they had in front when the list changes under them.
+    function front() { walk.currentIndex = Qt.binding(() => g.index); walk.positionViewAtIndex(g.index, PathView.Center); idx.positionViewAtBeginning() }
     onListChanged: if (index >= list.length) index = Math.max(0, list.length - 1)
-    onShelfChanged: { index = 0; if (online && !Walls.remote.length) Walls.search(Config.wallpaper.onlineQuery) }
+    onShelfChanged: Qt.callLater(enter)      // once `online` has followed
+    function enter() {
+        index = 0; soon.stop()
+        find.text = online ? (Walls.asked === Config.wallpaper.onlineQuery ? "" : Walls.asked) : query
+        if (!online) { forceActiveFocus(); return }
+        find.input.forceActiveFocus(); find.input.selectAll()
+        Walls.search(find.text)
+    }
+    onIndexChanged: if (online && index > list.length - 9) Walls.more()
+    // Online, writing is searching, wherever the focus is; the arrows walk what was found.
+    Timer { id: soon; interval: 480; onTriggered: Walls.search(find.text) }
+    function typed(e) {
+        if (!online || e.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) return
+        const back = e.key === Qt.Key_Backspace
+        if (!back && !(e.text > " " && e.key !== Qt.Key_Delete && e.key !== Qt.Key_Escape)) return
+        find.input.forceActiveFocus(); find.input.deselect(); find.input.cursorPosition = find.text.length
+        find.text = back ? find.text.slice(0, -1) : find.text + e.text
+        soon.restart(); e.accepted = true
+    }
+    function walked(e) {
+        if (!online || e.modifiers & ~Qt.KeypadModifier) return
+        if (e.key === Qt.Key_Left) step(-1); else if (e.key === Qt.Key_Right) step(1)
+        else if (e.key === Qt.Key_Up) mode === "indice" ? step(-idx.columns) : (mode = "indice")
+        else if (e.key === Qt.Key_Down) { if (mode === "indice") step(idx.columns) }
+        // Return asks; it only takes a picture once you have walked to one.
+        else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { if (index > 0 && !soon.running && !Walls.searching) use(); else { soon.stop(); Walls.search(find.text); forceActiveFocus() } }
+        else return
+        e.accepted = true
+    }
     Component.onCompleted: { const i = Walls.items.findIndex(x => x.path === Walls.current); index = Math.max(0, i); show.start() }
     onItemChanged: show.restart()
     Timer { id: show; interval: 130; onTriggered: { g.tone = null; if (!g.item) return; room.go(g.item); if (!g.online) { const it = g.item; Walls.preview(it.path, p => { if (g.item === it) g.tone = p }) } } }
@@ -44,13 +74,18 @@ FocusScope {
     Keys.onRightPressed: step(1)
     Keys.onUpPressed: mode === "indice" ? step(-idx.columns) : (mode = "indice")
     Keys.onDownPressed: if (mode === "indice") step(idx.columns)
-    Keys.onReturnPressed: use()
+    Keys.onReturnPressed: online && !list.length ? Walls.again() : use()
     Keys.onPressed: e => {
-        if (e.key === Qt.Key_F && item) { Walls.toggleFavorite(item.path); e.accepted = true }
+        typed(e)
+        if (e.accepted) return
+        if (e.key === Qt.Key_F && item && !online) { Walls.toggleFavorite(item.path); e.accepted = true }
         else if (e.key === Qt.Key_Space) { mode = mode === "paseo" ? "indice" : "paseo"; e.accepted = true }
         else if (e.key === Qt.Key_Slash) { find.input.forceActiveFocus(); e.accepted = true }
         else if (e.key === Qt.Key_Escape && tuning) { tuning = false; e.accepted = true }
     }
+
+    // New pages join the end without disturbing what is on screen.
+    ScriptModel { id: far; values: g.online ? Walls.remote : []; objectProp: "id" }
 
     // --- the room --------------------------------------------------------------------
     Item {
@@ -111,12 +146,26 @@ FocusScope {
                     }
                 }
             }
+            Tabs { visible: g.online; anchors.verticalCenter: parent.verticalCenter; boxed: false
+                options: [{ id: "111", text: "Todo" }, { id: "100", text: "General" }, { id: "010", text: "Anime" }, { id: "001", text: "Personas" }]; value: Config.wallpaper.onlineKind; onPicked: id => { Config.wallpaper.onlineKind = id; find.input.forceActiveFocus() } }
             Field { id: find; width: 260 * g.k; glyph: "search"; placeholder: g.online ? "Buscar en Wallhaven" : "Buscar por nombre o carpeta"
-                onEdited: t => { if (!g.online) g.query = t }
-                onAccepted: t => { if (g.online) Walls.search(t); g.forceActiveFocus() } }
+                input.Keys.onPressed: e => g.walked(e)
+                onEdited: t => { if (g.online) soon.restart(); else g.query = t }
+                onAccepted: g.forceActiveFocus() }
             Button { glyph: g.mode === "paseo" ? "apps" : "layers"; text: g.mode === "paseo" ? "Ver todos" : "Paseo"; onClicked: g.mode = g.mode === "paseo" ? "indice" : "paseo" }
             Button { glyph: "plus"; text: "Añadir"; onClicked: Shell.pick("images") }
         }
+    }
+
+    // What was asked and how it went, under the words themselves.
+    Row {
+        z: 4; visible: g.online && !g.tuning && (g.list.length > 0 || Walls.searching)
+        anchors { right: parent.right; rightMargin: g.mx } y: 106 * g.k; height: 30 * g.k; spacing: 12 * g.k; layoutDirection: Qt.RightToLeft
+        Txt { anchors.verticalCenter: parent.verticalCenter; tone: Walls.trouble ? 0 : 1
+            text: Walls.trouble || (Walls.fetching ? "Descargando en " + Paths.pretty(Walls.downloads) : Walls.searching && !Walls.sought ? "Buscando «" + Walls.asked + "»"
+                : Walls.remoteTotal.toLocaleString(Qt.locale("es_ES"), "f", 0) + (Walls.remoteTotal === 1 ? " resultado de «" : " resultados de «") + (Walls.sought.replace(/ \| /g, " o ") || Walls.asked) + "»") }
+        Button { anchors.verticalCenter: parent.verticalCenter; visible: Walls.translated && !Walls.trouble; kind: "plain"; size: 30 * g.k; text: "Buscar «" + Walls.asked + "» tal cual"; onClicked: Walls.search(Walls.asked, true) }
+        Button { anchors.verticalCenter: parent.verticalCenter; visible: Walls.trouble !== "" && !Walls.fetching; kind: "plain"; size: 30 * g.k; text: "Reintentar"; onClicked: Walls.again() }
     }
 
     // --- what you are looking at -------------------------------------------------------------
@@ -127,7 +176,7 @@ FocusScope {
         Column {
             id: info
             width: parent.width; spacing: 16 * g.k
-            Txt { text: { const n = String(g.item?.name ?? g.item?.id ?? "").replace(/[-_]+/g, " "); return n ? n[0].toUpperCase() + n.slice(1) : "" } width: parent.width; size: Math.round((text.length > 22 ? 64 : 116) * g.k); weight: 620; font.letterSpacing: -size * 0.04; lineHeight: 0.9; maximumLineCount: 2; wrapMode: Text.WordWrap }
+            Txt { text: { const n = String(g.online ? Walls.asked : g.item?.name ?? "").replace(/[-_]+/g, " "); return n ? n[0].toUpperCase() + n.slice(1) : "" } width: parent.width; size: Math.round((text.length > 22 ? 64 : 116) * g.k); weight: 620; font.letterSpacing: -size * 0.04; lineHeight: 0.9; maximumLineCount: 2; wrapMode: Text.WordWrap }
             Txt { size: Type.lead; tone: 1; width: parent.width
                 text: !g.item ? "" : g.item.w + " × " + g.item.h + (g.item.folder ? "   ·   " + (g.item.folder.startsWith(Paths.wallpapers) || g.item.folder.includes("/noctra/") ? "Original de NOCTRA" : Paths.pretty(g.item.folder)) : "") + (g.item.path === Walls.current ? "   ·   En uso" : "") }
             Row {
@@ -188,7 +237,7 @@ FocusScope {
         PathView {
             id: walk
             anchors.fill: parent
-            model: g.list
+            model: g.online ? far : g.list
             currentIndex: g.index
             onCurrentIndexChanged: if (currentIndex !== g.index) g.index = currentIndex
             preferredHighlightBegin: 0.5; preferredHighlightEnd: 0.5; highlightRangeMode: PathView.StrictlyEnforceRange
@@ -234,10 +283,11 @@ FocusScope {
         GridView {
             id: idx
             readonly property int columns: Math.max(2, Math.round(width / (420 * g.k)))
-            anchors.fill: parent; clip: true; model: g.mode === "indice" ? g.list : []
+            anchors.fill: parent; clip: true; model: g.mode !== "indice" ? [] : g.online ? far : g.list
             cellWidth: Math.floor(width / columns); cellHeight: Math.round(cellWidth * 0.5625 + 8 * g.k)
             currentIndex: g.index; boundsBehavior: Flickable.StopAtBounds; bottomMargin: 40 * g.k
             onCurrentIndexChanged: positionViewAtIndex(currentIndex, GridView.Contain)
+            onContentYChanged: if (g.online && g.mode === "indice" && contentY > contentHeight - 2 * height) Walls.more()
             delegate: Item {
                 id: cell
                 required property var modelData
@@ -246,7 +296,7 @@ FocusScope {
                 width: idx.cellWidth; height: idx.cellHeight
                 Photo { anchors.fill: parent; anchors.margins: (cell.on ? 2 : 8) * g.k; radius: Theme.r; source: g.online ? cell.modelData.thumb : Paths.url(cell.modelData.thumb || cell.modelData.path); decode: 640; dim: cell.on || ch.containsMouse ? 0 : 0.28; zoom: ch.containsMouse ? 1.04 : 1; fade: cell.on || ch.containsMouse ? 0.75 : 0
                     Behavior on dim { NumberAnimation { duration: Motion.base } } Behavior on zoom { NumberAnimation { duration: Motion.slow; easing.type: Easing.OutCubic } } Behavior on anchors.margins { NumberAnimation { duration: Motion.quick; easing.type: Easing.OutCubic } } }
-                Txt { visible: cell.on || ch.containsMouse; text: cell.modelData.name ?? cell.modelData.id; size: Type.lead; weight: 560; anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 26 * g.k } }
+                Txt { visible: cell.on || ch.containsMouse; text: cell.modelData.name ?? cell.modelData.w + " × " + cell.modelData.h; size: Type.lead; weight: 560; anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 26 * g.k } }
                 Tap { id: ch; anchors.fill: parent; onClicked: { g.index = cell.index; g.mode = "paseo" } onDoubleClicked: { g.index = cell.index; g.use() } }
             }
         }
@@ -273,8 +323,8 @@ FocusScope {
         order: 2; depth: 0.3; x: g.mx; y: g.height * 0.34; width: 900 * g.k; height: 200 * g.k
         Column {
             spacing: 14 * g.k
-            Txt { text: g.shelf === "favoritos" ? "Aún no hay favoritos" : g.online ? (Walls.remoteState || "Busca algo") : "Nada con ese nombre"; size: Type.display1; weight: 600 }
-            Txt { text: g.shelf === "favoritos" ? "Pulsa F sobre un fondo para guardarlo aquí." : g.online ? "Los resultados llegan de wallhaven.cc, solo contenido apto." : "Prueba otra búsqueda o añade imágenes."; size: Type.lead; tone: 1 }
+            Txt { text: g.shelf === "favoritos" ? "Aún no hay favoritos" : g.online ? (Walls.searching ? "Buscando" : Walls.remoteState || "Escribe para buscar") : "Nada con ese nombre"; size: Type.display1; weight: 600 }
+            Txt { text: g.shelf === "favoritos" ? "Pulsa F sobre un fondo para guardarlo aquí." : g.online ? (Walls.trouble ? "Pulsa Intro para reintentarlo." : Walls.remoteState && !Walls.searching ? "Prueba con menos palabras o con otra categoría." : "Los resultados llegan de wallhaven.cc, solo contenido apto.") : "Prueba otra búsqueda o añade imágenes."; size: Type.lead; tone: 1 }
         }
     }
 }

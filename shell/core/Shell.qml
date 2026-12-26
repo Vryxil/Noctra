@@ -12,7 +12,7 @@ Singleton {
     property string settingsPage: "pantallas"
     property var intent: ({})             // e.g. { page: "audio" } for the settings module
     property string seed: ""              // typed before the search was there to hear it
-    signal pick(string kind)              // "images", "folder" or "captures", handled on the desktop
+    signal pick(string kind)              // "images", "folder", "captures" or "downloads", handled on the desktop
     property ShellScreen screen: Quickshell.screens[0] ?? null
     property bool locked: false
     property bool secure: false
@@ -42,7 +42,8 @@ Singleton {
         { id: "color", text: "Color", about: "La paleta sale del fondo de pantalla. Aquí decides cuánto.", words: "tema paleta acento oscuro claro contraste kitty dolphin sddm" },
         { id: "fondos", text: "Fondos", about: "Dónde buscar, cómo encajar y cuándo cambiar.", words: "wallpaper carpeta rotación transición wallhaven encaje originales ocultar" },
         { id: "letra", text: "Letra e iconos", about: "La voz escrita del sistema y el aspecto de tus archivos.", words: "fuente tipografía iconos papirus carpeta tamaño escala interfaz" },
-        { id: "movimiento", text: "Movimiento", about: "Profundidad, transparencia y ritmo.", words: "animaciones transparencia efectos cristal barra 3d reducir opacidad panel superior" },
+        { id: "movimiento", text: "Movimiento", about: "Profundidad, transparencia y ritmo.", words: "animaciones transparencia efectos cristal 3d reducir ritmo segundos semana lunes" },
+        { id: "panel", text: "Panel superior", about: "Cuánto se ve, dónde está y cuándo aparece.", words: "barra opacidad transparencia transparente arriba abajo ocultar automático panel superior reloj" },
         { id: "atajos", text: "Atajos", about: "Todo lo que se abre sin tocar el ratón.", words: "teclado teclas combinaciones super shortcuts recordar" },
         { id: "aplicaciones", text: "Aplicaciones", about: "Con qué se abre cada cosa.", words: "predeterminadas navegador correo archivos terminal editor texto imágenes fotos vídeo música pdf comprimidos abrir con por defecto" },
         { id: "avisos", text: "Avisos", about: "Qué te interrumpe y cómo suena.", words: "notificaciones sonidos no molestar silenciar duración pantalla completa" },

@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import qs.core
 import qs.design
+import "words.js" as Words
 
 // Wallpaper library, assignment, rotation, and the palette pipeline.
 Singleton {
@@ -85,7 +86,7 @@ Singleton {
     Timer { id: later; interval: 120; onTriggered: root.retheme() }
 
     // --- library ------------------------------------------------------------
-    function scan() { scanning = true; Engine.call("library.scan", { dirs: [Paths.wallpapers, ...Config.wallpaper.dirs] }, r => root.dirs = r.dirs) }
+    function scan() { scanning = true; Engine.call("library.scan", { dirs: [Paths.wallpapers, ...Config.wallpaper.dirs, ...(Config.wallpaper.online || Config.wallpaper.downloads ? [downloads] : [])] }, r => root.dirs = r.dirs) }
     function importFiles(files) { Engine.call("library.import", { files: files, dest: Config.wallpaper.dirs[0] ?? "~/Pictures/Wallpapers" }, l => { root.scan(); if (l.length) root.apply(l[0], "") }) }
     function isFavorite(p) { return Config.wallpaper.favorites.includes(p) }
     function toggleFavorite(p) { const f = [...Config.wallpaper.favorites]; const i = f.indexOf(p); i < 0 ? f.push(p) : f.splice(i, 1); Config.wallpaper.favorites = f }
@@ -132,31 +133,84 @@ Singleton {
 
     // --- optional online source (wallhaven.cc, SFW only) ----------------------
     property var remote: []
-    property string remoteState: ""
+    property string remoteState: ""       // what to tell when there is nothing to look at
+    property string trouble: ""           // the last thing that went wrong
+    property bool searching: false
+    property string asked: ""             // as it was typed
+    property string sought: ""            // the words that found something
+    property int remoteTotal: 0
     property string fetching: ""
-    function search(q) {
+    property string fetched: ""           // for which screen
+    property var lost: null               // the picture that could not be downloaded
+    readonly property string downloads: Config.wallpaper.downloads || Config.wallpaper.dirs[0] || "~/Pictures/Wallpapers"
+    readonly property bool translated: sought !== "" && sought !== asked && !_literal && Words.english(asked) !== asked
+    signal found()
+    property var _ways: []                // still to ask, see words.js
+    property string _way: ""
+    property int _next: 1
+    property bool _more: false
+    property bool _literal: false
+    property var _call: null
+
+    function search(text, literal) {
         if (!Config.wallpaper.online) return
-        remoteState = "buscando"
-        const base = Quickshell.env("NOCTRA_WALLHAVEN") || "https://wallhaven.cc"
-        const x = new XMLHttpRequest()
+        const t = (text || "").trim() || Config.wallpaper.onlineQuery
+        if (t === asked && !!literal === _literal && (searching || remote.length) && !trouble) return
+        _stop()
+        asked = t; _literal = !!literal; _ways = Words.ways(t, _literal); _more = false; trouble = ""; lost = null; sought = ""
+        _open(true)
+    }
+    function again() { if (lost) { download(lost, fetched); return } const t = asked; asked = ""; search(t, _literal) }
+    // The next page and, past the last one, the next way of asking. "Any word" is a last resort, not a tail.
+    function more() { if (searching || (trouble && !lost) || !remote.length) return; if (_more) _ask(false); else if (_ways.length && !_ways[0].includes(" | ")) _open(false) }
+    function _open(first) { _way = _ways[0]; _ways = _ways.slice(1); _next = 1; _ask(first) }
+    function _stop() { wait.stop(); late.stop(); const x = _call; _call = null; if (x) x.abort(); searching = false }
+    function _fail(first, why) { searching = false; trouble = why; if (first) { remote = []; remoteState = why } }
+    function _ask(first) {
+        const base = Quickshell.env("NOCTRA_WALLHAVEN") || "https://wallhaven.cc", x = new XMLHttpRequest()
+        _call = x; searching = true
+        late.first = first; late.restart()
         x.onreadystatechange = () => {
-            if (x.readyState !== XMLHttpRequest.DONE) return
-            if (x.status !== 200) { root.remoteState = "wallhaven no responde" + (x.status ? " (" + x.status + ")" : ""); return }
-            try {
-                root.remote = JSON.parse(x.responseText).data.map(w => ({ id: w.id, path: w.path, thumb: w.thumbs.large, w: w.dimension_x, h: w.dimension_y, colors: w.colors }))
-                root.remoteState = root.remote.length ? "" : "sin resultados"
-            } catch (e) { root.remoteState = "respuesta inesperada" }
+            if (x.readyState !== XMLHttpRequest.DONE || root._call !== x) return     // a newer question is on its way
+            root._call = null; late.stop()
+            if (x.status === 429) { root._fail(first, "Wallhaven pide una pausa"); wait.restart(); return }
+            if (x.status !== 200) { root._fail(first, x.status ? "Wallhaven no responde (" + x.status + ")" : "Sin conexión con wallhaven.cc"); return }
+            let r
+            try { r = JSON.parse(x.responseText); r.data.length } catch (e) { root._fail(first, "Wallhaven respondió algo inesperado"); return }
+            const have = first ? [] : root.remote, ids = new Set(have.map(w => w.id))
+            const l = r.data.filter(w => !ids.has(w.id)).map(w => ({ id: w.id, path: w.path, thumb: w.thumbs.large, w: w.dimension_x, h: w.dimension_y, colors: w.colors }))
+            root._more = r.meta.current_page < r.meta.last_page
+            root._next = r.meta.current_page + 1
+            if (l.length && !root.sought) { root.sought = root._way; root.remoteTotal = r.meta.total }
+            if (first && !l.length && (root._more || root._ways.length)) { root._more ? root._ask(true) : root._open(true); return }
+            root.searching = false
+            root.remote = have.concat(l)
+            root.remoteState = root.remote.length ? "" : "Nada con esas palabras"
+            if (first) root.found()
+            if (root.remote.length < 12) root.more()
         }
-        x.open("GET", base + "/api/v1/search?purity=100&categories=100&sorting=relevance&atleast=1920x1080&q=" + encodeURIComponent(q || Config.wallpaper.onlineQuery))
+        x.open("GET", base + "/api/v1/search?purity=100&categories=" + Config.wallpaper.onlineKind + "&sorting=relevance&atleast=1920x1080&ratios=landscape&page=" + _next + "&q=" + encodeURIComponent(_way))
         x.send()
     }
-    function download(w) {
+    Timer { id: late; property bool first; interval: 15000; onTriggered: { root._stop(); root._fail(first, "Wallhaven tarda demasiado") } }
+    Timer { id: wait; interval: 15000; onTriggered: root.again() }
+    Connections {
+        target: Config.wallpaper
+        function onOnlineKindChanged() { root.lost = null; if (root.asked) root.again() }
+        function onDownloadsChanged() { if (Engine.online) root.scan() }
+        function onOnlineChanged() { if (!Config.wallpaper.online) { root._stop(); root.remote = []; root.asked = ""; root.trouble = "" } if (Engine.online) root.scan() }
+    }
+    function download(w, screen) {
         if (dl.running) return
-        fetching = w.id
-        const dir = (Config.wallpaper.dirs[0] ?? "~/Pictures/Wallpapers").replace(/^~/, Paths.home)
+        fetching = w.id; fetched = screen || ""; trouble = ""; lost = w
+        const dir = downloads.replace(/^~/, Paths.home)
         dl.target = dir + "/wallhaven-" + w.id + "." + w.path.split(".").pop().replace(/[^a-z]/g, "")
-        dl.command = ["sh", "-c", 'mkdir -p "$1" && curl -fsSL --max-filesize 60000000 --max-time 90 -o "$2.part" -- "$3" && mv "$2.part" "$2"', "sh", dir, dl.target, w.path]
+        dl.command = ["sh", "-c", 'mkdir -p "$1" && [ -w "$1" ] || exit 77; [ -s "$2" ] && exit 0; curl -fsSL --max-filesize 60000000 --max-time 90 -o "$2.part" -- "$3" && mv "$2.part" "$2" || { rm -f "$2.part"; exit 1; }', "sh", dir, dl.target, w.path]
         dl.running = true
     }
-    Process { id: dl; property string target; onExited: c => { root.fetching = ""; if (c === 0) { root.scan(); root.apply(target, "") } else root.remoteState = "descarga fallida" } }
+    Process { id: dl; property string target; onExited: c => {
+        root.fetching = ""
+        if (c === 0) { root.lost = null; root.scan(); root.apply(target, root.fetched) }
+        else root.trouble = c === 77 ? "No se puede escribir en " + root.downloads : "No se pudo descargar"
+    } }
 }

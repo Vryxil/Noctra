@@ -64,7 +64,7 @@ version)  cat "$NOCTRA_ROOT/VERSION" ;;
 *) cat <<'H'
 noctra start | stop | restart | log | status | doctor | version
 noctra open MÓDULO        dashboard, launcher, notifications, player, clipboard, wallpapers, performance, power, settings
-noctra page settings PÁG  pantallas, sonido, red, bluetooth, touchpad, color, fondos, letra, movimiento, atajos, aplicaciones, avisos, portapapeles, capturas, energia, sistema
+noctra page settings PÁG  pantallas, sonido, red, bluetooth, touchpad, color, fondos, letra, movimiento, panel, atajos, aplicaciones, avisos, portapapeles, capturas, energia, sistema
 noctra shot [sector|ventana|pantalla]
 noctra lock | session | close
 noctra wallpaper RUTA | next | random

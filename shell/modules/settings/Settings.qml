@@ -26,6 +26,7 @@ FocusScope {
         color: Config.theme.locked ? "Paleta " + Config.theme.locked : "Sigue al fondo",
         fondos: Walls.items.length + " en la biblioteca",
         letra: Type.text,
+        panel: ({ fija: "Opacidad al " + Math.round(Config.ui.barOpacity * 100) + " %", auto: "Aparece en el borde", oculta: "Oculto" })[Config.ui.bar],
         movimiento: ({ completo: "Efectos completos", equilibrado: "Equilibrado", reducido: "Efectos reducidos" })[Config.ui.effects],
         aplicaciones: "Navegador, correo, vídeo…",
         atajos: Binds.list.length ? Binds.list.length + " en uso" : "Teclas y qué hacen",
@@ -39,7 +40,7 @@ FocusScope {
     function norm(t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") }
     readonly property var shown: query ? index.filter(p => norm(p.text + " " + p.words).includes(norm(query))) : index
     readonly property var entry: index.find(p => p.id === page) ?? index[0]
-    readonly property var pages: ({ pantallas: cDisplays, sonido: cSound, red: cNetwork, bluetooth: cBlue, touchpad: cTouch, color: cColor, fondos: cWalls, letra: cType, movimiento: cMotion, avisos: cNotices, atajos: cKeys, aplicaciones: cDefaults, portapapeles: cClips, capturas: cShots, energia: cEnergy, sistema: cSystem })
+    readonly property var pages: ({ pantallas: cDisplays, sonido: cSound, red: cNetwork, bluetooth: cBlue, touchpad: cTouch, color: cColor, fondos: cWalls, letra: cType, movimiento: cMotion, avisos: cNotices, atajos: cKeys, panel: cBar, aplicaciones: cDefaults, portapapeles: cClips, capturas: cShots, energia: cEnergy, sistema: cSystem })
     Component { id: cDisplays; Displays {} }
     Component { id: cShots; Captures {} }
     Component { id: cSound; Sound {} }
@@ -52,6 +53,7 @@ FocusScope {
     Component { id: cMotion; Movement {} }
     Component { id: cNotices; Alerts {} }
     Component { id: cKeys; Shortcuts {} }
+    Component { id: cBar; TopBar {} }
     Component { id: cDefaults; Defaults {} }
     Component { id: cClips; Memory {} }
     Component { id: cEnergy; Rest {} }

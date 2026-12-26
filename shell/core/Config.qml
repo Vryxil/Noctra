@@ -96,6 +96,8 @@ Singleton {
             property bool hideOwn: false             // leave NOCTRA's originals out of the library
             property bool online: false
             property string onlineQuery: "minimal architecture"
+            property string onlineKind: "111"        // general, anime and people, as Wallhaven writes it
+            property string downloads: ""            // "" = the first folder of the library
         }
         property JsonObject files: JsonObject {
             property string view: "mosaico"          // mosaico | lista
