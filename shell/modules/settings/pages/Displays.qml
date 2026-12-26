@@ -20,7 +20,17 @@ Page {
 
     function set(o) { const d = Object.assign({}, draft); d[mon.name] = Object.assign({}, cfg, o); draft = d }
     function size(m) { return String(m ?? "").split("@")[0] }
-    readonly property var modes: { const o = {}; for (const m of mon?.availableModes ?? []) { const [s, r] = m.replace("Hz", "").split("@"); (o[s] = o[s] ?? []).push(r) } for (const s in o) o[s].sort((a, b) => b - a); return o }
+    // Monitors announce the same rate several times: other timings, or 59.94 next to 60.
+    // One entry each, the one closest to the round number.
+    readonly property var modes: {
+        const o = {}, off = r => Math.abs(r - Math.round(r))
+        for (const m of mon?.availableModes ?? []) {
+            const [s, r] = m.replace("Hz", "").split("@"), l = o[s] = o[s] ?? [], i = l.findIndex(x => Math.round(x) === Math.round(r))
+            if (i < 0) l.push(r); else if (off(r) < off(l[i])) l[i] = r
+        }
+        for (const s in o) o[s].sort((a, b) => b - a)
+        return o
+    }
     // A new resolution keeps the refresh rate when it can, and never drops below the best one under it.
     function rate(s) { const now = parseFloat(String(cfg?.mode).split("@")[1]) || 60; return modes[s].find(r => parseFloat(r) <= now + 0.5) ?? modes[s][modes[s].length - 1] }
     readonly property var scales: {
@@ -104,8 +114,8 @@ Page {
         title: p.cap?.model || p.mon?.model || p.mon?.name || ""
         Select { title: "Resolución"; value: p.cfg ? p.size(p.cfg.mode) : ""; options: Object.keys(p.modes).map(s => ({ id: s, text: s.replace("x", " × "), note: s === Object.keys(p.modes)[0] ? "nativa" : "" }))
             onPicked: s => p.set({ mode: s + "@" + p.rate(s), scale: 1 }) }
-        Select { title: "Frecuencia"; value: { const r = parseFloat(String(p.cfg?.mode).split("@")[1]); return (p.modes[p.size(p.cfg?.mode)] ?? []).find(x => Math.abs(parseFloat(x) - r) < 0.02) ?? "" }
-            options: (p.modes[p.size(p.cfg?.mode)] ?? []).map(r => ({ id: r, text: Math.round(parseFloat(r) * 100) / 100 + " Hz" })); onPicked: r => p.set({ mode: p.size(p.cfg.mode) + "@" + r }) }
+        Select { title: "Frecuencia"; value: { const r = parseFloat(String(p.cfg?.mode).split("@")[1]); return (p.modes[p.size(p.cfg?.mode)] ?? []).find(x => Math.round(x) === Math.round(r)) ?? "" }
+            options: (p.modes[p.size(p.cfg?.mode)] ?? []).map(r => ({ id: r, text: Math.round(r) + " Hz" })); onPicked: r => p.set({ mode: p.size(p.cfg.mode) + "@" + r }) }
         Line { title: "Escala"; hint: "Solo las que dan píxeles enteros en esta resolución"
             below: Tabs { options: p.scales.map(s => ({ id: s, text: Math.round(s * 100) + " %" })); value: p.scales.find(s => Math.abs(s - (p.cfg?.scale ?? 1)) < 0.01); onPicked: s => p.set({ scale: s }) } }
         Line { title: "Orientación"; Tabs { options: [{ id: 0, text: "Horizontal" }, { id: 1, text: "90°" }, { id: 2, text: "180°" }, { id: 3, text: "270°" }]; value: p.cfg?.transform ?? 0; onPicked: v => p.set({ transform: v }) } }
@@ -156,7 +166,7 @@ Page {
                 component Fact: Column { property string t; property string v; visible: v !== ""; width: parent.width; spacing: 1
                     Txt { text: parent.t; size: Type.caption; tone: 2 } Txt { text: parent.v; width: parent.width; wrapMode: Text.WordWrap } }
                 Txt { text: "Qué admite"; size: Type.lead; weight: 580 }
-                Fact { t: "Modos disponibles"; v: p.mon?.availableModes ? p.mon.availableModes.length + "" : "" }
+                Fact { t: "Modos disponibles"; v: { const n = Object.values(p.modes).reduce((t, l) => t + l.length, 0); return n ? n + "" : "" } }
                 Fact { t: "Tamaño físico"; v: p.cap?.wcm ? Math.round(Math.hypot(p.cap.wcm, p.cap.hcm) / 2.54 * 10) / 10 + "″, " + p.cap.wcm + " × " + p.cap.hcm + " cm" : "" }
                 Fact { t: "Color por canal"; v: p.cap?.bits ? p.cap.bits + " bits" : "" }
                 Fact { t: "Frecuencia variable"; v: p.cap ? (p.cap.vrr ? (p.cap.vmax ? p.cap.vmin + "–" + p.cap.vmax + " Hz" : "Sí") : "No la declara") : "" }

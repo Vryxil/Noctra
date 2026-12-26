@@ -16,6 +16,7 @@ Item {
     // is announced from here and not from the row.
     function choose(id) { open = false; picked(id) }
     readonly property var current: options.find(o => o.id === value)
+    readonly property bool choice: options.length > (current ? 1 : 0)     // a single one still has to be chosen
     width: parent?.width ?? 0
     height: head.height + (open ? list.height + 10 * Theme.k : 0)
     clip: true
@@ -23,10 +24,10 @@ Item {
     Line {
         id: head; title: s.title; hint: s.hint; on: s.options.length > 0
         AppIcon { visible: (s.current?.icon ?? "") !== ""; anchors.verticalCenter: parent.verticalCenter; name: s.current?.icon ?? ""; size: 24 * Theme.k }
-        Txt { anchors.verticalCenter: parent.verticalCenter; text: s.current?.text ?? (s.value ? String(s.value) : "–"); tone: 1; width: Math.min(implicitWidth, 320 * Theme.k); font.family: s.current?.font ?? Type.text }
-        Glyph { anchors.verticalCenter: parent.verticalCenter; name: "down"; size: 18 * Theme.k; color: Theme.inkMute; rotation: s.open ? 180 : 0; visible: s.options.length > 1; Behavior on rotation { NumberAnimation { duration: Motion.base } } }
+        Txt { anchors.verticalCenter: parent.verticalCenter; text: s.current?.text ?? (s.value ? String(s.value) : s.choice ? "Elegir" : "–"); tone: 1; width: Math.min(implicitWidth, 320 * Theme.k); font.family: s.current?.font ?? Type.text }
+        Glyph { anchors.verticalCenter: parent.verticalCenter; name: "down"; size: 18 * Theme.k; color: Theme.inkMute; rotation: s.open ? 180 : 0; visible: s.choice; Behavior on rotation { NumberAnimation { duration: Motion.base } } }
     }
-    Tap { width: parent.width; height: head.height; enabled: s.options.length > 1; onClicked: s.open = !s.open }
+    Tap { width: parent.width; height: head.height; enabled: s.choice; onClicked: s.open = !s.open }
     ListView {
         id: list
         y: head.height; x: 12 * Theme.k; width: parent.width - 24 * Theme.k

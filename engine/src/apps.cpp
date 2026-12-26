@@ -5,7 +5,7 @@
 namespace noctra::apps {
 namespace {
 
-struct App { QString id, name, icon; QStringList types, categories; bool hidden = false; };
+struct App { QString id, name, icon, plain, program; QStringList types, categories; int weight = 1; bool hidden = false, side = false; };   // side: another door into a visible program
 struct Role { const char *id, *text; QStringList types; };
 
 // The first type decides who the options are and what counts as chosen.
@@ -53,6 +53,8 @@ QMap<QString, App> scan() {
                 else if (k == "Name[" + lang + "]") near = v;
                 else if (k == "Name[" + full + "]") exact = v;
                 else if (k == "Icon") a.icon = v;
+                else if (k == "Exec") a.program = v.section(' ', 0, 0, QString::SectionSkipEmpty).remove('"').section('/', -1);
+                else if (k == "InitialPreference") a.weight = v.toInt();
                 else if (k == "MimeType") a.types = v.split(';', Qt::SkipEmptyParts);
                 else if (k == "Categories") a.categories = v.split(';', Qt::SkipEmptyParts);
                 else if (k == "Type") app = v == "Application";
@@ -62,9 +64,15 @@ QMap<QString, App> scan() {
             }
             if (!app || gone || (!tryExec.isEmpty() && QStandardPaths::findExecutable(tryExec).isEmpty())) continue;
             a.name = !exact.isEmpty() ? exact : !near.isEmpty() ? near : plain;
+            a.plain = plain;
             all.insert(id, a);
         }
     }
+    // Okular and Zathura keep each format in a hidden entry of its own, with the name and
+    // the program of the one in the menu. Helpers such as kitty's link opener have neither.
+    QSet<QString> seen;
+    for (const App &a : std::as_const(all)) if (!a.hidden) seen << a.plain + '\n' + a.program;
+    for (App &a : all) if (a.hidden && seen.contains(a.plain + '\n' + a.program)) { a.hidden = false; a.side = true; }
     return all;
 }
 
@@ -159,8 +167,14 @@ QJsonArray roles() {
         const QString now = term ? d.terminal() : d.opens(r.types.first());
         QList<const App *> able;
         for (const App &a : d.apps)
-            if (a.id == now || (!a.hidden && (term ? a.categories.contains("TerminalEmulator") : a.types.contains(r.types.first())))) able << &a;
+            if (a.id == now || (!a.hidden && (term ? !a.side && a.categories.contains("TerminalEmulator") : a.types.contains(r.types.first())))) able << &a;
         std::sort(able.begin(), able.end(), [](const App *a, const App *b) { return a->name.localeAwareCompare(b->name) < 0; });
+        // One line per program: the chosen entry, then the one in the menu, then the one its author prefers.
+        auto rank = [&](const App *a) { return (a->id == now ? 2000 : 0) + (a->side ? 0 : 1000) + std::clamp(a->weight, 0, 999); };
+        for (qsizetype i = 1; i < able.size();) {
+            const App *x = able[i - 1], *y = able[i];
+            if (x->plain == y->plain && x->program == y->program) able.removeAt(rank(x) >= rank(y) ? i : i - 1); else ++i;
+        }
         QJsonArray options; QStringList others;
         for (const App *a : able) options.append(QJsonObject{{"id", a->id}, {"text", a->name}, {"icon", a->icon}});
         for (const QString &t : r.types) if (const QString o = d.opens(t); !o.isEmpty() && o != now && !others.contains(d.apps[o].name)) others << d.apps[o].name;
