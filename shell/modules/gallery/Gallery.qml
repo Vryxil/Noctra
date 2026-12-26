@@ -42,7 +42,8 @@ FocusScope {
     onListChanged: if (index >= list.length) index = Math.max(0, list.length - 1)
     onShelfChanged: Qt.callLater(enter)      // once `online` has followed
     function enter() {
-        index = Math.max(0, live ? Live.items.findIndex(i => i.dir === Live.of(room.scr)?.dir) : 0); soon.stop()
+        index = Math.max(0, live ? Live.items.findIndex(i => i.dir === Live.of(room.scr)?.dir) : owned ? list.findIndex(i => i.path === Walls.pathFor(room.scr)) : 0); soon.stop()
+        if (owned) walk.positionViewAtIndex(index, PathView.Center)      // start at the one in use
         if (live) Live.look()
         find.text = online ? (Walls.asked === Config.wallpaper.onlineQuery ? "" : Walls.asked) : query
         if (!online) { forceActiveFocus(); return }
@@ -90,6 +91,11 @@ FocusScope {
 
     // New pages join the end without disturbing what is on screen.
     ScriptModel { id: far; values: g.online ? Walls.remote : []; objectProp: "id" }
+    // The row is a ring that turns the short way round. More empty road than
+    // pictures keeps the short way the right one: next always comes from the
+    // right, however few there are or however fast the arrows go.
+    ScriptModel { id: farRow; values: g.online ? g.road(Walls.remote) : []; objectProp: "id" }
+    function road(l) { return l.length ? [...l, ...Array.from({ length: l.length + 8 }, (_, i) => ({ id: "hueco" + i, hole: true }))] : [] }
 
     // --- the room --------------------------------------------------------------------
     Item {
@@ -241,25 +247,31 @@ FocusScope {
         PathView {
             id: walk
             anchors.fill: parent
-            model: g.online ? far : g.list
+            model: g.online ? farRow : g.road(g.list)
             currentIndex: g.index
-            onCurrentIndexChanged: if (currentIndex !== g.index) g.index = currentIndex
+            onCurrentIndexChanged: if (currentIndex >= g.list.length) Qt.callLater(end); else if (currentIndex !== g.index) g.index = currentIndex
+            onMovementEnded: end()
+            // Dragged past the last one or before the first: back to it.
+            function end() {
+                const n = g.list.length
+                if (!n || currentIndex < n) return
+                g.index = currentIndex - g.index <= g.index + count - currentIndex ? n - 1 : 0
+                currentIndex = Qt.binding(() => g.index)
+            }
             preferredHighlightBegin: 0.5; preferredHighlightEnd: 0.5; highlightRangeMode: PathView.StrictlyEnforceRange
-            highlightMoveDuration: Motion.slow; pathItemCount: Math.min(9, Math.max(1, g.list.length)); cacheItemCount: 2
+            highlightMoveDuration: Motion.slow; pathItemCount: 9; cacheItemCount: 2
             snapMode: PathView.SnapToItem; flickDeceleration: 900
             readonly property real cw: 392 * g.k
-            readonly property real reach: Math.min(1, 0.30 + g.list.length / 12)     // few pictures stay together
-            function at(f) { return g.width * (0.5 + (f - 0.5) * reach) }
             path: Path {
-                startX: walk.at(-0.10); startY: walk.height * 0.46
+                startX: walk.width * -0.10; startY: walk.height * 0.46
                 PathAttribute { name: "tilt"; value: 46 } PathAttribute { name: "size"; value: 0.60 } PathAttribute { name: "dark"; value: 0.62 } PathAttribute { name: "lift"; value: 0 }
-                PathLine { x: walk.at(0.32); y: walk.height * 0.50 } PathPercent { value: 0.42 }
+                PathLine { x: walk.width * 0.32; y: walk.height * 0.50 } PathPercent { value: 0.42 }
                 PathAttribute { name: "tilt"; value: 34 } PathAttribute { name: "size"; value: 0.80 } PathAttribute { name: "dark"; value: 0.42 } PathAttribute { name: "lift"; value: 1 }
-                PathLine { x: walk.at(0.50); y: walk.height * 0.50 } PathPercent { value: 0.5 }
+                PathLine { x: walk.width * 0.50; y: walk.height * 0.50 } PathPercent { value: 0.5 }
                 PathAttribute { name: "tilt"; value: 0 } PathAttribute { name: "size"; value: 1.0 } PathAttribute { name: "dark"; value: 0 } PathAttribute { name: "lift"; value: 5 }
-                PathLine { x: walk.at(0.68); y: walk.height * 0.50 } PathPercent { value: 0.58 }
+                PathLine { x: walk.width * 0.68; y: walk.height * 0.50 } PathPercent { value: 0.58 }
                 PathAttribute { name: "tilt"; value: -34 } PathAttribute { name: "size"; value: 0.80 } PathAttribute { name: "dark"; value: 0.42 } PathAttribute { name: "lift"; value: 1 }
-                PathLine { x: walk.at(1.10); y: walk.height * 0.46 } PathPercent { value: 1 }
+                PathLine { x: walk.width * 1.10; y: walk.height * 0.46 } PathPercent { value: 1 }
                 PathAttribute { name: "tilt"; value: -46 } PathAttribute { name: "size"; value: 0.60 } PathAttribute { name: "dark"; value: 0.62 } PathAttribute { name: "lift"; value: 0 }
             }
             delegate: Item {
@@ -267,12 +279,13 @@ FocusScope {
                 required property var modelData
                 required property int index
                 width: walk.cw; height: width * 0.5625
+                visible: !modelData.hole
                 z: PathView.lift ?? 0
                 scale: PathView.size ?? 1
                 transform: Rotation { origin.x: card.width / 2; origin.y: card.height / 2; axis { x: 0; y: 1; z: 0 } angle: card.PathView.tilt ?? 0 }
-                Photo { anchors.fill: parent; radius: Theme.r; source: g.online ? card.modelData.thumb : Paths.url(card.modelData.thumb || card.modelData.path); decode: 640; dim: tp.containsMouse ? 0 : card.PathView.dark ?? 0
+                Photo { anchors.fill: parent; radius: Theme.r; source: card.modelData.hole ? "" : g.online ? card.modelData.thumb : Paths.url(card.modelData.thumb || card.modelData.path); decode: 640; dim: tp.containsMouse ? 0 : card.PathView.dark ?? 0
                     Behavior on dim { NumberAnimation { duration: Motion.quick } } }
-                Glyph { visible: !g.online && Walls.isFavorite(card.modelData.path); name: "heartOn"; size: 20 * g.k; anchors { right: parent.right; top: parent.top; margins: 16 * g.k } }
+                Glyph { visible: g.owned && Walls.isFavorite(card.modelData.path ?? ""); name: "heartOn"; size: 20 * g.k; anchors { right: parent.right; top: parent.top; margins: 16 * g.k } }
                 Tap { id: tp; anchors.fill: parent; onClicked: card.PathView.isCurrentItem ? g.use() : g.index = card.index; onDoubleClicked: g.use() }
             }
         }
