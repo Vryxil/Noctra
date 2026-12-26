@@ -14,6 +14,7 @@ Singleton {
     readonly property alias sounds: data.sounds
     readonly property alias notifications: data.notifications
     readonly property alias clipboard: data.clipboard
+    readonly property alias capture: data.capture
     readonly property alias audio: data.audio
     readonly property alias light: data.light
     readonly property alias perf: data.perf
@@ -126,6 +127,13 @@ Singleton {
             property int limit: 120
             property int ttlHours: 24
             property list<string> exclude: ["keepassxc", "bitwarden", "1password", "proton-pass", "enpass", "gnome.secrets", "seahorse", "kwalletmanager"]
+        }
+        property JsonObject capture: JsonObject {
+            property bool save: true
+            property bool copy: true
+            property bool pointer: false
+            property string folder: ""               // empty: Capturas, inside the pictures folder
+            property string mode: "sector"           // sector | ventana | pantalla
         }
         property JsonObject audio: JsonObject { property bool boost: false; property int step: 4 }
         property JsonObject light: JsonObject {

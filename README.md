@@ -49,6 +49,15 @@ Equivale a repetir la instalación: pone los archivos nuevos, cambia los que cam
 | `Super + Q` | Terminal | `Super + E` | Archivos |
 | `Super + Alt + flechas` | Volumen y brillo | `Super + Alt + M` | Micrófono |
 
+| Capturas de pantalla | |
+|---|---|
+| `Impr` | La pantalla completa |
+| `Alt + Impr` | La ventana activa, con sus esquinas transparentes |
+| `Mayús + Impr` | El sector que dibujes |
+| `Super + Mayús + C` | Elegir entre las tres; sirve en teclados sin `Impr` |
+
+Van al portapapeles y a `Capturas`, dentro de tu carpeta de imágenes. Las dos cosas se cambian en Ajustes → Capturas.
+
 La lista completa, con los tuyos incluidos, está en Ajustes → Atajos. Para cambiarlos, escribe los que quieras en `~/.config/hypr/noctra/binds.lua`: mandan sobre los de serie. Tus propios ajustes de Hyprland van en `user.lua`, al lado.
 
 Hyprland usa de serie `Super + V` y `Super + P` para ventana flotante y pseudo: pasan a `Super + Mayús + V` y `Super + Mayús + P`.
@@ -91,7 +100,7 @@ shell/         la interfaz (Quickshell/QML)
   core/        estado, preferencias, conexión con el motor
   services/    audio, red, energía, avisos… una sola instancia de cada uno
   modules/     un módulo por carpeta
-  surfaces/    barra, avisos emergentes, selector de archivos
+  surfaces/    barra, avisos emergentes, capturas, selector de archivos
   lock/        bloqueo con PAM
 integrations/  Hyprland, Kitty, SDDM, systemd, portal
 installer/     instalación con registro de cambios

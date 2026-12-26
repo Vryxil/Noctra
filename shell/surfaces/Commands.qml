@@ -18,6 +18,10 @@ Item {
     }
     Key { name: "session"; description: "NOCTRA: apagar, reiniciar o salir"; onHit: Shell.session() }
     Key { name: "lock"; description: "NOCTRA: bloquear"; onHit: Shell.lock() }
+    Key { name: "shot"; description: "NOCTRA: elegir qué capturar"; onHit: Shots.choose("") }
+    Key { name: "shot-area"; description: "NOCTRA: capturar un sector"; onHit: Shots.choose("sector") }
+    Key { name: "shot-window"; description: "NOCTRA: capturar la ventana"; onHit: Shots.snap("ventana") }
+    Key { name: "shot-screen"; description: "NOCTRA: capturar la pantalla"; onHit: Shots.snap("pantalla") }
     Key { name: "volume-up"; onHit: Audio.bump(1) }
     Key { name: "volume-down"; onHit: Audio.bump(-1) }
     Key { name: "volume-mute"; onHit: Audio.toggleMute() }
@@ -34,6 +38,7 @@ Item {
         function page(module: string, page: string): void { if (root.shut) return; Shell.close(); Shell.open(module, { page: page }) }
         function session(): void { if (root.shut) return; Shell.session() }
         function toggle(module: string): void { if (root.shut) return; Shell.toggle(module) }
+        function shot(what: string): void { if (root.shut) return; what === "ventana" || what === "pantalla" ? Shots.snap(what) : Shots.choose(what) }
         function close(): void { Shell.close() }
         function lock(): void { Shell.lock() }
         function volume(delta: int): void { if (root.shut) return; Audio.bump(delta) }

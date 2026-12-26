@@ -7,7 +7,7 @@ from common import *
 CORE = {"quickshell": "el marco de la shell", "qt6-base": "motor", "qt6-declarative": "interfaces", "qt6-quick3d": "escenas 3D", "qt6-svg": "iconos",
         "qt6-imageformats": "WebP y AVIF", "qt6-wayland": "Wayland", "wayland": "portapapeles", "python": "instalador", "pipewire": "audio", "wireplumber": "audio",
         "upower": "batería", "ttf-mona-sans": "tipografía", "ttf-monaspace-variable": "tipografía de terminal", "libnotify": "avisos desde la terminal",
-        "xdg-desktop-portal": "diálogos de abrir y guardar", "xdg-desktop-portal-hyprland": "compartir pantalla", "xdg-desktop-portal-gtk": "modo oscuro en navegadores y aplicaciones", "libpulse": "tipo de salida de audio"}
+        "xdg-desktop-portal": "diálogos de abrir y guardar", "xdg-desktop-portal-hyprland": "compartir pantalla", "xdg-desktop-portal-gtk": "modo oscuro en navegadores y aplicaciones", "grim": "capturas de pantalla", "libpulse": "tipo de salida de audio"}
 APPS = {"hyprland": "compositor", "kitty": "terminal", "dolphin": "archivos", "breeze": "estilo de Dolphin", "breeze-icons": "iconos de reserva", "papirus-icon-theme": "iconos de archivos"}
 OPTIONAL = {"power-profiles-daemon": "perfiles de energía", "networkmanager": "panel de red", "bluez": "panel de Bluetooth", "ddcutil": "brillo y color de monitores externos",
             "hyprsunset": "temperatura de color", "khal": "próximos eventos del calendario"}
@@ -18,7 +18,8 @@ LIVED_IN = {"hyprland": "el escritorio", "sddm": "la pantalla de acceso", "netwo
             "kitty": "la terminal", "dolphin": "el gestor de archivos", "khal": "el calendario", "python": "Python", "gcc": "el compilador"}
 SHORTCUTS = {"SUPER+N": "Avisos", "SUPER+W": "Fondos", "SUPER+A": "Dashboard", "SUPER+Q": "Terminal", "SUPER+E": "Dolphin", "SUPER+V": "Portapapeles", "SUPER+R": "Reproductor",
              "SUPER+COMMA": "Ajustes", "SUPER+P": "Rendimiento", "SUPER+K": "Energía", "SUPER+L": "Bloquear", "SUPER+SPACE": "Aplicaciones", "SUPER+ESCAPE": "Suspender, reiniciar o apagar", "SUPER+F": "Pantalla completa",
-             "SUPER+SHIFT+V": "Ventana flotante", "SUPER+SHIFT+P": "Ventana pseudo"}
+             "SUPER+SHIFT+V": "Ventana flotante", "SUPER+SHIFT+P": "Ventana pseudo", "PRINT": "Capturar la pantalla", "ALT+PRINT": "Capturar la ventana",
+             "SHIFT+PRINT": "Capturar un sector", "SUPER+SHIFT+C": "Elegir qué capturar"}
 
 # Hyprland ships these two doing the same thing: nothing to warn about.
 SAME = {"SUPER+Q": r"terminal|kitty|foot|alacritty|ghostty|wezterm", "SUPER+E": r"fileManager|dolphin"}

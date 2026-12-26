@@ -66,6 +66,8 @@ SET = {
     "volumen": (-17, lambda: room(mix(.16, (0, 1, tone(A * 2, .14, .3, .003))), .12, .12)),
     # the door closing softly
     "sesion": (-12, lambda: room(mix(1.2, (0, .8, tone(FS, .9, .4, .012, -.3)), (.08, .8, tone(D, 1.1, .45, .012, .3)), (.16, .7, tone(D / 2, 1.0, .5, .02))), .6, .3)),
+    # two quick touches, the second one closing: kept
+    "captura": (-15, lambda: room(mix(.42, (0, .8, tone(D * 4, .08, .3, .0012, -.2)), (.062, 1, tone(A * 2, .34, .28, .003, .2))), .16, .16)),
 }
 if __name__ == "__main__":
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "assets/sounds"); out.mkdir(parents=True, exist_ok=True)

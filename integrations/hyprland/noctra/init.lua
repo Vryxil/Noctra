@@ -96,7 +96,7 @@ local function assign(b, group)
     hl.bind(combo, act, opts)
 end
 local defaults = load("defaults") or {}
-for _, group in ipairs({ "abrir", "sesion", "ventanas", "niveles" }) do
+for _, group in ipairs({ "abrir", "capturas", "sesion", "ventanas", "niveles" }) do
     for _, b in ipairs(defaults[group] or {}) do known[b[2]] = known[b[2]] or { b[3], group }; assign(b, group) end
 end
 for _, b in ipairs(load("binds") or {}) do assign(b, "tuyos") end

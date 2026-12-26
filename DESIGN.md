@@ -16,7 +16,7 @@ La idea que ordena NOCTRA: **una sola luz y lo que no alcanza**. El fondo de pan
 | Ajustes | Índice de palabras, página de lectura y panel de contexto |
 | Avisos | Un resumen escrito a la izquierda, pilas por aplicación a la derecha |
 | Portapapeles | Lista y vista previa del elemento elegido |
-| Rendimiento | Una cifra y un relieve 3D con el último minuto de cada núcleo |
+| Rendimiento | Una cifra y su línea del último minuto; las secciones entran por el lado hacia el que te mueves |
 | Energía | Una elección entre pocas, explicada |
 | Archivos | Ventana flotante: lugares, contenido, vista previa |
 
@@ -25,7 +25,7 @@ La idea que ordena NOCTRA: **una sola luz y lo que no alcanza**. El fondo de pan
 - Tres planos: fondo desenfocado, panel de cristal, elemento activo. No se apila cristal sobre cristal.
 - Esquinas continuas y suaves. El canto solo se ilumina por el lado de la luz.
 - Sombras largas y blandas. Nada de biseles, relieves ni objetos físicos imitados.
-- 3D real solo donde informa o es el protagonista: portada, relieve de rendimiento, carrete.
+- 3D real solo donde informa o es el protagonista: portada, carrete.
 
 ## Letra e iconos
 

@@ -12,7 +12,7 @@ Singleton {
     property string settingsPage: "pantallas"
     property var intent: ({})             // e.g. { page: "audio" } for the settings module
     property string seed: ""              // typed before the search was there to hear it
-    signal pick(string kind)              // "images" or "folder", handled on the desktop
+    signal pick(string kind)              // "images", "folder" or "captures", handled on the desktop
     property ShellScreen screen: Quickshell.screens[0] ?? null
     property bool locked: false
     property bool secure: false
@@ -47,6 +47,7 @@ Singleton {
         { id: "aplicaciones", text: "Aplicaciones", about: "Con qué se abre cada cosa.", words: "predeterminadas navegador correo archivos terminal editor texto imágenes fotos vídeo música pdf comprimidos abrir con por defecto" },
         { id: "avisos", text: "Avisos", about: "Qué te interrumpe y cómo suena.", words: "notificaciones sonidos no molestar silenciar duración pantalla completa" },
         { id: "portapapeles", text: "Portapapeles", about: "Qué se recuerda, cuánto tiempo y qué nunca.", words: "historial privacidad contraseñas excluir limpiar" },
+        { id: "capturas", text: "Capturas", about: "Qué pasa con lo que fotografías de la pantalla.", words: "captura de pantalla screenshot sector ventana completa carpeta puntero imprimir recorte" },
         { id: "energia", text: "Energía y bloqueo", about: "Cuándo descansar y cuándo cerrar la puerta.", words: "bloquear pantalla suspender apagar perfil batería inactividad" },
         { id: "sistema", text: "Sistema", about: "El equipo y la propia NOCTRA.", words: "versión kernel acerca restaurar configuración github autor vryxil" }
     ]

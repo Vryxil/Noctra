@@ -100,7 +100,7 @@ Singleton {
         const held = hushed && e.urgency !== 2
         if (Shell.active !== "notifications") {
             if (e.counts !== false) unread++
-            if (held && !e.transient) missed = [...missed, e.app]
+            if (held && !e.transient && !e.file) missed = [...missed, e.app]
             if (loud && !held) toasts = [e, ...toasts.filter(t => t.id !== e.id)].slice(0, toastMax)
         }
         if (loud && !e.silent && !held && !Shell.locked) Sounds.play(e.category)
@@ -112,6 +112,7 @@ Singleton {
         const i = history.findIndex(h => h.id === id)
         if (i < 0) return
         if (history[i].transient) { history = history.filter(h => h.id !== id); return }
+        if (history[i].file) return                  // its actions work on a file, not on a program
         if (!history[i].actions.length && !history[i].hasDefault && !history[i].reply) return
         const c = history.slice()
         c[i] = Object.assign({}, c[i], { actions: [], hasDefault: false, reply: false })
@@ -123,6 +124,12 @@ Singleton {
     function clearApp(app) { for (const h of history.filter(h => h.app === app)) dismiss(h.id) }
     function invoke(id, action) {
         const n = _live[id], h = history.find(x => x.id === id)
+        if (h?.file) {
+            if (action === "borrar") { Shell.run(["gio", "trash", "--", h.file]); dismiss(id) }
+            else if (action === "carpeta") { Shell.run(["dbus-send", "--session", "--dest=org.freedesktop.FileManager1", "/org/freedesktop/FileManager1", "org.freedesktop.FileManager1.ShowItems", "array:string:" + Paths.url(h.file), "string:"]); lapse(id); if (Shell.active === "notifications") Shell.close() }
+            else { Shell.run(["xdg-open", h.file]); lapse(id); if (Shell.active === "notifications") Shell.close() }
+            return
+        }
         if (h?.goes) { lapse(id); Shell.open(h.goes); return }
         const a = n?.actions.find(x => x.identifier === action)
         if (!a) return
@@ -138,7 +145,7 @@ Singleton {
 
     Timer {
         id: store; interval: 900
-        onTriggered: file.setText(JSON.stringify(root.history.filter(h => !h.transient).map(h => Object.assign({}, h, { actions: [], hasDefault: false, reply: false, image: h.image?.startsWith("image://") ? "" : h.image }))))
+        onTriggered: file.setText(JSON.stringify(root.history.filter(h => !h.transient).map(h => h.file ? h : Object.assign({}, h, { actions: [], hasDefault: false, reply: false, image: h.image?.startsWith("image://") ? "" : h.image }))))
     }
     FileView {
         id: file

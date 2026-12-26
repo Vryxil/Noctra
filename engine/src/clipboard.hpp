@@ -26,6 +26,7 @@ public:
     bool remove(const QString &id);
     void clear(bool keepPinned);
     void setText(const QString &text);
+    QString setImage(const QByteArray &png, const QString &app);   // the file it was remembered in, or ""
     bool available() const { return m_device != nullptr; }
 
     struct Offer { QStringList mimes; };

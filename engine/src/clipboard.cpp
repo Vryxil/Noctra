@@ -310,6 +310,14 @@ bool Clipboard::activate(const QString &id) {
 
 void Clipboard::setText(const QString &text) { offerData(text.toUtf8(), {"text/plain;charset=utf-8", "text/plain", "UTF8_STRING", "STRING"}); }
 
+QString Clipboard::setImage(const QByteArray &png, const QString &app) {
+    if (!m_display) connectWayland();          // the history may be off; copying still has to work
+    offerData(png, {"image/png"});
+    if (!m_enabled || !m_images || !m_device) return {};
+    store("image/png", png, app);
+    return m_items.isEmpty() ? QString() : m_items.first().file;
+}
+
 void Clipboard::onSend(const QByteArray &, int fd) {
     // Pasting a large image into a slow client must not stall the event loop.
     QThreadPool::globalInstance()->start([fd, data = m_payload] {

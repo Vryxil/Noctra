@@ -5,8 +5,8 @@ import qs.core
 
 // NOCTRA's own sound set, played through PipeWire. Each category can be muted.
 Singleton {
-    readonly property var files: ({ mensaje: "mensaje", sistema: "sistema", critico: "critico", medios: "medios", interfaz: "tacto", volumen: "volumen", sesion: "sesion" })
-    readonly property var names: ({ mensaje: "Mensajes", sistema: "Sistema", critico: "Críticas", medios: "Multimedia", interfaz: "Interfaz", volumen: "Volumen", sesion: "Sesión" })
+    readonly property var files: ({ mensaje: "mensaje", sistema: "sistema", critico: "critico", medios: "medios", interfaz: "tacto", volumen: "volumen", sesion: "sesion", captura: "captura" })
+    readonly property var names: ({ mensaje: "Mensajes", sistema: "Sistema", critico: "Críticas", medios: "Multimedia", interfaz: "Interfaz", volumen: "Volumen", sesion: "Sesión", captura: "Capturas de pantalla" })
     property real _last: 0
     function allowed(cat) { return Config.sounds.enabled && Config.sounds.categories[cat] !== false }
     function play(cat, force) {

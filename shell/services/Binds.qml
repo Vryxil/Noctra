@@ -8,8 +8,8 @@ import qs.core
 Singleton {
     id: root
     property var list: []                 // [{ group, text, keys: [..] }]
-    readonly property var titles: ({ tuyos: "Los tuyos", abrir: "Abrir", sesion: "Sesión y energía", ventanas: "Ventanas", escritorios: "Escritorios", niveles: "Sonido, brillo y música" })
-    readonly property var order: ["tuyos", "abrir", "ventanas", "escritorios", "sesion", "niveles"]
+    readonly property var titles: ({ tuyos: "Los tuyos", abrir: "Abrir", sesion: "Sesión y energía", capturas: "Capturas de pantalla", ventanas: "Ventanas", escritorios: "Escritorios", niveles: "Sonido, brillo y música" })
+    readonly property var order: ["tuyos", "abrir", "capturas", "ventanas", "escritorios", "sesion", "niveles"]
     readonly property var names: ({ space: "Espacio", return: "Intro", escape: "Esc", comma: ",", period: ".", up: "↑", down: "↓", left: "←", right: "→", tab: "Tab", print: "Impr", "mouse:272": "arrastrar", "mouse:273": "arrastrar con el derecho",
         mouse_down: "rueda", mouse_up: "rueda", xf86audioraisevolume: "Volumen +", xf86audiolowervolume: "Volumen −", xf86audiomute: "Silencio", xf86audiomicmute: "Micrófono", xf86monbrightnessup: "Brillo +", xf86monbrightnessdown: "Brillo −",
         xf86audioplay: "Reproducir", xf86audiopause: "Pausa", xf86audionext: "Siguiente", xf86audioprev: "Anterior" })

@@ -17,6 +17,12 @@ return {
         { "SUPER + Q",      "$HOME/.local/bin/noctra terminal", "Terminal" },
         { "SUPER + E",      "$HOME/.local/bin/noctra files",    "Archivos" },
     },
+    capturas = {
+        { "Print",             "@shot-screen", "Capturar la pantalla" },
+        { "ALT + Print",       "@shot-window", "Capturar la ventana" },
+        { "SHIFT + Print",     "@shot-area",   "Capturar un sector" },
+        { "SUPER + SHIFT + C", "@shot",        "Elegir qué capturar" },     -- también para teclados sin Impr
+    },
     sesion = {
         { "SUPER + L",      "@lock",          "Bloquear" },
         { "SUPER + Escape", "@session",       "Suspender, reiniciar o apagar" },

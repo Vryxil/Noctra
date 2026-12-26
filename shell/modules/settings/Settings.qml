@@ -31,6 +31,7 @@ FocusScope {
         atajos: Binds.list.length ? Binds.list.length + " en uso" : "Teclas y qué hacen",
         avisos: Notices.dnd ? "No molestar" : "Activos",
         portapapeles: Config.clipboard.enabled ? "Guarda historial" : "Apagado",
+        capturas: Config.capture.save ? "En " + Paths.pretty(Shots.folder).split("/").pop() : "Solo al portapapeles",
         energia: Energy.supported ? Energy.info[Energy.active]?.name ?? Energy.active : "",
         sistema: Engine.machine.kernel ?? ""
     })
@@ -38,8 +39,9 @@ FocusScope {
     function norm(t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") }
     readonly property var shown: query ? index.filter(p => norm(p.text + " " + p.words).includes(norm(query))) : index
     readonly property var entry: index.find(p => p.id === page) ?? index[0]
-    readonly property var pages: ({ pantallas: cDisplays, sonido: cSound, red: cNetwork, bluetooth: cBlue, touchpad: cTouch, color: cColor, fondos: cWalls, letra: cType, movimiento: cMotion, avisos: cNotices, atajos: cKeys, aplicaciones: cDefaults, portapapeles: cClips, energia: cEnergy, sistema: cSystem })
+    readonly property var pages: ({ pantallas: cDisplays, sonido: cSound, red: cNetwork, bluetooth: cBlue, touchpad: cTouch, color: cColor, fondos: cWalls, letra: cType, movimiento: cMotion, avisos: cNotices, atajos: cKeys, aplicaciones: cDefaults, portapapeles: cClips, capturas: cShots, energia: cEnergy, sistema: cSystem })
     Component { id: cDisplays; Displays {} }
+    Component { id: cShots; Captures {} }
     Component { id: cSound; Sound {} }
     Component { id: cNetwork; Network {} }
     Component { id: cBlue; Bluetooth {} }

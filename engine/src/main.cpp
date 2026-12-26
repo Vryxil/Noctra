@@ -8,6 +8,7 @@
 // `noctrad theme|preview|machine` are one-shot commands for scripts.
 #include "apps.hpp"
 #include "clipboard.hpp"
+#include "shot.hpp"
 #include "common.hpp"
 #include "library.hpp"
 #include "light.hpp"
@@ -129,6 +130,20 @@ private:
         else if (cmd == "clipboard.focus") m_clip.setFocus(a["app"].toString());
         else if (cmd == "clipboard.copy") m_clip.activate(a["id"].toString()) ? ok(true) : no("la entrada ya no existe");
         else if (cmd == "clipboard.text") { m_clip.setText(a["text"].toString()); ok(true); }
+        else if (cmd == "shot.save") {
+            // Cutting and encoding happen aside; the clipboard belongs to this thread.
+            QThreadPool::globalInstance()->start([=, this] {
+                shot::Result r; QString bad;
+                try { r = shot::cut(a); } catch (const std::exception &e) { bad = QString::fromUtf8(e.what()); }
+                QMetaObject::invokeMethod(this, [=, this] {
+                    if (r.png.isEmpty()) { no(bad); return; }
+                    const bool copy = a["copy"].toBool(true) || !r.trouble.isEmpty();
+                    const QString kept = copy ? m_clip.setImage(r.png, "Captura") : QString();
+                    ok(QJsonObject{{"path", r.path}, {"kept", kept}, {"trouble", r.trouble}, {"copied", copy && m_clip.available()}, {"w", r.size.width()}, {"h", r.size.height()}});
+                    malloc_trim(0);
+                });
+            });
+        }
         else if (cmd == "clipboard.pin") ok(m_clip.pin(a["id"].toString(), a["on"].toBool()));
         else if (cmd == "clipboard.remove") ok(m_clip.remove(a["id"].toString()));
         else if (cmd == "clipboard.clear") { m_clip.clear(a["keepPinned"].toBool(true)); ok(true); }

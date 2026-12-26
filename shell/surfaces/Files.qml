@@ -66,12 +66,13 @@ PanelWindow {
     Connections {
         target: Shell
         function onPick(kind) {
-            const back = Shell.active, page = Shell.settingsPage
+            const back = Shell.active, page = Shell.settingsPage, dir = kind !== "images"
             Shell.close()
-            w.push({ id: "", own: true, mode: kind === "folder" ? "folder" : "open", multiple: kind !== "folder", app: "", title: kind === "folder" ? "Una carpeta para tus fondos" : "Imágenes para tus fondos", accept: kind === "folder" ? "Usar esta carpeta" : "Añadir",
-                filters: kind === "folder" ? [] : [{ name: "Imágenes", globs: [], mimes: ["image/*"] }], filter: 0, choices: [], folder: "", name: "",
+            w.push({ id: "", own: true, mode: dir ? "folder" : "open", multiple: !dir, app: "", title: kind === "captures" ? "Una carpeta para tus capturas" : dir ? "Una carpeta para tus fondos" : "Imágenes para tus fondos", accept: dir ? "Usar esta carpeta" : "Añadir",
+                filters: dir ? [] : [{ name: "Imágenes", globs: [], mimes: ["image/*"] }], filter: 0, choices: [], folder: "", name: "",
                 done: paths => {
-                    if (paths.length && kind === "folder") { const p = Paths.pretty(paths[0]); if (!Config.wallpaper.dirs.includes(p)) Config.wallpaper.dirs = [...Config.wallpaper.dirs, p] }
+                    if (paths.length && kind === "captures") Config.capture.folder = Paths.pretty(paths[0])
+                    else if (paths.length && dir) { const p = Paths.pretty(paths[0]); if (!Config.wallpaper.dirs.includes(p)) Config.wallpaper.dirs = [...Config.wallpaper.dirs, p] }
                     else if (paths.length) Walls.importFiles(paths)
                     if (back) Shell.open(back, { page: page })
                 } })

@@ -39,7 +39,7 @@ Page {
         title: "Configuración"; note: "Un único archivo: " + Paths.pretty(Paths.config + "/config.json") + ". Puedes editarlo a mano y los cambios se aplican al guardar."
         Line { title: "Abrir la carpeta"; Button { text: "Abrir"; glyph: "folder"; onClicked: { Shell.run(["xdg-open", Paths.config]); Shell.close() } } }
         Line { id: rs; property bool sure: false; title: "Restaurar todo"; hint: sure ? "Se perderán favoritos, colecciones y paletas guardadas" : "Vuelve a la NOCTRA recién instalada"; Timer { running: rs.sure; interval: 5000; onTriggered: rs.sure = false }
-            Button { text: rs.sure ? "Sí, restaurar" : "Restaurar"; kind: "danger"; onClicked: { if (!rs.sure) { rs.sure = true; return } rs.sure = false; for (const s of ["ui", "theme", "wallpaper", "sounds", "notifications", "clipboard", "audio", "light", "perf", "lock", "network", "launcher"]) Config.reset(s) } } }
+            Button { text: rs.sure ? "Sí, restaurar" : "Restaurar"; kind: "danger"; onClicked: { if (!rs.sure) { rs.sure = true; return } rs.sure = false; for (const s of ["ui", "theme", "wallpaper", "sounds", "notifications", "clipboard", "capture", "audio", "light", "perf", "lock", "network", "launcher"]) Config.reset(s) } } }
         Line { title: "Reiniciar la shell"; Button { text: "Reiniciar"; onClicked: Quickshell.reload(true) } }
     }
 }
