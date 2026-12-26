@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.core
 import qs.design
@@ -46,27 +47,45 @@ PanelWindow {
             sourceSize: w.fit === "cubrir" || w.fit === "ajustar" ? Qt.size(0, Math.ceil(w.height * (w.devicePixelRatio || 1) * 1.12)) : undefined
         }
     }
-    Picture { id: a; z: w.flip ? 0 : 1 }
-    Picture { id: b; z: w.flip ? 1 : 0 }
-    ShaderEffectSource { id: sa; sourceItem: w.rear; live: false; hideSource: false; visible: false; width: 1; height: 1 }
-    ShaderEffectSource { id: sb; sourceItem: w.front; live: false; hideSource: false; visible: false; width: 1; height: 1 }
-    ShaderEffect {
-        id: fx
-        z: 2
-        anchors.fill: parent
-        visible: run.running
-        property real t: 0
-        property real aspect: width / height
-        property int mode: 0
-        property vector2d centre: Qt.vector2d(Walls.focus.x, Walls.focus.y)
-        property var from: sa
-        property var to: sb
-        fragmentShader: "../shaders/wall.frag.qsb"
-        NumberAnimation { id: run; target: fx; property: "t"; from: 0; to: 1; duration: fx.mode === 2 ? Motion.k * 700 : Motion.k * 1300; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.30, 0.0, 0.20, 1.0, 1, 1]
-            onFinished: { w.rear.path = "" } }
+    // --- depth between workspaces -------------------------------------------------
+    // The windows travel the whole screen; the picture behind them only a little,
+    // towards the side where that workspace lives.
+    readonly property bool roams: Shell.onHyprland && Theme.deep && !Motion.still && fit === "cubrir"
+    readonly property int here: Shell.onHyprland ? Hyprland.monitors.values.find(m => m.name === modelData.name)?.activeWorkspace?.id ?? 1 : 1
+    readonly property int last: Shell.onHyprland ? Math.max(5, ...Hyprland.workspaces.values.map(s => s.id)) : 5
+    property real place: 0                // -1 first workspace .. 1 last
+    onHereChanged: _settle()
+    onLastChanged: _settle()
+    function _settle() { if (here > 0) place = (here - 1) / (last - 1) * 2 - 1 }
+    Behavior on place { NumberAnimation { duration: Motion.k * 640; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.settle } }
+
+    Item {
+        id: land
+        readonly property real spare: w.roams ? 0.035 : 0
+        width: w.width; height: w.height
+        transform: [ Scale { origin.x: w.width / 2; origin.y: w.height / 2; xScale: 1 + 2 * land.spare; yScale: xScale }, Translate { x: -w.place * land.spare * w.width } ]
+        Picture { id: a; z: w.flip ? 0 : 1 }
+        Picture { id: b; z: w.flip ? 1 : 0 }
+        ShaderEffectSource { id: sa; sourceItem: w.rear; live: false; hideSource: false; visible: false; width: 1; height: 1 }
+        ShaderEffectSource { id: sb; sourceItem: w.front; live: false; hideSource: false; visible: false; width: 1; height: 1 }
+        ShaderEffect {
+            id: fx
+            z: 2
+            anchors.fill: parent
+            visible: run.running
+            property real t: 0
+            property real aspect: width / height
+            property int mode: 0
+            property vector2d centre: Qt.vector2d(Walls.focus.x, Walls.focus.y)
+            property var from: sa
+            property var to: sb
+            fragmentShader: "../shaders/wall.frag.qsb"
+            NumberAnimation { id: run; target: fx; property: "t"; from: 0; to: 1; duration: Motion.k * (fx.mode === 0 ? 2600 : fx.mode === 1 ? 1900 : 1500); easing.type: Easing.BezierSpline; easing.bezierCurve: [0.30, 0.0, 0.20, 1.0, 1, 1]
+                onFinished: { w.rear.path = "" } }
+        }
     }
     onWantedChanged: load()
-    Component.onCompleted: load()
+    Component.onCompleted: { _settle(); load() }
     function load() {
         if (!wanted || wanted === shown) return
         if (!shown) { shown = wanted; front.path = wanted; return }
@@ -75,10 +94,12 @@ PanelWindow {
         swap.restart()
     }
     Timer { id: swap; interval: 0; onTriggered: w._maybe() }
+    Connections { target: Shell; function onActiveChanged() { if (Shell.active === "") { swap.interval = Motion.quick; swap.restart() } } }
     Connections { target: a; function onReadyChanged() { w._maybe() } }
     Connections { target: b; function onReadyChanged() { w._maybe() } }
     function _maybe() {
         if (rear.path !== shown || !rear.ready) return
+        if (Shell.active !== "" && !Motion.still) return      // it is worth seeing: wait for the desktop
         flip = !flip
         if (Motion.still) { rear.path = ""; return }
         const m = Config.wallpaper.transition

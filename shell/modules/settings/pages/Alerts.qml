@@ -13,6 +13,7 @@ Page {
     Group {
         Line { title: "No molestar"; hint: Notices.dnd ? (Config.notifications.dndUntil > Date.now() ? "Hasta las " + Qt.formatTime(new Date(Config.notifications.dndUntil), "HH:mm") : "Hasta que lo apagues") + ". Las críticas siguen llegando." : "Silencio total salvo avisos críticos"
             Tabs { options: [{ id: 0, text: "No" }, { id: 60, text: "1 h" }, { id: 240, text: "4 h" }, { id: -1, text: "Siempre" }]; value: Config.notifications.dnd ? -1 : Notices.dnd ? (Config.notifications.dndUntil - Date.now() > 3600000 ? 240 : 60) : 0; onPicked: v => Notices.setDnd(v) } }
+        Line { title: "Silencio a pantalla completa"; hint: "Ni aparecen ni suenan; al salir, un solo aviso te dice qué ha llegado. Los críticos pasan siempre."; Switch { checked: p.c.quietFull; onToggled: v => Config.notifications.quietFull = v } }
         Range { title: "Tiempo en pantalla"; value: p.c.timeout; from: 2; to: 20; step: 0.055; show: v => Math.round(v) + " s"; onMoved: v => Config.notifications.timeout = Math.round(v) }
         Line { title: "Dónde aparecen"; Tabs { options: [{ id: "arriba-izquierda", text: "Izquierda" }, { id: "arriba-centro", text: "Centro" }, { id: "arriba-derecha", text: "Derecha" }]; value: p.c.corner; onPicked: v => Config.notifications.corner = v } }
         Line { title: "Anunciar cada canción"; hint: "Un aviso discreto al cambiar de pista"; Switch { checked: p.c.nowPlaying; onToggled: v => Config.notifications.nowPlaying = v } }

@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.core
 import qs.design
 import qs.components
@@ -9,6 +10,8 @@ import qs.modules.settings
 Page {
     id: p
     readonly property var m: Engine.machine
+    readonly property string version: vf.text().trim()
+    FileView { id: vf; path: Paths.root + "/VERSION"; blockLoading: true; printErrors: false }
     Component.onCompleted: Perf.light++
     Component.onDestruction: Perf.light--
     Column {
@@ -24,6 +27,11 @@ Page {
         Fact { t: "Motor NOCTRA"; v: Engine.online ? "En marcha" : Engine.error }
     }
     Group {
+        title: "NOCTRA"
+        Line { title: "Diseñado y desarrollado por Vryxil"; hint: (p.version ? "Versión " + p.version + ". " : "") + "Software libre con licencia GPL 3" }
+        Line { title: "Código fuente"; hint: "github.com/Vryxil/Noctra"; Button { text: "Abrir en GitHub"; glyph: "link"; onClicked: { Shell.run(["xdg-open", "https://github.com/Vryxil/Noctra"]); Shell.close() } } }
+    }
+    Group {
         title: "Medición"
         Line { title: "Muestreo de Rendimiento"; hint: "Solo mide mientras lo miras"; Tabs { options: [{ id: 500, text: "0,5 s" }, { id: 1000, text: "1 s" }, { id: 2000, text: "2 s" }, { id: 5000, text: "5 s" }]; value: Config.perf.interval; onPicked: v => Config.perf.interval = v } }
     }
@@ -31,7 +39,7 @@ Page {
         title: "Configuración"; note: "Un único archivo: " + Paths.pretty(Paths.config + "/config.json") + ". Puedes editarlo a mano y los cambios se aplican al guardar."
         Line { title: "Abrir la carpeta"; Button { text: "Abrir"; glyph: "folder"; onClicked: { Shell.run(["xdg-open", Paths.config]); Shell.close() } } }
         Line { id: rs; property bool sure: false; title: "Restaurar todo"; hint: sure ? "Se perderán favoritos, colecciones y paletas guardadas" : "Vuelve a la NOCTRA recién instalada"; Timer { running: rs.sure; interval: 5000; onTriggered: rs.sure = false }
-            Button { text: rs.sure ? "Sí, restaurar" : "Restaurar"; kind: "danger"; onClicked: { if (!rs.sure) { rs.sure = true; return } rs.sure = false; for (const s of ["ui", "theme", "wallpaper", "sounds", "notifications", "clipboard", "audio", "light", "perf", "lock"]) Config.reset(s) } } }
+            Button { text: rs.sure ? "Sí, restaurar" : "Restaurar"; kind: "danger"; onClicked: { if (!rs.sure) { rs.sure = true; return } rs.sure = false; for (const s of ["ui", "theme", "wallpaper", "sounds", "notifications", "clipboard", "audio", "light", "perf", "lock", "network", "launcher"]) Config.reset(s) } } }
         Line { title: "Reiniciar la shell"; Button { text: "Reiniciar"; onClicked: Quickshell.reload(true) } }
     }
 }

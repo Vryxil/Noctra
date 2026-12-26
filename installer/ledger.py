@@ -20,6 +20,7 @@ class Ledger:
             try: self.d.update(json.loads(self.path.read_text()))
             except ValueError: raise Abort(f"el registro {self.path} está dañado; no sigo para no perder el rastro de los cambios")
         self.existed = self.path.exists()
+        self.seen = set()                     # files this run put or confirmed
 
     def save(self):
         if UI.dry: return
@@ -46,10 +47,10 @@ class Ledger:
         return str(b)
 
     def put(self, dest, data, mode=0o644, root=False, keep=False):
-        """keep: the file belongs to the user once written; never overwrite it."""
-        dest = Path(dest); key = str(dest); old = read(dest); e = self.d["files"].get(key)
+        """keep: the file belongs to the user once they change it; from then on it is never overwritten."""
+        dest = Path(dest); key = str(dest); old = read(dest); e = self.d["files"].get(key); self.seen.add(key)
         if old is None and dest.exists(): raise Abort(f"no puedo leer {dest}")
-        if old is not None and keep: 
+        if old is not None and keep and not (e and digest(old) == e.get("sha")):
             if not e: UI.note(f"{pretty(dest)} ya existe: se respeta")
             return "kept"
         if old == data and e and (dest.stat().st_mode & 0o777) == mode: return "same"
@@ -78,24 +79,50 @@ class Ledger:
             sudo("install", "-D", f"-m{mode:o}", t, dest)
 
     def tree(self, src, dest, root=False, skip=()):
-        n = 0; src = Path(src); want = set()
+        n = 0; src = Path(src)
         for f in sorted(src.rglob("*")):
             if f.is_dir() or "__pycache__" in f.parts or f.name in skip or f.is_symlink(): continue
-            t = Path(dest) / f.relative_to(src); want.add(str(t))
+            t = Path(dest) / f.relative_to(src)
             n += self.put(t, f.read_bytes(), 0o755 if os.access(f, os.X_OK) and not root else 0o644, root) == "new"
-        # files of a previous version that no longer exist
-        for k in [k for k, e in self.d["files"].items() if k.startswith(str(dest) + "/") and k not in want and e["origin"] == "created"]:
-            self.drop(k)
         self.save()
         return n
 
     def drop(self, path):
-        """A file an older version put and this one no longer needs. Edited or not ours: it stays."""
+        """A file an older version put and this one no longer has. If it was edited, a copy joins the backups."""
         k = str(path); e = self.d["files"].get(k)
-        if not e or e["origin"] != "created": return
-        if read(k) is not None and digest(read(k)) == e["sha"]:
+        if not e or e["origin"] != "created": return 0
+        now = read(k)
+        if now is not None:
+            if digest(now) != e["sha"]: self._backup(Path(f"{k}.retirado-{time.strftime('%Y%m%d%H%M%S')}"), now)
             sudo("rm", "--", k) if e["root"] else (UI.dry or os.unlink(k))
-        del self.d["files"][k]; self.save()
+        if UI.dry: return now is not None
+        del self.d["files"][k]; self.save(); return now is not None
+
+    def prune(self, spare, private):
+        """After an update: what only older versions had goes away. `spare` are parts
+        this run was told not to touch; `private` are directories nobody else writes to."""
+        gone = [k for k, e in self.d["files"].items() if k not in self.seen and e["origin"] == "created" and not any(k.startswith(str(s)) for s in spare)]
+        n = sum(self.drop(k) for k in gone)
+        for d in private:
+            if not d.is_dir() or d.is_symlink(): continue
+            for f in sorted(d.rglob("*"), key=lambda p: -len(p.parts)):
+                if f.is_dir() and not f.is_symlink():
+                    if not UI.dry and not any(f.iterdir()): f.rmdir()
+                elif str(f) not in self.d["files"]:
+                    n += 1; UI.dry or f.unlink()
+        # directories that emptied with them
+        for x in sorted(self.d["dirs"], key=len, reverse=True):
+            p = Path(x)
+            if not p.exists(): self.d["dirs"].remove(x)
+            elif not UI.dry and p.is_dir() and any(str(k).startswith(x + "/") for k in gone) and os.access(p.parent, os.W_OK) and not any(p.iterdir()): p.rmdir(); self.d["dirs"].remove(x)
+        self.save(); return n
+
+    # --- desktop preferences ------------------------------------------------------------------------
+    def setting(self, schema, key, ours):
+        """The shell will drive this one; remember what it was, and which values are ours."""
+        G = self.d.setdefault("settings", [])
+        if any((g["schema"], g["key"]) == (schema, key) for g in G) or not have("dconf"): return
+        G.append({"schema": schema, "key": key, "before": out("dconf", "read", "/" + schema.replace(".", "/") + "/" + key), "ours": ours}); self.save()
 
     # --- managed blocks in the user's own files ------------------------------------------------------
     MARK = ("{c} >>> noctra: bloque gestionado, no lo edites >>>", "{c} <<< noctra <<<")

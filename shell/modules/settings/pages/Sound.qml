@@ -26,6 +26,31 @@ Page {
         width: parent.width; spacing: 14 * Theme.k
         Level { width: parent.width; height: 76 * Theme.k; label: Audio.hasSink ? "Volumen" : "Sin salida de audio"; enabled: Audio.hasSink; glyph: Audio.muted ? "mute" : "speaker"; off: Audio.muted; value: Audio.volume; max: Audio.ceiling; reading: Audio.muted ? "silencio" : Math.round(Audio.volume * 100) + ""
             onMoved: v => Audio.setVolume(v); onGlyphClicked: Audio.toggleMute() }
+        // Drawn from the centre: how far, and to which side.
+        Item {
+            id: bal
+            visible: Audio.canBalance; width: parent.width; height: 56 * Theme.k
+            readonly property real b: ba.pressed ? ba.held : Audio.balance
+            readonly property real knob: 22 * Theme.k
+            Txt { id: bt; x: 6 * Theme.k; anchors.verticalCenter: parent.verticalCenter; text: "Balance"; weight: 500; width: 130 * Theme.k }
+            Txt { id: bv; anchors { right: parent.right; rightMargin: 6 * Theme.k; verticalCenter: parent.verticalCenter } width: 130 * Theme.k; horizontalAlignment: Text.AlignRight; tone: 1
+                text: Math.abs(bal.b) < 0.005 ? "Centrado" : (bal.b < 0 ? "Izquierda " : "Derecha ") + Math.round(Math.abs(bal.b) * 100) + " %" }
+            Txt { id: bl; anchors { left: bt.right; verticalCenter: parent.verticalCenter } text: "I"; size: Type.caption; tone: 2 }
+            Txt { id: br; anchors { right: bv.left; verticalCenter: parent.verticalCenter } text: "D"; size: Type.caption; tone: 2 }
+            Item {
+                id: rail; anchors { left: bl.right; right: br.left; leftMargin: 14 * Theme.k; rightMargin: 14 * Theme.k; verticalCenter: parent.verticalCenter } height: parent.height
+                readonly property real mid: width / 2
+                readonly property real at: mid + bal.b * (width - bal.knob) / 2
+                Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 6 * Theme.k; radius: height / 2; color: Theme.wash }
+                Rectangle { anchors.verticalCenter: parent.verticalCenter; height: 6 * Theme.k; radius: height / 2; color: Theme.accent; x: Math.min(parent.mid, parent.at); width: Math.abs(parent.at - parent.mid) }
+                Rectangle { anchors.verticalCenter: parent.verticalCenter; x: parent.mid - 1; width: 2; height: 14 * Theme.k; radius: 1; color: Theme.inkMute; visible: Math.abs(bal.b) > 0.04 }
+                Rectangle { anchors.verticalCenter: parent.verticalCenter; x: parent.at - width / 2; width: bal.knob; height: width; radius: width / 2; color: Theme.ink; scale: ba.pressed ? 0.86 : 1; Behavior on scale { NumberAnimation { duration: Motion.quick } } }
+                MouseArea { id: ba; property real held: 0; anchors.fill: parent; hoverEnabled: true; preventStealing: true; cursorShape: Qt.PointingHandCursor
+                    function put(x) { const v = Math.max(-1, Math.min(1, (x - rail.mid) / ((width - bal.knob) / 2))); held = Math.abs(v) < 0.05 ? 0 : Math.round(v * 100) / 100; Audio.setBalance(held) }
+                    onPressed: e => put(e.x); onPositionChanged: e => { if (pressed) put(e.x) } onDoubleClicked: Audio.setBalance(0)
+                    onWheel: e => Audio.setBalance(Audio.balance + (e.angleDelta.y > 0 ? 0.05 : -0.05)) }
+            }
+        }
         Level { width: parent.width; height: 76 * Theme.k; label: Audio.hasSource ? "Micrófono" : "Sin micrófono"; enabled: Audio.hasSource; glyph: Audio.micMuted ? "micOff" : "mic"; off: Audio.micMuted; value: Audio.micVolume; reading: Audio.micMuted ? "silencio" : Math.round(Audio.micVolume * 100) + ""
             onMoved: v => Audio.setMic(v); onGlyphClicked: Audio.toggleMic() }
         Item {

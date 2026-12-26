@@ -15,9 +15,11 @@ Page {
         Range { title: "Transparencia"; hint: "Cuánto deja ver el cristal"; on: Theme.glass; value: 1 - Config.ui.density; from: 0; to: 0.7; onMoved: v => Config.ui.density = Math.round((1 - v) * 100) / 100 }
     }
     Group {
-        title: "Barra"
+        title: "Panel superior"
         Line { title: "Presencia"; hint: ({ fija: "Siempre a la vista, reserva su espacio", auto: "Aparece al llevar el puntero al borde", oculta: "Solo atajos de teclado" })[Config.ui.bar]; Tabs { options: [{ id: "fija", text: "Fija" }, { id: "auto", text: "Al acercarme" }, { id: "oculta", text: "Oculta" }]; value: Config.ui.bar; onPicked: v => Config.ui.bar = v } }
         Line { title: "Lugar"; on: Config.ui.bar !== "oculta"; Tabs { options: [{ id: "arriba", text: "Arriba" }, { id: "abajo", text: "Abajo" }]; value: Config.ui.barSide; onPicked: v => Config.ui.barSide = v } }
+        Range { title: "Opacidad"; on: Config.ui.bar !== "oculta"; hint: value < 0.02 ? "Solo el texto sobre el fondo" : value > 0.98 ? "Un panel sólido" : "Cuánto se oscurece el fondo bajo el panel"; value: Config.ui.barOpacity
+            onMoved: v => Config.ui.barOpacity = Math.round(v * 100) / 100 }
     }
     Group {
         title: "Tiempo"

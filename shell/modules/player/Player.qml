@@ -22,8 +22,9 @@ FocusScope {
     Component.onCompleted: { Media.watchers++; Audio.meters++ }
     Component.onDestruction: { Media.watchers--; Audio.meters-- }
     Keys.onSpacePressed: Media.toggle()
-    Keys.onRightPressed: Media.next()
-    Keys.onLeftPressed: Media.prev()
+    // Arrows walk the songs; with Shift they walk the applications that have sound.
+    Keys.onRightPressed: e => e.modifiers & Qt.ShiftModifier ? Media.turn(1) : Media.next()
+    Keys.onLeftPressed: e => e.modifiers & Qt.ShiftModifier ? Media.turn(-1) : Media.prev()
     Keys.onUpPressed: Audio.bump(1)
     Keys.onDownPressed: Audio.bump(-1)
 
@@ -175,6 +176,7 @@ FocusScope {
             options: Media.players.map(x => ({ id: x.dbusName, text: x.identity })); value: Media.player?.dbusName
             onPicked: id => Media.pinned = Media.players.find(x => x.dbusName === id)
         }
+        Txt { visible: from.visible; anchors { left: from.right; leftMargin: 14 * p.k; verticalCenter: parent.verticalCenter } text: "Mayús + flechas"; size: Type.caption; tone: 2 }
         Txt { visible: !from.visible; anchors.verticalCenter: parent.verticalCenter; text: "Desde " + (Media.player?.identity ?? ""); tone: 2 }
         Row {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter } spacing: 16 * p.k

@@ -16,6 +16,26 @@ Singleton {
     readonly property bool dnd: Config.notifications.dnd || Config.notifications.dndUntil > Clock.now.getTime()
     readonly property int toastMax: 4
 
+    // Nothing interrupts a full screen or a locked one. What arrived meanwhile
+    // is told once, in a single notice, on the way out.
+    readonly property bool hushed: Shell.locked || (Config.notifications.quietFull && Shell.filled)
+    property var missed: []               // application names, one per notice
+    property bool _wasLocked: false
+    onHushedChanged: { if (hushed) { after.stop(); toasts = toasts.filter(t => t.urgency === 2) } else after.restart(); if (Shell.locked) _wasLocked = true }
+    Connections { target: Shell; function onLockedChanged() { if (Shell.locked) root._wasLocked = true } }
+    Timer {
+        id: after; interval: 900          // passing through is not leaving
+        onTriggered: {
+            const m = root.missed, locked = root._wasLocked
+            root.missed = []; root._wasLocked = false
+            if (!m.length || root.dnd || root.unread === 0) return
+            const per = {}
+            for (const a of m) per[a] = (per[a] ?? 0) + 1
+            root.post({ summary: m.length === 1 ? "Tienes un aviso sin ver" : "Tienes " + m.length + " avisos sin ver", glyph: "bell", transient: true, silent: locked, timeout: 9000,
+                        body: Object.keys(per).slice(0, 4).map(a => per[a] > 1 ? a + " (" + per[a] + ")" : a).join(", "), actions: [{ id: "ver", text: "Ver" }], goes: "notifications", counts: false })
+        }
+    }
+
     NotificationServer {
         id: server
         keepOnReload: true
@@ -77,11 +97,13 @@ Singleton {
         if (Config.notifications.muted.includes(e.app)) { if (!e.transient) { history = [e, ...history.filter(h => h.id !== e.id)]; store.restart() } return }
         history = [e, ...history.filter(h => h.id !== e.id)].slice(0, Config.notifications.max)
         const loud = !dnd || e.urgency === 2
+        const held = hushed && e.urgency !== 2
         if (Shell.active !== "notifications") {
-            unread++
-            if (loud) toasts = [e, ...toasts.filter(t => t.id !== e.id)].slice(0, toastMax)
+            if (e.counts !== false) unread++
+            if (held && !e.transient) missed = [...missed, e.app]
+            if (loud && !held) toasts = [e, ...toasts.filter(t => t.id !== e.id)].slice(0, toastMax)
         }
-        if (loud && !e.silent && !Shell.locked) Sounds.play(e.category)
+        if (loud && !e.silent && !held && !Shell.locked) Sounds.play(e.category)
         store.restart()
     }
     function _drop(id) { if (toasts.some(t => t.id === id)) toasts = toasts.filter(t => t.id !== id) }
@@ -101,6 +123,7 @@ Singleton {
     function clearApp(app) { for (const h of history.filter(h => h.app === app)) dismiss(h.id) }
     function invoke(id, action) {
         const n = _live[id], h = history.find(x => x.id === id)
+        if (h?.goes) { lapse(id); Shell.open(h.goes); return }
         const a = n?.actions.find(x => x.identifier === action)
         if (!a) return
         a.invoke()

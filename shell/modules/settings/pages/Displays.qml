@@ -20,7 +20,9 @@ Page {
 
     function set(o) { const d = Object.assign({}, draft); d[mon.name] = Object.assign({}, cfg, o); draft = d }
     function size(m) { return String(m ?? "").split("@")[0] }
-    readonly property var modes: { const o = {}; for (const m of mon?.availableModes ?? []) { const [s, r] = m.replace("Hz", "").split("@"); (o[s] = o[s] ?? []).push(r) } return o }
+    readonly property var modes: { const o = {}; for (const m of mon?.availableModes ?? []) { const [s, r] = m.replace("Hz", "").split("@"); (o[s] = o[s] ?? []).push(r) } for (const s in o) o[s].sort((a, b) => b - a); return o }
+    // A new resolution keeps the refresh rate when it can, and never drops below the best one under it.
+    function rate(s) { const now = parseFloat(String(cfg?.mode).split("@")[1]) || 60; return modes[s].find(r => parseFloat(r) <= now + 0.5) ?? modes[s][modes[s].length - 1] }
     readonly property var scales: {
         if (!cfg) return []
         const [w, h] = size(cfg.mode).split("x").map(Number)
@@ -101,7 +103,7 @@ Page {
         visible: p.mon !== null && p.cfg !== null
         title: p.cap?.model || p.mon?.model || p.mon?.name || ""
         Select { title: "Resolución"; value: p.cfg ? p.size(p.cfg.mode) : ""; options: Object.keys(p.modes).map(s => ({ id: s, text: s.replace("x", " × "), note: s === Object.keys(p.modes)[0] ? "nativa" : "" }))
-            onPicked: s => p.set({ mode: s + "@" + p.modes[s][0], scale: 1 }) }
+            onPicked: s => p.set({ mode: s + "@" + p.rate(s), scale: 1 }) }
         Select { title: "Frecuencia"; value: { const r = parseFloat(String(p.cfg?.mode).split("@")[1]); return (p.modes[p.size(p.cfg?.mode)] ?? []).find(x => Math.abs(parseFloat(x) - r) < 0.02) ?? "" }
             options: (p.modes[p.size(p.cfg?.mode)] ?? []).map(r => ({ id: r, text: Math.round(parseFloat(r) * 100) / 100 + " Hz" })); onPicked: r => p.set({ mode: p.size(p.cfg.mode) + "@" + r }) }
         Line { title: "Escala"; hint: "Solo las que dan píxeles enteros en esta resolución"

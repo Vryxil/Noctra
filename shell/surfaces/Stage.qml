@@ -6,6 +6,7 @@ import qs.design
 import qs.services
 import qs.components
 import qs.modules.dashboard
+import qs.modules.launcher
 import qs.modules.notifications
 import qs.modules.player
 import qs.modules.clipboard
@@ -28,8 +29,9 @@ PanelWindow {
     color: "transparent"
 
     property string current: ""
-    readonly property var parts: ({ dashboard: cDashboard, notifications: cNotifications, player: cPlayer, clipboard: cClipboard, wallpapers: cGallery, performance: cPerformance, power: cPower, settings: cSettings })
+    readonly property var parts: ({ dashboard: cDashboard, launcher: cLauncher, notifications: cNotifications, player: cPlayer, clipboard: cClipboard, wallpapers: cGallery, performance: cPerformance, power: cPower, settings: cSettings })
     Component { id: cDashboard; Dashboard {} }
+    Component { id: cLauncher; Launcher {} }
     Component { id: cNotifications; Notifications {} }
     Component { id: cPlayer; Player {} }
     Component { id: cClipboard; Clipboard {} }

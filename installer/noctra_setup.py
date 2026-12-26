@@ -90,6 +90,7 @@ def hyprland(L, a):
     H = checks.hypr_dir(); I = SRC / "integrations/hyprland/noctra"
     for combo, name, f, n, _ in checks.conflicts(): UI.warn(f"{combo} ya estaba en {pretty(f)}:{n}; con NOCTRA abrirá {name}")
     L.put(H / "noctra/init.lua", (I / "init.lua").read_bytes())
+    L.put(H / "noctra/defaults.lua", (I / "defaults.lua").read_bytes())
     L.put(H / "noctra/binds.lua", (I / "binds.lua").read_bytes(), keep=True)
     L.put(H / "noctra/user.lua", (I / "user.lua").read_bytes(), keep=True)
     runtime(L, H / "noctra/colors.lua", H / "noctra/settings.lua")
@@ -97,7 +98,7 @@ def hyprland(L, a):
         UI.warn("Tienes hyprland.conf, pero Hyprland 0.55 y posteriores solo leen hyprland.lua. Tu archivo no se toca; pasa lo que quieras conservar a hypr/noctra/user.lua")
     new = L.block(H / "hyprland.lua", ['local ok, err = pcall(require, "noctra")', 'if not ok then print("noctra: " .. tostring(err)) end'], "--", seed_config())
     UI.act("hyprland.lua carga NOCTRA al final" if new else "hyprland.lua ya cargaba NOCTRA")
-    UI.note(f"Atajos editables en {pretty(H / 'noctra/binds.lua')}")
+    UI.note(f"Los atajos se ven en Ajustes; los tuyos van en {pretty(H / 'noctra/binds.lua')}")
 
 def kitty(L):
     UI.title("Kitty")
@@ -110,6 +111,10 @@ def dolphin(L):
     runtime(L, DATA / "color-schemes/Noctra.colors", DATA / "icons/Noctra")
     L.mkdir(DATA / "color-schemes"); L.mkdir(DATA / "icons")
     n = L.key(CONFIG / "dolphinrc", "UiSettings", "ColorScheme", "Noctra") + L.key(CONFIG / "kdeglobals", "Icons", "Theme", "Noctra")
+    # With nobody chosen, folders open with whichever package comes first: today, a terminal.
+    places = [*CONFIG.glob("*mimeapps.list"), Path("/etc/xdg/mimeapps.list"), DATA / "applications/mimeapps.list", *Path("/usr/share/applications").glob("*mimeapps.list")]
+    if not any(re.search(r"^\s*inode/directory\s*=\s*\S", p.read_text(errors="replace"), re.M) for p in places if p.is_file()):
+        n += L.key(CONFIG / "mimeapps.list", "Default Applications", "inode/directory", "org.kde.dolphin.desktop")
     UI.act("esquema de color y carpetas de NOCTRA" if n else "sin cambios")
 
 def dialogs(L):
@@ -131,6 +136,24 @@ def dialogs(L):
         succeeds("busctl", "--user", "call", "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "ReloadConfig")
         succeeds("systemctl", "--user", "try-restart", "xdg-desktop-portal.service")
     UI.act("las aplicaciones usarán el selector de NOCTRA" if n else "sin cambios")
+
+def dark(L):
+    """Applications ask the portal whether the system is dark. The shell answers
+    from now on, through the preference the portal reads."""
+    UI.title("Modo claro y oscuro")
+    L.setting("org.gnome.desktop.interface", "color-scheme", ["prefer-dark", "prefer-light"]); L.setting("org.gnome.desktop.interface", "gtk-theme", ["Adwaita-dark", "Adwaita"])
+    C = CONFIG / "xdg-desktop-portal"; conf = next((C / n for n in ("hyprland-portals.conf", "portals.conf") if (C / n).exists()), None)
+    if conf:
+        rules = dict(re.findall(r"^\s*([\w.]+)\s*=\s*(.*)$", conf.read_text(), re.M))
+        answer = rules.get("org.freedesktop.impl.portal.Settings", rules.get("default", ""))
+        if not re.search(r"gtk|\*", answer): L.key(conf, "preferred", "org.freedesktop.impl.portal.Settings", "gtk")
+    UI.act("navegadores y aplicaciones seguirán el tema de NOCTRA")
+
+def tidy(L, a):
+    """An update replaces the old version, it does not pile up on it."""
+    spare = [p for no, ps in ((a.no_kitty, [CONFIG / "kitty"]), (a.no_dialogs, [DATA / "xdg-desktop-portal"]), (a.no_sddm, [SDDM_THEME, "/etc/sddm"])) if no for p in ps]
+    n = L.prune(spare, [ROOT / d for d in ("shell", "templates", "sounds", "installer", "uninstaller", "bin")])
+    if n: UI.title("Restos de versiones anteriores"); UI.act(f"{n} archivos que ya no se usan, fuera")
 
 def sddm(L, a):
     UI.title("Pantalla de acceso")
@@ -208,8 +231,9 @@ def install(a):
     if not a.no_kitty: kitty(L)
     if not a.no_dolphin: dolphin(L)
     if not a.no_dialogs: dialogs(L)
+    dark(L)
     if not a.no_sddm: sddm(L, a)
-    services(L); first_theme(L); L.save()
+    services(L); first_theme(L); tidy(L, a); L.save()
     if UI.dry: UI.title("Fin de la simulación: no se ha cambiado nada"); return 0
     UI.title("Comprobación"); L.existed = True
     bad = checks.doctor(L)
@@ -227,7 +251,7 @@ def main():
     p.add_argument("--no-kitty", action="store_true"); p.add_argument("--no-dolphin", action="store_true"); p.add_argument("--no-sddm", action="store_true"); p.add_argument("--no-dialogs", action="store_true", help="no sustituye los diálogos de archivos")
     p.add_argument("--aur", action="store_true", help="permite AUR para lo que no esté en tus repositorios")
     p.add_argument("--engine", help="usa este noctrad ya compilado"); p.add_argument("--as-root", action="store_true", help=argparse.SUPPRESS)
-    p.add_argument("--keep-data", action="store_true", help="al desinstalar, conserva preferencias e historiales"); p.add_argument("--all-packages", action="store_true", help="al desinstalar, retira también programas como Kitty o Dolphin si los instaló NOCTRA")
+    p.add_argument("--keep-data", action="store_true", help="al desinstalar, conserva preferencias, historiales y lo que hayas editado"); p.add_argument("--keep-packages", action="store_true", help="al desinstalar, deja los programas que instaló NOCTRA")
     a = p.parse_args(); UI.dry, UI.yes = a.dry_run, a.yes
     try:
         if a.action == "doctor": return 1 if checks.doctor(Ledger()) else 0

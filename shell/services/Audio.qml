@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Pipewire
 import qs.core
 
@@ -15,7 +16,8 @@ Singleton {
     readonly property list<PwNode> streams: Pipewire.nodes.values.filter(n => n.audio && n.isStream && (n.type & PwNodeType.AudioOutStream) === PwNodeType.AudioOutStream)
     readonly property real ceiling: Config.audio.boost ? 1.5 : 1.0
 
-    readonly property real volume: sink?.audio?.volume ?? 0
+    // With a balance the sides differ: the louder one is the volume.
+    readonly property real volume: sink?.audio ? Math.max(0, ...sink.audio.volumes) : 0
     readonly property bool muted: sink?.audio?.muted ?? false
     readonly property real micVolume: source?.audio?.volume ?? 0
     readonly property bool micMuted: source?.audio?.muted ?? false
@@ -43,7 +45,52 @@ Singleton {
         if (n && !n.isSink) return "mic"
         return "speaker"
     }
-    function setVolume(v) { if (hasSink) { sink.audio.muted = false; sink.audio.volume = Math.max(0, Math.min(ceiling, v)) } }
+    function setVolume(v) { if (hasSink) { sink.audio.muted = false; _spread(Math.max(0, Math.min(ceiling, v)), balance) } }
+
+    // --- balance ---------------------------------------------------------------
+    // -1 left .. 1 right, read back from the channels themselves. Speakers in
+    // the middle (centre, subwoofer) are left alone.
+    readonly property var sides: (sink?.audio?.channels ?? []).map(c => { const n = PwAudioChannel.toString(c); return /left/i.test(n) ? -1 : /right/i.test(n) ? 1 : 0 })
+    readonly property bool canBalance: sides.includes(-1) && sides.includes(1)
+    property real _kept: 0                // at zero volume the channels cannot tell
+    readonly property real balance: {
+        if (!canBalance) return 0
+        const v = sink.audio.volumes, side = s => Math.max(0, ...v.filter((x, i) => sides[i] === s)), l = side(-1), r = side(1), m = Math.max(l, r)
+        return m < 0.001 ? _kept : Math.round((r - l) / m * 100) / 100
+    }
+    onSinkChanged: { _kept = 0; _ask(true) }
+    function setBalance(b) { if (canBalance) { _kept = Math.abs(b) < 0.05 ? 0 : Math.max(-1, Math.min(1, b)); _spread(volume, _kept) } }
+    function _spread(v, b) {
+        if (!canBalance || !b) { sink.audio.volumes = sink.audio.volumes.map(() => v); return }
+        _kept = b
+        sink.audio.volumes = sides.map(s => s < 0 ? v * Math.min(1, 1 - b) : s > 0 ? v * Math.min(1, 1 + b) : v)
+    }
+
+    // --- what kind of thing is sounding ------------------------------------------
+    // The same card feeds speakers and headphones: only the active port knows which.
+    property string _port: ""
+    property real _asked: 0
+    function _ask(now) { if (hasSink && !port.running && (now || Date.now() - _asked > 1500)) { _asked = Date.now(); port.running = true } }
+    Process {
+        id: port
+        command: ["pactl", "--format=json", "list", "sinks"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const s = JSON.parse(text).find(x => x.name === root.sink?.name), p = s?.ports?.find(x => x.name === s.active_port)
+                    root._port = [p?.type, p?.name, s?.properties?.["device.form_factor"], s?.properties?.["device.icon_name"], s?.properties?.["device.bus"]].filter(x => x).join(" ").toLowerCase()
+                } catch (e) { root._port = "" }
+            }
+        }
+    }
+    readonly property string kind: {
+        const s = _port + " " + (sink?.name ?? "").toLowerCase() + " " + (sink?.description ?? "").toLowerCase()
+        if (/headphone|headset|hands-?free|earpiece|earbud|auricular|buds|airpods|wh-|wf-/.test(s)) return "Auriculares"
+        if (/hdmi|displayport|\biec958|\bspdif|monitor|\btv\b/.test(_port || s)) return /iec958|spdif/.test(s) ? "Salida digital" : "Monitor"
+        if (/speaker|altavo|line-?out|lineout/.test(s)) return "Altavoces"
+        if (/bluetooth|bluez/.test(s)) return "Bluetooth"
+        return "Volumen"
+    }
     function setMic(v) { if (hasSource) { source.audio.muted = false; source.audio.volume = Math.max(0, Math.min(1, v)) } }
     function bump(d) { setVolume(Math.round((volume + d * Config.audio.step / 100) * 100) / 100); root.volumeTouched() }
     function toggleMute() { if (hasSink) { sink.audio.muted = !sink.audio.muted; root.volumeTouched() } }
@@ -53,7 +100,7 @@ Singleton {
 
     // Ignore the burst of changes while PipeWire is still populating.
     Timer { running: root.ready; interval: 1200; onTriggered: root._armed = true }
-    onVolumeChanged: if (_armed) volumeTouched()
+    onVolumeChanged: { _ask(false); if (_armed) volumeTouched() }
     onMutedChanged: if (_armed) volumeTouched()
     onMicMutedChanged: if (_armed) micTouched()
 }

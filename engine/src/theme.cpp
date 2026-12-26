@@ -1,5 +1,6 @@
 #include "theme.hpp"
 #include "color.hpp"
+#include <QProcess>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QImageReader>
@@ -355,6 +356,17 @@ QJsonObject generate(const QJsonObject &args) {
     if (!writeFile(Paths::state() + "/palette.json", QJsonDocument(pal).toJson()))
         throw std::runtime_error("no se pudo guardar palette.json");
     return pal;
+}
+
+// Browsers, GTK, Qt and Electron ask the desktop portal whether to be dark, and
+// the portal reads this preference. GTK 3 only knows its theme by name, so the
+// stock one changes sides too; a theme the user picked is left alone.
+void announce(bool dark) {
+    QProcess::startDetached("sh", {"-c",
+        "k=org.gnome.desktop.interface\n"
+        "[ \"$(gsettings get $k color-scheme)\" = \"'$1'\" ] || gsettings set $k color-scheme \"$1\"\n"
+        "case $(gsettings get $k gtk-theme) in \"'$2'\") ;; \"'Adwaita'\"|\"'Adwaita-dark'\") gsettings set $k gtk-theme \"$2\";; esac",
+        "sh", dark ? "prefer-dark" : "prefer-light", dark ? "Adwaita-dark" : "Adwaita"});
 }
 
 void poke(const QStringList &hooks) {

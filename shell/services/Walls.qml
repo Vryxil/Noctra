@@ -8,7 +8,10 @@ import qs.design
 // Wallpaper library, assignment, rotation, and the palette pipeline.
 Singleton {
     id: root
-    property var items: []
+    property var all: []
+    // The originals can be left out; an empty library would be worse, so then they stay.
+    readonly property var items: { if (!Config.wallpaper.hideOwn) return all; const l = all.filter(i => !own(i)); return l.length ? l : all }
+    function own(i) { return i.folder.startsWith(Paths.wallpapers) }
     property bool scanning: false
     property int total: 0
     property var dirs: []
@@ -120,7 +123,7 @@ Singleton {
         }
         function onEvent(name, d) {
             if (name !== "library") return
-            root.items = d.items
+            root.all = d.items
             root.total = d.total
             root.scanning = !d.done
         }

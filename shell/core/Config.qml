@@ -21,6 +21,8 @@ Singleton {
     readonly property alias input: data.input
     readonly property alias displays: data.displays
     readonly property alias quick: data.quick
+    readonly property alias network: data.network
+    readonly property alias launcher: data.launcher
     property bool ready: false
     signal loaded()
 
@@ -62,6 +64,7 @@ Singleton {
             property real density: 0.62              // how much a pane hides what is behind it
             property string bar: "fija"              // fija | auto | oculta
             property string barSide: "arriba"        // arriba | abajo
+            property real barOpacity: 0.4            // 0 clear, 1 solid; 0.4 is a breath of shade
             property string fontText: "Mona Sans"
             property string fontMono: "Monaspace Neon Var"
             property bool seconds: false
@@ -89,6 +92,7 @@ Singleton {
             property bool rotate: false
             property int rotateMinutes: 30
             property string rotateFrom: "todos"      // todos | favoritos | nombre de colección
+            property bool hideOwn: false             // leave NOCTRA's originals out of the library
             property bool online: false
             property string onlineQuery: "minimal architecture"
         }
@@ -111,6 +115,7 @@ Singleton {
             property int keepDays: 7
             property int max: 200
             property bool nowPlaying: false
+            property bool quietFull: true            // hold notices while an app fills the screen
             property list<string> muted: []
         }
         property JsonObject clipboard: JsonObject {
@@ -130,7 +135,7 @@ Singleton {
             property int kelvin: 4500
             property int gamma: 100
         }
-        property JsonObject perf: JsonObject { property int interval: 1000; property bool field: true }
+        property JsonObject perf: JsonObject { property int interval: 1000; property string field: "cpu" }
         property JsonObject lock: JsonObject {
             property int afterMinutes: 10
             property int screenOffMinutes: 15
@@ -139,6 +144,8 @@ Singleton {
         }
         property JsonObject input: JsonObject { property var touchpad: ({}) }
         property JsonObject displays: JsonObject { property var monitors: ({}) }
+        property JsonObject network: JsonObject { property var dns: ({}) }      // connection uuid, or "*" -> { id, v4, v6 }
+        property JsonObject launcher: JsonObject { property var uses: ({}) }    // desktop id -> times opened
         property JsonObject quick: JsonObject { property list<string> apps: [] }
     }
 }

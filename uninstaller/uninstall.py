@@ -1,6 +1,6 @@
 """Takes NOCTRA out and leaves the system as it was, using only the ledger.
 Nothing is deleted by pattern: every path was written down when it was made."""
-import os, shutil, stat, sys, time
+import json, os, shutil, stat, sys, time
 from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parent.parent / "installer")]
 from common import *
@@ -22,11 +22,27 @@ def restore(p, backup, mode, root):
     if root: sudo("install", f"-m{mode:o}", backup, p)
     elif not UI.dry: shutil.copyfile(backup, p); os.chmod(p, mode)
 
-def removable(L, everything):
-    """Packages that arrived with NOCTRA and that nobody else needs today."""
-    now = installed(); new = set(L.d["packages"]["new"]) & now
-    keep = {} if everything else {p: "puede que lo uses" for p in new & checks.LIVED_IN}
-    out_ = new - set(keep)
+def defaults(L, undo=False):
+    """Default applications chosen from Settings: back to what they were, unless
+    they changed again somewhere else. Returns the files involved."""
+    memo = read(STATE / "noctra/apps-before.json"); hit = []
+    for name, keys in (json.loads(memo) if memo else {}).items():
+        p = Path(name); raw = read(p)
+        if raw is None: continue
+        text = raw.decode(); new = text
+        for k, e in keys.items():
+            if not k: new = (e["before"] or "") if text == e["ours"] else text
+            elif L.ini(new, "Default Applications", k, None)[1] == e["ours"]: new = L.ini(new, "Default Applications", k, e["before"])[0]
+        if new == text: continue
+        hit.append(p)
+        if undo and new.strip(): L._write(p, new, False)
+        elif undo: remove(p, False)
+    return hit
+
+def removable(L):
+    """Every package that arrived with NOCTRA, except what something else needs today.
+    What was here before is not on the list to begin with."""
+    now = installed(); out_ = set(L.d["packages"]["new"]) & now; keep = {}
     while True:
         blocked = {p: sorted(required_by(p) - out_) for p in out_}; blocked = {p: r for p, r in blocked.items() if r}
         if not blocked: break
@@ -49,7 +65,10 @@ def uninstall(a):
     if not L.existed: raise Abort(f"no hay registro de instalación en {pretty(L.path)}; no toco nada a ciegas")
     if os.geteuid() == 0 and not a.as_root: raise Abort("ejecútalo con tu usuario, no como root")
     F = d["files"]
-    pk, kept = removable(L, a.all_packages) if d["packages"]["new"] else ([], {})
+    pk, kept = removable(L) if d["packages"]["new"] and not a.keep_packages else ([], {})
+    # directories that carry our name and that we made: whatever is left inside goes too
+    ours = [p for p in map(Path, d["dirs"]) if p in (ROOT, CONFIG / "hypr/noctra", CONFIG / "kitty/noctra", SDDM_THEME, SDDM_VAR.parent) and p.is_dir() and not p.is_symlink()]
+    edited = [p for p, e in F.items() if (raw := read(p)) is not None and digest(raw) != e["sha"]]
     data = [Path(p) for p in d["runtime"] if Path(p).exists()]
     personal = {CONFIG / "noctra", STATE / "noctra"}
 
@@ -60,21 +79,31 @@ def uninstall(a):
     for p in made:
         g = next((r for r in (ROOT, SDDM_THEME, CONFIG / "hypr/noctra", CONFIG / "kitty/noctra") if str(p).startswith(str(r) + "/")), p); groups[g] = groups.get(g, 0) + 1
     for g, n in groups.items(): UI.note(f"  {pretty(g)}" + (f"/  ({n})" if n > 1 else ""))
+    if edited:
+        UI.ok("Los habías cambiado tú, y " + ("se guarda una copia:" if a.keep_data else "también se borran (con --keep-data se guarda una copia):"))
+        for p in edited: UI.note(f"  {pretty(p)}")
     back = [p for p, e in F.items() if e["origin"] == "replaced"]
-    if back or d["blocks"] or d["keys"]:
+    if back or d["blocks"] or d["keys"] or d.get("settings"):
         UI.ok("Se restaura:")
         for p in back: UI.note(f"  {pretty(p)}  copia original")
         for b in d["blocks"]: UI.note(f"  {pretty(b['file'])}  sale el bloque de NOCTRA" + (", y el archivo si no has añadido nada" if b["created"] else ""))
+        for g in d.get("settings", []): UI.note(f"  {g['schema']} {g['key']} = {g['before'] or '(sin definir)'}")
         for k in d["keys"]: UI.note(f"  {pretty(k['file'])}  {k['section']}/{k['key']} = {k['before'] if k['before'] is not None else '(sin definir)'}")
+    if (chosen := defaults(L)): UI.ok("Aplicaciones predeterminadas elegidas en Ajustes, como estaban antes: " + ", ".join(pretty(p) for p in chosen))
     if d["services"]:
         UI.ok("Servicios que activó NOCTRA y se desactivan:")
         for s in d["services"]: UI.note("  " + s["unit"])
     if data:
         UI.ok("Datos generados por la shell:")
         for p in data: UI.note(f"  {pretty(p)}" + ("  se conserva" if a.keep_data and p in personal else ""))
-    if pk: UI.ok(f"Paquetes que instaló NOCTRA y nadie más necesita ({len(pk)}):"); UI.note("  " + " ".join(pk))
-    if kept: UI.ok("Paquetes que se quedan:"); [UI.note(f"  {p}  {w}") for p, w in sorted(kept.items())]
-    if not UI.dry and not UI.ask("¿Desinstalar?", UI.yes): UI.ok("Nada cambiado"); return 0
+    if pk:
+        UI.ok(f"Paquetes que instaló NOCTRA ({len(pk)}):"); UI.note("  " + " ".join(pk))
+        lived = [f"{p} ({checks.LIVED_IN[p]})" for p in pk if p in checks.LIVED_IN]
+        if lived: UI.warn("te quedarás sin " + ", ".join(lived) + ". Para conservarlos: --keep-packages")
+    if kept: UI.ok("Paquetes que otros programas necesitan y se quedan:"); [UI.note(f"  {p}  {w}") for p, w in sorted(kept.items())]
+    before = [p for p in {**checks.CORE, **checks.APPS, **checks.OPTIONAL, **checks.SDDM} if p in set(d["packages"]["before"])]
+    if before: UI.ok("Ya estaban antes de NOCTRA y no se tocan:"); UI.note("  " + " ".join(before))
+    if not UI.dry and not UI.ask("¿Desinstalar todo esto?", UI.yes): UI.ok("Nada cambiado"); return 0
 
     # stop the shell first, so it does not write behind our back
     UI.title("Parar la shell"); ctl = HOME / ".local/bin/noctra"
@@ -90,6 +119,8 @@ def uninstall(a):
         else:
             if orig is not None and orig.rstrip(b"\n") == text.encode().rstrip(b"\n"): text = orig.decode()
             UI.act(f"{pretty(p)}: fuera el bloque"); UI.dry or p.resolve().write_text(text)
+    for p in defaults(L): UI.act(f"{pretty(p)}: aplicaciones predeterminadas")
+    if not UI.dry: defaults(L, undo=True)
     for k in reversed(d["keys"]):
         p = Path(k["file"]); raw = read(p)
         if raw is None: continue
@@ -107,13 +138,19 @@ def uninstall(a):
             src = read(e["backup"])
             if src is None: UI.warn(f"falta la copia de {pretty(p)}; se deja como está"); continue
             if raw == src: continue
-            if raw is not None and digest(raw) != e["sha"]: rescue(p, raw)
+            if a.keep_data and p in edited: rescue(p, raw)
             UI.act(f"restaurar {pretty(p)}"); restore(p, e["backup"], e["mode"], e["root"])
         elif raw is not None:
-            if digest(raw) != e["sha"]: rescue(p, raw)
+            if a.keep_data and p in edited: rescue(p, raw)
             remove(p, e["root"])
     for l in d.get("links", []):
         if Path(l).is_symlink(): sudo("rm", "--", l)
+    for g in d.get("settings", []):
+        now = out("gsettings", "get", g["schema"], g["key"]).strip("'")
+        if out("dconf", "read", "/" + g["schema"].replace(".", "/") + "/" + g["key"]) == g["before"]: continue
+        if now not in g["ours"]: UI.note(f"{g['key']} lo has cambiado tú; se queda"); continue
+        UI.act(f"{g['key']} = {g['before'] or 'sin definir'}")
+        UI.dry or (succeeds("gsettings", "set", g["schema"], g["key"], g["before"]) if g["before"] else succeeds("gsettings", "reset", g["schema"], g["key"]))
     UI.ok("Configuraciones anteriores restauradas")
 
     UI.title("Servicios y datos")
@@ -129,6 +166,13 @@ def uninstall(a):
         if not UI.dry:
             if os.access(p.parent, os.W_OK): drop_tree(p)
             else: sudo("rm", "--", p)
+    stuck = []
+    for p in ours:
+        if not p.is_dir(): continue
+        UI.act(f"borrar {pretty(p)}")
+        if UI.dry: continue
+        if os.access(p.parent, os.W_OK): shutil.rmtree(p, onexc=lambda f, x, err: stuck.append(str(x)))
+        else: sudo("rm", "-r", "--", p)
     for x in reversed(d["dirs"]):
         p = Path(x)
         if p.is_dir() and not p.is_symlink() and p not in (STATE / "noctra", LEDGER) and p not in LEDGER.parents:
@@ -139,20 +183,16 @@ def uninstall(a):
                 else: sudo("rmdir", "--", p, check=False)
 
     if pk:
-        UI.title("Paquetes"); UI.note(" ".join(pk))
-        if UI.ask(f"¿Retirar estos {len(pk)} paquetes?"): sudo("pacman", "-R", "--noconfirm", *pk, quiet=True, check=False)
-        else: UI.ok("Se quedan instalados")
-    apps = [p for p, w in kept.items() if w == "puede que lo uses"]
-    if apps and not UI.dry:
-        more = [p for p in removable(L, True)[0] if p in installed()]
-        if more:
-            UI.note("También llegaron con NOCTRA, pero puede que ya los uses: " + " ".join(more))
-            if UI.ask("¿Retirarlos también?", False): sudo("pacman", "-R", "--noconfirm", *more, quiet=True, check=False)
+        # -n: their configuration in /etc does not stay behind as .pacsave
+        UI.title("Paquetes"); sudo("pacman", "-Rn", "--noconfirm", *pk, quiet=True, check=False)
+        held = [] if UI.dry else sorted(set(pk) & installed()); stuck += held
+        if held: UI.bad("pacman no pudo retirar: " + " ".join(held[:12]))
+        elif not UI.dry: UI.ok(f"{len(pk)} paquetes retirados")
 
     left = [p for p, e in F.items() if e["origin"] == "created" and Path(p).exists()]
     if UI.dry: UI.title("Fin de la simulación: no se ha cambiado nada"); return 0
-    if left:
-        UI.title("Quedan cosas por retirar"); [UI.bad(pretty(p)) for p in left[:10]]
+    if left or stuck:
+        UI.title("Quedan cosas por retirar"); [UI.bad(pretty(p)) for p in (left + stuck)[:10]]
         UI.note("El registro se conserva para poder repetir la desinstalación"); return 1
     shutil.rmtree(LEDGER)
     s = STATE / "noctra"

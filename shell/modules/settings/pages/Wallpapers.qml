@@ -12,7 +12,7 @@ Page {
     Group {
         Line { title: "Abrir la galería"; hint: "Super + W"; Button { text: "Ver fondos"; kind: "solid"; onClicked: Shell.open("wallpapers") } }
         Line { title: "Encaje"; Tabs { options: [{ id: "cubrir", text: "Cubrir" }, { id: "ajustar", text: "Ajustar" }, { id: "centrar", text: "Centrar" }, { id: "mosaico", text: "Mosaico" }]; value: p.c.fit; onPicked: v => Config.wallpaper.fit = v } }
-        Line { title: "Transición"; Tabs { options: [{ id: "luz", text: "Luz" }, { id: "profundidad", text: "Profundidad" }, { id: "disolver", text: "Disolver" }, { id: "azar", text: "Al azar" }]; value: p.c.transition; onPicked: v => Config.wallpaper.transition = v } }
+        Line { title: "Transición"; hint: "Al elegir un fondo, la galería se cierra para que la veas"; Tabs { options: [{ id: "luz", text: "Luz" }, { id: "profundidad", text: "Profundidad" }, { id: "disolver", text: "Disolver" }, { id: "azar", text: "Al azar" }]; value: p.c.transition; onPicked: v => Config.wallpaper.transition = v } }
     }
     Group {
         title: "Cambio automático"
@@ -23,6 +23,8 @@ Page {
     Group {
         title: "Dónde buscar"; note: "Las carpetas se vigilan: lo que añadas aparece solo."
         Repeater { model: p.c.dirs; Line { required property string modelData; title: modelData; hint: { const f = modelData.replace(/^~/, Paths.home), n = Walls.items.filter(i => i.folder.startsWith(f)).length; return n ? n + (n === 1 ? " imagen" : " imágenes") : "Vacía o no existe" } Button { glyph: "trash"; kind: "plain"; onClicked: Config.wallpaper.dirs = p.c.dirs.filter(d => d !== modelData) } } }
+        Line { title: "Fondos originales de NOCTRA"; hint: !p.c.hideOwn ? "Aparecen junto a los tuyos" : Walls.items.some(i => Walls.own(i)) ? "Se ocultarán en cuanto haya otro fondo en la biblioteca" : "Ocultos en la galería y en el cambio automático"
+            Switch { checked: !p.c.hideOwn; onToggled: v => Config.wallpaper.hideOwn = !v } }
         Line { title: "Añadir carpeta"; Button { text: "Elegir"; glyph: "folder"; onClicked: Shell.pick("folder") } }
     }
     Group {

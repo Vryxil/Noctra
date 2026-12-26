@@ -17,25 +17,28 @@ FocusScope {
     property string query: ""
     onPageChanged: { Shell.settingsPage = page; body.contentY = 0 }
 
-    readonly property var index: [
-        { id: "pantallas", text: "Pantallas", note: Hypr.monitors.length ? Hypr.monitors.length + (Hypr.monitors.length === 1 ? " conectada" : " conectadas") : "Modos, color y brillo", about: "Resolución, disposición y color de cada monitor.", words: "resolución frecuencia hercios escala escalado orientación girar vrr freesync hdr profundidad color ddc rgb contraste temperatura filtro nocturno brillo monitor" },
-        { id: "sonido", text: "Sonido", note: Audio.hasSink ? Audio.nameOf(Audio.sink) : "Sin salida", about: "Por dónde suena, por dónde escucha y cuánto.", words: "volumen micrófono salida entrada auriculares altavoces aplicaciones mezclador silencio" },
-        { id: "red", text: "Red", note: Net.label, about: "Wi-Fi y conexión por cable.", words: "wifi internet contraseña cable ethernet conexión" },
-        { id: "bluetooth", text: "Bluetooth", note: Blue.label, about: "Dispositivos cercanos y enlazados.", words: "emparejar auriculares ratón teclado dispositivo" },
-        { id: "touchpad", text: "Panel táctil", note: Engine.touchpads.length ? "Desplazamiento y gestos" : "No detectado", about: "Cómo responde a tus dedos.", words: "touchpad natural tocar clic velocidad aceleración gestos bordes escribir" },
-        { id: "color", text: "Color", note: Config.theme.locked ? "Paleta " + Config.theme.locked : "Sigue al fondo", about: "La paleta sale del fondo de pantalla. Aquí decides cuánto.", words: "tema paleta acento oscuro claro contraste kitty dolphin sddm" },
-        { id: "fondos", text: "Fondos", note: Walls.items.length + " en la biblioteca", about: "Dónde buscar, cómo encajar y cuándo cambiar.", words: "wallpaper carpeta rotación transición wallhaven encaje" },
-        { id: "letra", text: "Letra e iconos", note: Type.text, about: "La voz escrita del sistema y el aspecto de tus archivos.", words: "fuente tipografía iconos papirus carpeta tamaño escala interfaz" },
-        { id: "movimiento", text: "Movimiento", note: ({ completo: "Efectos completos", equilibrado: "Equilibrado", reducido: "Efectos reducidos" })[Config.ui.effects], about: "Profundidad, transparencia y ritmo.", words: "animaciones transparencia efectos cristal barra 3d reducir" },
-        { id: "avisos", text: "Avisos", note: Notices.dnd ? "No molestar" : "Activos", about: "Qué te interrumpe y cómo suena.", words: "notificaciones sonidos no molestar silenciar duración" },
-        { id: "portapapeles", text: "Portapapeles", note: Config.clipboard.enabled ? "Guarda historial" : "Apagado", about: "Qué se recuerda, cuánto tiempo y qué nunca.", words: "historial privacidad contraseñas excluir limpiar" },
-        { id: "energia", text: "Energía y bloqueo", note: Energy.supported ? Energy.info[Energy.active]?.name ?? Energy.active : "", about: "Cuándo descansar y cuándo cerrar la puerta.", words: "bloquear pantalla suspender apagar perfil batería inactividad" },
-        { id: "sistema", text: "Sistema", note: Engine.machine.kernel ?? "", about: "El equipo y la propia NOCTRA.", words: "versión kernel acerca restaurar configuración" }
-    ]
+    readonly property var notes: ({
+        pantallas: Hypr.monitors.length ? Hypr.monitors.length + (Hypr.monitors.length === 1 ? " conectada" : " conectadas") : "Modos, color y brillo",
+        sonido: Audio.hasSink ? Audio.nameOf(Audio.sink) : "Sin salida",
+        red: Net.label,
+        bluetooth: Blue.label,
+        touchpad: Engine.touchpads.length ? "Desplazamiento y gestos" : "No detectado",
+        color: Config.theme.locked ? "Paleta " + Config.theme.locked : "Sigue al fondo",
+        fondos: Walls.items.length + " en la biblioteca",
+        letra: Type.text,
+        movimiento: ({ completo: "Efectos completos", equilibrado: "Equilibrado", reducido: "Efectos reducidos" })[Config.ui.effects],
+        aplicaciones: "Navegador, correo, vídeo…",
+        atajos: Binds.list.length ? Binds.list.length + " en uso" : "Teclas y qué hacen",
+        avisos: Notices.dnd ? "No molestar" : "Activos",
+        portapapeles: Config.clipboard.enabled ? "Guarda historial" : "Apagado",
+        energia: Energy.supported ? Energy.info[Energy.active]?.name ?? Energy.active : "",
+        sistema: Engine.machine.kernel ?? ""
+    })
+    readonly property var index: Shell.pages.map(p => Object.assign({ note: notes[p.id] ?? "" }, p))
     function norm(t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") }
     readonly property var shown: query ? index.filter(p => norm(p.text + " " + p.words).includes(norm(query))) : index
     readonly property var entry: index.find(p => p.id === page) ?? index[0]
-    readonly property var pages: ({ pantallas: cDisplays, sonido: cSound, red: cNetwork, bluetooth: cBlue, touchpad: cTouch, color: cColor, fondos: cWalls, letra: cType, movimiento: cMotion, avisos: cNotices, portapapeles: cClips, energia: cEnergy, sistema: cSystem })
+    readonly property var pages: ({ pantallas: cDisplays, sonido: cSound, red: cNetwork, bluetooth: cBlue, touchpad: cTouch, color: cColor, fondos: cWalls, letra: cType, movimiento: cMotion, avisos: cNotices, atajos: cKeys, aplicaciones: cDefaults, portapapeles: cClips, energia: cEnergy, sistema: cSystem })
     Component { id: cDisplays; Displays {} }
     Component { id: cSound; Sound {} }
     Component { id: cNetwork; Network {} }
@@ -46,6 +49,8 @@ FocusScope {
     Component { id: cType; Typeface {} }
     Component { id: cMotion; Movement {} }
     Component { id: cNotices; Alerts {} }
+    Component { id: cKeys; Shortcuts {} }
+    Component { id: cDefaults; Defaults {} }
     Component { id: cClips; Memory {} }
     Component { id: cEnergy; Rest {} }
     Component { id: cSystem; Machine {} }

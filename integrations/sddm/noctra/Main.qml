@@ -106,8 +106,11 @@ Rectangle {
                     Keys.onEscapePressed: { text = ""; root.awake = false }
                 }
                 T { visible: pass.text === ""; anchors.centerIn: parent; text: root.busy ? "Entrando" : "Contraseña"; size: 18; color: config.cInkMute }
-                Row { anchors.centerIn: parent; spacing: 11 * root.k; opacity: root.busy ? 0.4 : 1
-                    Repeater { model: Math.min(24, pass.text.length); Rectangle { width: 13 * root.k; height: width; radius: width / 2; color: config.cInk; scale: 0; Component.onCompleted: scale = 1; Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } } } } }
+                // A long password makes its marks close up; they never leave the field.
+                Row { id: marks; anchors.centerIn: parent; spacing: pitch - dot; opacity: root.busy ? 0.4 : 1
+                    readonly property real pitch: Math.min(24 * root.k, (cap.width - 152 * root.k) / Math.max(1, count.count))
+                    readonly property real dot: pitch * 0.54
+                    Repeater { id: count; model: Math.min(40, pass.text.length); Rectangle { width: marks.dot; height: width; radius: width / 2; color: config.cInk; scale: 0; Component.onCompleted: scale = 1; Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } } } } }
                 Rectangle { visible: pass.text !== "" && !root.busy; anchors { right: parent.right; rightMargin: 10 * root.k; verticalCenter: parent.verticalCenter } width: 52 * root.k; height: width; radius: width / 2; color: config.cInk
                     Canvas { anchors.centerIn: parent; width: 22 * root.k; height: width; onPaint: { const c = getContext("2d"), u = width / 24; c.strokeStyle = config.cVoid; c.lineWidth = 2 * u; c.lineCap = c.lineJoin = "round"; c.beginPath(); c.moveTo(9 * u, 5.5 * u); c.lineTo(15.5 * u, 12 * u); c.lineTo(9 * u, 18.5 * u); c.stroke() } } MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.submit() } }
             }

@@ -6,6 +6,7 @@
 //   <- {"ev": "perf", "data": ...}             event
 // It exits when stdin closes, so it can never outlive the shell.
 // `noctrad theme|preview|machine` are one-shot commands for scripts.
+#include "apps.hpp"
 #include "clipboard.hpp"
 #include "common.hpp"
 #include "library.hpp"
@@ -61,6 +62,10 @@ public:
 
         fcntl(0, F_SETFL, fcntl(0, F_GETFL) | O_NONBLOCK);
         connect(&m_stdin, &QSocketNotifier::activated, this, &Daemon::readInput);
+        // another desktop may have left the preference elsewhere
+        QFile palette(Paths::state() + "/palette.json");
+        if (palette.open(QIODevice::ReadOnly))
+            theme::announce(QJsonDocument::fromJson(palette.readAll()).object()["mode"].toString() != "light");
         emitEvent("ready", QJsonObject{{"machine", Perf::machine()}, {"touchpads", Session::touchpads()}});
     }
     ~Daemon() override {
@@ -107,8 +112,10 @@ private:
         auto list = [&](const char *k) { QStringList l; for (const QJsonValue &v : a[k].toArray()) l << v.toString(); return l; };
 
         if (cmd == "theme.generate") async(id, [a] { return theme::generate(a); }, [](const QJsonValue &v) {
-            QStringList h; for (const QJsonValue &x : v["hooks"].toArray()) h << x.toString(); theme::poke(h); });
+            QStringList h; for (const QJsonValue &x : v["hooks"].toArray()) h << x.toString(); theme::poke(h); theme::announce(v["mode"].toString() != "light"); });
         else if (cmd == "theme.preview") async(id, [a] { return theme::preview(a); });
+        else if (cmd == "apps.roles") async(id, [] { return apps::roles(); });
+        else if (cmd == "apps.choose") async(id, [r = a["role"].toString(), x = a["app"].toString()] { return apps::choose(r, x); });
         else if (cmd == "library.scan") m_library.scan(list("dirs"), ok);
         else if (cmd == "library.import") async(id, [files = list("files"), dest = a["dest"].toString()] { return Library::import(files, dest); });
         else if (cmd == "perf.start") { const int ms = a["interval"].toInt(1000); const bool d = a["detail"].toBool();
@@ -162,11 +169,12 @@ static int oneShot(const QStringList &args) {
     const QString verb = args.value(1);
     if (verb == "machine") { put(Perf::machine()); return 0; }
     if (verb == "touchpads") { put({{"touchpads", Session::touchpads()}}); return 0; }
+    if (verb == "opens" && args.size() > 2) { printf("%s\n", qPrintable(apps::current(args[2]))); return 0; }
     if (verb != "theme" && verb != "preview") {
         fputs("uso: noctrad                      (modo servicio, JSON por stdin)\n"
               "     noctrad theme  --image F [--accent #hex] [--flavor fiel|vibrante|mineral|mono] [--mode dark|light]\n"
               "                    [--targets kitty,dolphin,hyprland,sddm] [--templates DIR]\n"
-              "     noctrad preview --image F [...]\n     noctrad machine | touchpads\n", stderr);
+              "     noctrad preview --image F [...]\n     noctrad machine | touchpads\n     noctrad opens TIPO | terminal   (qué aplicación lo abre)\n", stderr);
         return verb == "--help" || verb == "help" ? 0 : 2;
     }
     QJsonObject a;

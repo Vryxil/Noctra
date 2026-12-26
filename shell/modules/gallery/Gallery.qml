@@ -30,7 +30,10 @@ FocusScope {
     property var tone: null
     function bucket(i) { return i.chroma < 0.03 ? 6 : Math.floor(((i.hue + 30) % 360) / 60) }
     function step(d) { if (list.length) index = Math.max(0, Math.min(list.length - 1, index + d)) }
-    function use() { if (!item) return; if (online) Walls.download(item); else Walls.apply(item.path, monitor) }
+    // Choosing is leaving: the change is meant to be watched on the desktop.
+    property bool leaving: false
+    function use() { if (!item) return; if (online) { leaving = true; Walls.download(item) } else { Walls.apply(item.path, monitor); Shell.close() } }
+    Connections { target: Walls; function onApplied() { if (g.leaving) Shell.close() } function onFetchingChanged() { if (!Walls.fetching && Walls.remoteState) g.leaving = false } }
     onListChanged: if (index >= list.length) index = Math.max(0, list.length - 1)
     onShelfChanged: { index = 0; if (online && !Walls.remote.length) Walls.search(Config.wallpaper.onlineQuery) }
     Component.onCompleted: { const i = Walls.items.findIndex(x => x.path === Walls.current); index = Math.max(0, i); show.start() }
@@ -145,7 +148,7 @@ FocusScope {
                     text: g.online ? (Walls.fetching ? "Descargando" : "Descargar y usar") : used ? "En uso" : g.monitor ? "Usar en " + g.monitor : "Usar este fondo"; onClicked: g.use() }
                 Button { visible: !g.online; size: 54 * g.k; glyph: g.item && Walls.isFavorite(g.item.path) ? "heartOn" : "heart"; onClicked: Walls.toggleFavorite(g.item.path) }
                 Button { visible: !g.online; size: 54 * g.k; glyph: "folder"; text: "Colección"; onClicked: shelves.open = !shelves.open }
-                Button { visible: !g.online; size: 54 * g.k; glyph: "crop"; text: "Encuadre"; onClicked: { if (g.item.path !== Walls.pathFor(room.scr)) g.use(); g.tuning = true } }
+                Button { visible: !g.online; size: 54 * g.k; glyph: "crop"; text: "Encuadre"; onClicked: { if (g.item.path !== Walls.pathFor(room.scr)) Walls.apply(g.item.path, g.monitor); g.tuning = true } }
             }
             Tabs { visible: Quickshell.screens.length > 1; options: [{ id: "", text: "Todas las pantallas" }, ...Quickshell.screens.map(s => ({ id: s.name, text: s.name }))]; value: g.monitor; onPicked: id => g.monitor = id }
         }

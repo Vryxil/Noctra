@@ -28,6 +28,10 @@ Singleton {
     property int watchers: 0
 
     function clock(s) { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600); return (h ? h + ":" + String(Math.floor(s % 3600 / 60)).padStart(2, "0") : Math.floor(s / 60)) + ":" + String(s % 60).padStart(2, "0") }
+    function turn(by) {                               // hands the controls to the next source; nobody is paused or skipped
+        if (players.length < 2) return
+        pinned = players[(players.indexOf(player) + by + players.length) % players.length]; Sounds.play("interfaz")
+    }
     function toggle() { if (player?.canTogglePlaying) player.togglePlaying() }
     function next() { if (player?.canGoNext) player.next() }
     function prev() { if (player?.canGoPrevious) player.previous() }

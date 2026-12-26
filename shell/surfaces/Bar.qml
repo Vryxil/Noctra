@@ -44,25 +44,40 @@ PanelWindow {
         Behavior on y { NumberAnimation { duration: Motion.base; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.settle } }
         Behavior on opacity { NumberAnimation { duration: Motion.quick } }
         // Over windows it needs ground; over the wallpaper only a breath of shade.
-        Rectangle { anchors.fill: parent; gradient: Gradient {
-            GradientStop { position: w.top_ ? 0 : 1; color: Theme.alpha(Theme.abyss, w.auto_ ? 0.92 : 0.46) } GradientStop { position: w.top_ ? 1 : 0; color: Theme.alpha(Theme.abyss, w.auto_ ? 0.80 : 0) } } }
+        Rectangle { id: ground; anchors.fill: parent
+            readonly property real o: Config.ui.barOpacity
+            readonly property real near: w.auto_ ? (o < 0.4 ? o * 2.3 : 0.92 + (o - 0.4) * 0.134) : Math.min(1, o * 1.15)
+            readonly property real far: w.auto_ ? (o < 0.4 ? o * 2 : 0.80 + (o - 0.4) * 0.334) : Math.max(0, (o - 0.4) / 0.6)
+            gradient: Gradient {
+            GradientStop { position: w.top_ ? 0 : 1; color: Theme.alpha(Theme.abyss, ground.near) } GradientStop { position: w.top_ ? 1 : 0; color: Theme.alpha(Theme.abyss, ground.far) } } }
 
         // --- where ----------------------------------------------------------------------------------
         Row {
             anchors { left: parent.left; leftMargin: 20 * Theme.k; verticalCenter: parent.verticalCenter }
             spacing: 4 * Theme.k
-            Repeater {
-                model: w.spaces
-                Item {
-                    id: sp
-                    required property var modelData
-                    readonly property bool on: modelData.active
-                    readonly property int n: modelData.toplevels.values.length
-                    width: on ? 44 * Theme.k : 26 * Theme.k; height: 28 * Theme.k; anchors.verticalCenter: parent.verticalCenter
-                    Behavior on width { NumberAnimation { duration: Motion.base; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.settle } }
-                    Rectangle { anchors.fill: parent; radius: height / 2; color: sp.modelData.urgent ? Theme.alpha(Theme.crit, 0.5) : sp.on ? Theme.alpha(Theme.ink, 0.92) : st.containsMouse ? Theme.washHover : "transparent"; Behavior on color { ColorAnimation { duration: Motion.quick } } }
-                    Txt { anchors.centerIn: parent; text: sp.modelData.name; weight: 600; color: sp.on ? Theme.abyss : sp.n ? Theme.inkSoft : Theme.inkMute }
-                    Tap { id: st; anchors.fill: parent; onClicked: Shell.hypr("hl.dispatch(hl.dsp.focus({ workspace = " + sp.modelData.id + " }))"); onWheel: e => Shell.hypr('hl.dispatch(hl.dsp.focus({ workspace = "' + (e.angleDelta.y > 0 ? "m-1" : "m+1") + '" }))') }
+            Item {
+                id: rail
+                width: pills.width; height: 28 * Theme.k; anchors.verticalCenter: parent.verticalCenter; visible: w.spaces.length > 0
+                readonly property int at: w.spaces.findIndex(s => s.active)
+                // One light that travels, so the eye learns which way it went.
+                Rectangle { visible: rail.at >= 0; width: 44 * Theme.k; height: parent.height; radius: height / 2; color: w.spaces[rail.at]?.urgent ? Theme.alpha(Theme.crit, 0.5) : Theme.alpha(Theme.ink, 0.92)
+                    x: Math.max(0, rail.at) * 30 * Theme.k; Behavior on x { NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.settle } } }
+                Row {
+                    id: pills; spacing: 4 * Theme.k
+                    Repeater {
+                        model: w.spaces
+                        Item {
+                            id: sp
+                            required property var modelData
+                            readonly property bool on: modelData.active
+                            readonly property int n: modelData.toplevels.values.length
+                            width: on ? 44 * Theme.k : 26 * Theme.k; height: 28 * Theme.k; anchors.verticalCenter: parent.verticalCenter
+                            Behavior on width { NumberAnimation { duration: Motion.base; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.settle } }
+                            Rectangle { anchors.fill: parent; radius: height / 2; color: sp.modelData.urgent && !sp.on ? Theme.alpha(Theme.crit, 0.5) : sp.on ? "transparent" : st.containsMouse ? Theme.washHover : "transparent"; Behavior on color { ColorAnimation { duration: Motion.quick } } }
+                            Txt { anchors.centerIn: parent; text: sp.modelData.name; weight: 600; color: sp.on ? Theme.abyss : sp.n ? Theme.inkSoft : Theme.inkMute }
+                            Tap { id: st; anchors.fill: parent; onClicked: Shell.hypr("hl.dispatch(hl.dsp.focus({ workspace = " + sp.modelData.id + " }))"); onWheel: e => Shell.hypr('hl.dispatch(hl.dsp.focus({ workspace = "' + (e.angleDelta.y > 0 ? "m-1" : "m+1") + '" }))') }
+                        }
+                    }
                 }
             }
             Row {
@@ -113,11 +128,11 @@ PanelWindow {
         Row {
             anchors { right: parent.right; rightMargin: 14 * Theme.k; verticalCenter: parent.verticalCenter }
             Row {
-                id: tray
+                id: tray                       // NetworkManager's own applet would repeat the network a few pixels away
                 property bool open: false
                 spacing: 2 * Theme.k; rightPadding: 8 * Theme.k; anchors.verticalCenter: parent.verticalCenter
                 Repeater {
-                    model: SystemTray.items.values.filter(i => i.status !== Status.Passive)
+                    model: SystemTray.items.values.filter(i => i.status !== Status.Passive && !(Net.available && /^(nm-applet|nm-tray|network-?manager)/i.test(i.id)))
                     Item {
                         id: ti
                         required property var modelData

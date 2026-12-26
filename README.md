@@ -15,18 +15,24 @@ Shell de escritorio para Arch Linux y Hyprland. Una sola pieza: barra, avisos, g
 Necesitas Arch Linux con Hyprland 0.55 o posterior (configuración en Lua).
 
 ```bash
-git clone https://github.com/Vryxil/Noctra
-cd Noctra
-./install.sh --dry-run
+curl -fsSL https://raw.githubusercontent.com/Vryxil/Noctra/main/get.sh | bash
 ```
 
-`--dry-run` enseña cada cambio sin hacer ninguno. Si te convence:
+Enseña lo que va a hacer y pregunta antes de instalar paquetes o tocar algo fuera de tu carpeta personal. Para verlo todo sin cambiar nada:
 
 ```bash
-./install.sh
+curl -fsSL https://raw.githubusercontent.com/Vryxil/Noctra/main/get.sh | bash -s -- --dry-run
 ```
 
-Pregunta antes de instalar paquetes o tocar algo fuera de tu carpeta personal. Se puede repetir para actualizar. Para dejar partes fuera: `--no-kitty`, `--no-dolphin`, `--no-sddm`, `--no-dialogs`, `--no-optional`. AUR solo se usa con `--aur`.
+Las opciones van detrás de `-s --`. Para dejar partes fuera: `--no-kitty`, `--no-dolphin`, `--no-sddm`, `--no-dialogs`, `--no-optional`. AUR solo se usa con `--aur`. Si prefieres clonar el repositorio, `./install.sh` acepta lo mismo.
+
+## Actualizar
+
+```bash
+noctra update
+```
+
+Equivale a repetir la instalación: pone los archivos nuevos, cambia los que cambiaron y retira los que ya no se usan. Tus ajustes, `binds.lua` y `user.lua` se quedan como están.
 
 `noctra doctor` comprueba la instalación.
 
@@ -34,16 +40,20 @@ Pregunta antes de instalar paquetes o tocar algo fuera de tu carpeta personal. S
 
 | | | | |
 |---|---|---|---|
-| `Super + A` | Panel principal | `Super + ,` | Ajustes |
-| `Super + N` | Avisos | `Super + P` | Rendimiento |
-| `Super + W` | Fondos | `Super + K` | Energía |
+| `Super + Espacio` | Buscar y abrir aplicaciones | `Super + ,` | Ajustes |
+| `Super + A` | Panel principal | `Super + P` | Rendimiento |
+| `Super + N` | Avisos | `Super + K` | Perfil de energía |
+| `Super + W` | Fondos | `Super + Esc` | Suspender, reiniciar o apagar |
 | `Super + V` | Portapapeles | `Super + L` | Bloquear |
-| `Super + R` | Reproductor | `Super + Intro` | Kitty |
-| `Super + E` | Dolphin | `Super + Alt + flechas` | Volumen y brillo |
+| `Super + R` | Reproductor | `Super + F` | Pantalla completa |
+| `Super + Q` | Terminal | `Super + E` | Archivos |
+| `Super + Alt + flechas` | Volumen y brillo | `Super + Alt + M` | Micrófono |
 
-Las teclas multimedia también funcionan. Los atajos están en `~/.config/hypr/noctra/binds.lua`; tus propios ajustes de Hyprland, en `user.lua` al lado. Las actualizaciones no tocan ninguno de los dos.
+La lista completa, con los tuyos incluidos, está en Ajustes → Atajos. Para cambiarlos, escribe los que quieras en `~/.config/hypr/noctra/binds.lua`: mandan sobre los de serie. Tus propios ajustes de Hyprland van en `user.lua`, al lado.
 
 Hyprland usa de serie `Super + V` y `Super + P` para ventana flotante y pseudo: pasan a `Super + Mayús + V` y `Super + Mayús + P`.
+
+En el reproductor, las flechas cambian de canción y `Mayús + flechas` de aplicación.
 
 ## Quitar
 
@@ -55,11 +65,16 @@ noctra uninstall --dry-run
 noctra uninstall
 ```
 
-Restaura los archivos que había antes, retira solo lo que puso NOCTRA y conserva en una copia lo que hayas editado después. Los paquetes que ya tenías no se tocan; los que instaló se quitan si nada más los necesita, y pregunta aparte por programas como Kitty o Dolphin. Si borraste la instalación a mano, `./uninstall.sh` desde el repositorio hace lo mismo.
+Lo quita todo: archivos, ajustes, servicios que activó, temas y los paquetes que instaló, dependencias incluidas. Lo que había antes vuelve a su sitio. La vista previa lo enumera, y avisa si entre esos paquetes hay algo que quizá uses a diario, como la terminal o la pantalla de acceso.
+
+Solo se quedan los paquetes que ya tenías y los que otro programa necesita. `--keep-packages` conserva los que instaló NOCTRA; `--keep-data`, tus preferencias y una copia de lo que hayas editado. Si borraste la instalación a mano, `./uninstall.sh` desde el repositorio hace lo mismo.
 
 ## Conviene saber
 
 - **Diálogos de abrir y guardar.** NOCTRA hace de selector de archivos mediante `xdg-desktop-portal`. Firefox, las aplicaciones GTK 4 y las Qt lo usan sin más. Las que dibujan su propio diálogo GTK reciben la paleta. Una aplicación ya abierta lo nota al reiniciarla.
+- **Modo oscuro.** Navegadores y aplicaciones siguen el modo de Ajustes → Color. Los que estén en «claro» u «oscuro» fijo en sus propias preferencias no hacen caso al sistema.
+- **Pantalla completa y bloqueo.** Los avisos esperan en silencio y al salir uno solo dice qué ha llegado; los críticos sí aparecen a pantalla completa. Con la sesión bloqueada solo se puede desbloquear.
+- **DNS.** El de Ajustes → Red se aplica mientras NOCTRA está en marcha, sin contraseña y sin tocar el perfil guardado de la red.
 - **Dolphin** toma los colores nuevos en la siguiente ventana que abras. Kitty y Hyprland, al momento.
 - **Portapapeles.** El historial vive en memoria. Se descarta lo que los gestores de contraseñas marcan como secreto y lo que parece una clave.
 - **Monitores externos.** Brillo y color por DDC/CI necesitan `ddcutil` y permiso sobre `/dev/i2c-*`. Solo aparecen los controles que el monitor declara.
@@ -87,3 +102,5 @@ assets/        fondos y sonidos originales
 Las reglas visuales están en [DESIGN.md](DESIGN.md).
 
 Para trabajar sobre el código sin instalar, `tools/dev.sh` compila el motor y arranca la shell desde esta carpeta, recargando al guardar. Tras cambiar un shader, `tools/build-shaders.sh`.
+
+Diseñado y desarrollado por [Vryxil](https://github.com/Vryxil).

@@ -26,7 +26,8 @@ FocusScope {
         else if (e.key === Qt.Key_Backspace) door.erase(e.modifiers & Qt.ControlModifier)
         else if (e.key === Qt.Key_U && (e.modifiers & Qt.ControlModifier)) door.erase(true)
         else if (e.key === Qt.Key_CapsLock) Qt.callLater(Hypr.refresh)
-        else if (e.text !== "" && e.text.charCodeAt(0) >= 32 && e.text.charCodeAt(0) !== 127) door.type(e.text)
+        // Super + Q is a shortcut that went nowhere, not a letter of the password.
+        else if (!(e.modifiers & (Qt.MetaModifier | Qt.ControlModifier)) && e.text !== "" && e.text.charCodeAt(0) >= 32 && e.text.charCodeAt(0) !== 127) door.type(e.text)
     }
     MouseArea { anchors.fill: parent; hoverEnabled: false; onClicked: { v.forceActiveFocus(); v.door.awake = true } }
 
@@ -62,11 +63,10 @@ FocusScope {
         anchors { right: parent.right; rightMargin: v.mx; bottom: parent.bottom; bottomMargin: 48 * v.k } width: 420 * v.k; spacing: 14 * v.k; opacity: v.r
         Repeater { model: Config.lock.preview ? Notices.history.slice(0, Math.min(3, Notices.unread)) : []
             Column { required property var modelData; width: parent.width; Txt { text: modelData.app + ": " + modelData.summary; weight: 560; width: parent.width; horizontalAlignment: Text.AlignRight } Txt { visible: text !== ""; text: modelData.body; tone: 1; width: parent.width; horizontalAlignment: Text.AlignRight } } }
+        // What is playing is told, not offered: until it opens, this screen only opens.
         Row { visible: Media.present; anchors.right: parent.right; spacing: 14 * v.k
             Column { anchors.verticalCenter: parent.verticalCenter; Txt { anchors.right: parent.right; text: Media.title; weight: 580; width: Math.min(implicitWidth, 250 * v.k) } Txt { anchors.right: parent.right; text: Media.artist; tone: 1; size: Type.caption; width: Math.min(implicitWidth, 250 * v.k) } }
-            Photo { width: 56 * v.k; height: width; radius: 14 * v.k; source: Media.art; visible: Media.art !== ""; decode: 128 }
-            Button { glyph: Media.playing ? "pause" : "play"; anchors.verticalCenter: parent.verticalCenter; onClicked: Media.toggle(); activeFocusOnTab: false }
-            Button { glyph: "next"; kind: "plain"; anchors.verticalCenter: parent.verticalCenter; onClicked: Media.next(); activeFocusOnTab: false } }
+            Photo { width: 56 * v.k; height: width; radius: 14 * v.k; source: Media.art; visible: Media.art !== ""; decode: 128 } }
     }
 
     // --- the door ----------------------------------------------------------------------------------------
@@ -82,10 +82,14 @@ FocusScope {
             Connections { target: v.door; function onRefused() { no.restart() } }
             Pane { anchors.fill: parent; radius: height / 2; density: 0.66; tint: v.door.bad ? Theme.mix(Theme.surface, Theme.crit, 0.3) : Theme.surface; glow: 0.16 }
             Txt { visible: v.door.typed === "" && !v.door.busy; anchors.centerIn: parent; text: "Contraseña"; size: Type.lead; tone: 2 }
+            // A long password makes its marks close up; they never leave the field.
             Row {
-                anchors.centerIn: parent; spacing: 11 * v.k; opacity: v.door.busy ? 0.4 : 1
-                Repeater { model: Math.min(24, v.door.typed.length || (v.door.busy ? 5 : 0))
-                    Rectangle { width: 13 * v.k; height: width; radius: width / 2; color: Theme.ink; scale: 0; Component.onCompleted: scale = 1; Behavior on scale { NumberAnimation { duration: Motion.quick; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.settle } } } }
+                id: marks
+                readonly property real pitch: Math.min(24 * v.k, (cap.width - 152 * v.k) / Math.max(1, count.count))
+                readonly property real dot: pitch * 0.54
+                anchors.centerIn: parent; spacing: pitch - dot; opacity: v.door.busy ? 0.4 : 1
+                Repeater { id: count; model: Math.min(40, v.door.typed.length || (v.door.busy ? 5 : 0))
+                    Rectangle { width: marks.dot; height: width; radius: width / 2; color: Theme.ink; scale: 0; Component.onCompleted: scale = 1; Behavior on scale { NumberAnimation { duration: Motion.quick; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.settle } } } }
                 SequentialAnimation on opacity { running: v.door.busy && !Motion.still; loops: Animation.Infinite; NumberAnimation { to: 0.9; duration: 380 } NumberAnimation { to: 0.3; duration: 380 } }
             }
             Button { anchors { right: parent.right; rightMargin: 10 * v.k; verticalCenter: parent.verticalCenter } visible: v.door.typed !== "" && !v.door.busy; size: 52 * v.k; glyph: "right"; kind: "solid"; activeFocusOnTab: false; onClicked: v.door.submit() }

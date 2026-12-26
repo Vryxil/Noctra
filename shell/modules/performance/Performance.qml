@@ -6,7 +6,8 @@ import qs.components
 import qs.services
 
 // "Rendimiento": one quantity at a time, said large, with its recent past
-// behind it. The others wait in a line underneath.
+// behind it. The others wait in a line underneath, and choosing one moves
+// the scene towards it.
 FocusScope {
     id: p
     readonly property real presence: 0.42
@@ -18,10 +19,17 @@ FocusScope {
     property string view: Shell.intent.page ?? "cpu"
     property string order: Config.perf.field === "mem" ? "mem" : "cpu"
     property int doomed: -1
-    Component.onCompleted: Perf.full++
+    Component.onCompleted: { Perf.full++; _was = metrics.findIndex(x => x.id === view) }
     Component.onDestruction: Perf.full--
     Keys.onLeftPressed: step(-1)
     Keys.onRightPressed: step(1)
+    // Each layer enters from the side its card is on, the near ones faster.
+    property int _was: -1
+    property real turn: 1                 // 0 just changed .. 1 at rest
+    property int side: 1
+    onViewChanged: { const i = metrics.findIndex(x => x.id === view); if (_was >= 0 && i !== _was) { side = i > _was ? 1 : -1; turning.restart() } _was = i }
+    NumberAnimation { id: turning; target: p; property: "turn"; from: 0; to: 1; duration: Motion.k * 620; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.settle }
+    component Shift: Translate { property real reach: 0; x: (1 - p.turn) * p.side * reach * p.k }
     function step(n) { const i = metrics.findIndex(m => m.id === view); view = metrics[(i + n + metrics.length) % metrics.length].id }
 
     readonly property real ioMax: Math.max(1e6, ...Perf.rd, ...Perf.wr) * 1.1
@@ -51,9 +59,8 @@ FocusScope {
         id: scene
         order: 0; depth: -0.2; travel: 40 * p.k
         x: p.mx + 330 * p.k; y: 36 * p.k; width: p.width - x; height: p.height * 0.47
-        Loader { anchors.fill: parent; active: p.view === "cpu" && Theme.deep; visible: active; sourceComponent: Component { Landscape {} } }
         Trace {
-            visible: !(p.view === "cpu" && Theme.deep) && p.m.v.length > 0
+            visible: p.m.v.length > 0; opacity: p.turn; transform: Shift { reach: 190 }
             anchors { fill: parent; leftMargin: 140 * p.k; rightMargin: p.mx; topMargin: 40 * p.k; bottomMargin: 8 * p.k }
             values: p.m.v; other: p.m.o ?? []; max: p.m.max; probe: true; weight: 2.5
             age: i => i === 0 ? "ahora" : "hace " + Math.round(i * Config.perf.interval / 1000) + " s"
@@ -64,18 +71,18 @@ FocusScope {
             Repeater { model: [{ c: Theme.accent, t: p.view === "io" ? "Lectura" : "Bajada" }, { c: Theme.inkSoft, t: p.view === "io" ? "Escritura" : "Subida" }]
                 Row { required property var modelData; spacing: 8 * p.k; Rectangle { width: 18 * p.k; height: 3; radius: 2; color: modelData.c; anchors.verticalCenter: parent.verticalCenter } Txt { text: modelData.t; size: Type.caption; tone: 1 } } }
         }
-        Txt { visible: p.view === "cpu" && Theme.deep; anchors { right: parent.right; rightMargin: p.mx; bottom: parent.bottom } size: Type.caption; tone: 2; text: "El último minuto, núcleo a núcleo" }
     }
     Float {
         order: 1; depth: 0.5
         x: p.mx; y: 72 * p.k; width: 760 * p.k; height: 330 * p.k
-        Txt { text: p.m.name; size: Type.title; tone: 1 }
+        Txt { text: p.m.name; size: Type.title; tone: 1; opacity: p.turn; transform: Shift { reach: 44 } }
         Row {
+            opacity: p.turn; transform: Shift { reach: 96 }
             y: 34 * p.k; spacing: 8 * p.k
             Txt { id: huge; text: p.m.big; size: text.length > 4 ? Type.display1 : Type.giant * 0.82; weight: 560; font.letterSpacing: -size * 0.045; renderType: Text.CurveRendering; topPadding: text.length > 4 ? 70 * p.k : 0 }
             Txt { text: p.m.unit; size: Type.head; tone: 1; anchors.baseline: huge.baseline }
         }
-        Txt { y: 258 * p.k; text: p.verdict; size: Type.lead; tone: 1; width: parent.width }
+        Txt { y: 258 * p.k; text: p.verdict; size: Type.lead; tone: 1; width: parent.width; opacity: p.turn; transform: Shift { reach: 60 } }
     }
 
     // --- the other quantities ------------------------------------------------------------------
@@ -92,7 +99,8 @@ FocusScope {
                 readonly property bool on: p.m.id === q.id
                 order: 2 + index; depth: 0.35; width: strip.w; height: 124 * p.k
                 Pane {
-                    anchors.fill: parent; radius: Theme.r; density: mt.on ? 0.8 : 0.46; tint: mt.on ? Theme.mix(Theme.surface, Theme.accentDeep, 0.8) : Theme.surface; glow: mt.on ? 0.16 : 0.05; shade: 0.25
+                    width: parent.width; height: parent.height; y: mt.on ? -8 * p.k : 0; Behavior on y { NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.settle } }
+                    radius: Theme.r; density: mt.on ? 0.8 : 0.46; tint: mt.on ? Theme.mix(Theme.surface, Theme.accentDeep, 0.8) : Theme.surface; glow: mt.on ? 0.16 : 0.05; shade: 0.25
                     Trace { anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 1 } height: 52 * p.k; values: mt.q.v; max: mt.q.max; weight: 1.5; color: mt.on ? Theme.accentSoft : Theme.inkMute; opacity: 0.75; layer.enabled: true
                         clip: true }
                     Txt { x: 20 * p.k; y: 16 * p.k; text: mt.q.name; size: Type.caption; tone: 1 }
@@ -147,7 +155,7 @@ FocusScope {
             Item { width: parent.width; height: st.height; Txt { id: st; text: parent.parent.t; weight: 540; width: parent.width * 0.55 } Txt { anchors.right: parent.right; text: parent.parent.v; tone: 1 } }
             Rectangle { width: parent.width; height: 6 * p.k; radius: 3 * p.k; color: Theme.wash; Rectangle { height: parent.height; radius: parent.radius; width: Math.max(height, parent.width * parent.parent.f); color: parent.parent.f > 0.92 ? Theme.crit : Theme.accent; Behavior on width { NumberAnimation { duration: Motion.slow } } } } }
         Column {
-            spacing: 18 * p.k; width: parent.width
+            spacing: 18 * p.k; width: parent.width; opacity: p.turn; transform: Shift { reach: 70 }
             Txt { text: ({ cpu: "Núcleo a núcleo", mem: "Reparto", gpu: "La gráfica", io: "Unidades", net: "Conexiones" })[p.view]; size: Type.title }
             Row {
                 visible: p.view === "cpu"; spacing: Math.max(2, Math.min(8 * p.k, ctx.width / Math.max(1, p.d.cpu.cores.length) * 0.22)); height: 96 * p.k

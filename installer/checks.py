@@ -7,16 +7,21 @@ from common import *
 CORE = {"quickshell": "el marco de la shell", "qt6-base": "motor", "qt6-declarative": "interfaces", "qt6-quick3d": "escenas 3D", "qt6-svg": "iconos",
         "qt6-imageformats": "WebP y AVIF", "qt6-wayland": "Wayland", "wayland": "portapapeles", "python": "instalador", "pipewire": "audio", "wireplumber": "audio",
         "upower": "batería", "ttf-mona-sans": "tipografía", "ttf-monaspace-variable": "tipografía de terminal", "libnotify": "avisos desde la terminal",
-        "xdg-desktop-portal": "diálogos de abrir y guardar", "xdg-desktop-portal-hyprland": "compartir pantalla"}
+        "xdg-desktop-portal": "diálogos de abrir y guardar", "xdg-desktop-portal-hyprland": "compartir pantalla", "xdg-desktop-portal-gtk": "modo oscuro en navegadores y aplicaciones", "libpulse": "tipo de salida de audio"}
 APPS = {"hyprland": "compositor", "kitty": "terminal", "dolphin": "archivos", "breeze": "estilo de Dolphin", "breeze-icons": "iconos de reserva", "papirus-icon-theme": "iconos de archivos"}
 OPTIONAL = {"power-profiles-daemon": "perfiles de energía", "networkmanager": "panel de red", "bluez": "panel de Bluetooth", "ddcutil": "brillo y color de monitores externos",
-            "hyprsunset": "temperatura de color", "khal": "próximos eventos del calendario", "xdg-desktop-portal-gtk": "resto de diálogos de aplicaciones"}
+            "hyprsunset": "temperatura de color", "khal": "próximos eventos del calendario"}
 SDDM = {"sddm": "pantalla de acceso"}
 BUILD = {"cmake": "", "gcc": "", "make": "", "pkgconf": "", "wayland-protocols": ""}
-# Programs the user may well be living in: never removed without asking apart.
-LIVED_IN = {"hyprland", "kitty", "dolphin", "sddm", "networkmanager", "bluez", "pipewire", "wireplumber", "power-profiles-daemon", "upower", "papirus-icon-theme", "python", "gcc", "cmake", "make", "khal", "wayland", "mesa"}
-SHORTCUTS = {"SUPER+N": "Avisos", "SUPER+W": "Fondos", "SUPER+A": "Dashboard", "SUPER+RETURN": "Kitty", "SUPER+E": "Dolphin", "SUPER+V": "Portapapeles", "SUPER+R": "Reproductor",
-             "SUPER+COMMA": "Ajustes", "SUPER+P": "Rendimiento", "SUPER+K": "Energía", "SUPER+L": "Bloquear", "SUPER+SHIFT+V": "Ventana flotante", "SUPER+SHIFT+P": "Ventana pseudo"}
+# Programs the user may well be living in by now: named apart before removing them.
+LIVED_IN = {"hyprland": "el escritorio", "sddm": "la pantalla de acceso", "networkmanager": "la conexión a la red", "bluez": "Bluetooth", "pipewire": "el sonido", "wireplumber": "el sonido",
+            "kitty": "la terminal", "dolphin": "el gestor de archivos", "khal": "el calendario", "python": "Python", "gcc": "el compilador"}
+SHORTCUTS = {"SUPER+N": "Avisos", "SUPER+W": "Fondos", "SUPER+A": "Dashboard", "SUPER+Q": "Terminal", "SUPER+E": "Dolphin", "SUPER+V": "Portapapeles", "SUPER+R": "Reproductor",
+             "SUPER+COMMA": "Ajustes", "SUPER+P": "Rendimiento", "SUPER+K": "Energía", "SUPER+L": "Bloquear", "SUPER+SPACE": "Aplicaciones", "SUPER+ESCAPE": "Suspender, reiniciar o apagar", "SUPER+F": "Pantalla completa",
+             "SUPER+SHIFT+V": "Ventana flotante", "SUPER+SHIFT+P": "Ventana pseudo"}
+
+# Hyprland ships these two doing the same thing: nothing to warn about.
+SAME = {"SUPER+Q": r"terminal|kitty|foot|alacritty|ghostty|wezterm", "SUPER+E": r"fileManager|dolphin"}
 
 def os_release():
     try: return dict(re.findall(r'^(\w+)="?([^"\n]*)"?$', Path("/etc/os-release").read_text(), re.M))
@@ -46,7 +51,7 @@ def conflicts():
             m = re.match(r'\s*(?:local\s+\w+\s*=\s*)?hl\.bind\(\s*(.+)', line)
             if not m: continue
             combo = "".join(names.get(t[1], "?") if t[1] else t[0] for t in re.findall(r'"([^"]*)"|\b(\w+)\b', m.group(1).split(",")[0]))
-            if normal(combo) in SHORTCUTS: found.append((normal(combo), SHORTCUTS[normal(combo)], f, n, line.strip()))
+            if normal(combo) in SHORTCUTS and not re.search(SAME.get(normal(combo), r"$^"), line, re.I): found.append((normal(combo), SHORTCUTS[normal(combo)], f, n, line.strip()))
     return found
 
 class Engine:

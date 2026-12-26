@@ -34,11 +34,14 @@ stop)     if managed; then systemctl --user stop "$unit"; else "$(qsbin)" kill -
 restart)  "$0" stop; sleep .3; "$0" start ;;
 log)      shift; journalctl --user -u "$unit" "${@:--f}" ;;
 page) [ $# = 2 ] && set -- page settings "$2"; shift; ipc page "$@" ;;
-open|toggle|close|lock|mute|mic|status) c=$1; shift; ipc "$c" "$@" ;;
+open|toggle|close|lock|session|mute|mic|status) c=$1; shift; ipc "$c" "$@" ;;
 volume|brightness|media|wallpaper|profile|dnd) c=$1; shift; ipc "$c" "${@:?falta el valor}" ;;
-terminal) shift; exec kitty "$@" ;;
+terminal)
+    shift; app=$("$NOCTRA_ENGINE" opens terminal 2>/dev/null)
+    case $app in ''|kitty.desktop) exec kitty "$@" ;; *) exec gtk-launch "$app" "$@" ;; esac ;;
 files)
-    shift
+    shift; app=$("$NOCTRA_ENGINE" opens inode/directory 2>/dev/null)
+    case $app in ''|org.kde.dolphin.desktop) ;; *) exec gtk-launch "$app" "${@:-$HOME}" ;; esac
     if command -v dolphin >/dev/null; then
         state=${XDG_STATE_HOME:-$HOME/.local/state}/noctra
         qss=$state/dolphin.qss
@@ -49,18 +52,22 @@ files)
     fi
     exec xdg-open "${1:-$HOME}" ;;
 doctor)   exec python3 -B "$NOCTRA_ROOT/installer/noctra_setup.py" doctor ;;
+update)
+    shift; t=$(mktemp) && curl -fsSL --retry 3 https://raw.githubusercontent.com/Vryxil/Noctra/main/get.sh -o "$t" || { echo "No se pudo descargar la actualización" >&2; exit 1; }
+    bash "$t" "$@"; r=$?; rm -f -- "$t"; exit $r ;;
 uninstall) shift; exec python3 -B "$NOCTRA_ROOT/installer/noctra_setup.py" uninstall "$@" ;;
 version)  cat "$NOCTRA_ROOT/VERSION" ;;
 *) cat <<'H'
 noctra start | stop | restart | log | status | doctor | version
-noctra open MÓDULO        dashboard, notifications, player, clipboard, wallpapers, performance, power, settings
-noctra page settings PÁG  pantallas, sonido, red, bluetooth, touchpad, color, fondos, letra, movimiento, avisos, portapapeles, energia, sistema
-noctra lock | close
+noctra open MÓDULO        dashboard, launcher, notifications, player, clipboard, wallpapers, performance, power, settings
+noctra page settings PÁG  pantallas, sonido, red, bluetooth, touchpad, color, fondos, letra, movimiento, atajos, avisos, portapapeles, energia, sistema
+noctra lock | session | close
 noctra wallpaper RUTA | next | random
 noctra volume ±N | mute | mic | brightness ±N | media play|next|prev
 noctra profile next | performance | balanced | power-saver
 noctra dnd MINUTOS        0 apaga, -1 hasta nuevo aviso
 noctra files | terminal
-noctra uninstall [--dry-run]
+noctra update             trae la última versión y retira lo que ya no se usa
+noctra uninstall [--dry-run] [--keep-data] [--keep-packages]
 H
 esac

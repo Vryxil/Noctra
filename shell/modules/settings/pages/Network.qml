@@ -10,7 +10,7 @@ import Quickshell.Networking
 Page {
     id: p
     property string asking: ""
-    Component.onCompleted: Net.watchers++
+    Component.onCompleted: { Net.watchers++; Dns.refresh() }
     Component.onDestruction: Net.watchers--
     Group {
         Line { title: "Wi-Fi"; hint: !Net.available ? "NetworkManager no responde" : !Net.hasWifi ? "No hay ningún adaptador" : Net.blocked ? "Bloqueado por el interruptor del equipo" : Net.active ? "Conectado a " + Net.active.name : Net.wifiOn ? "Buscando redes" : "Apagado"
@@ -54,5 +54,30 @@ Page {
                 }
             }
         }
+    }
+    Group {
+        id: dns
+        visible: Net.available
+        title: "DNS"
+        note: Dns.failure ? "" : "Quien convierte los nombres de las webs en direcciones. Se aplica al momento y sin contraseña, mientras NOCTRA está en marcha; tu perfil de red guardado no cambia."
+        property bool typing: false
+        readonly property bool mine: Dns.choice.id === "propio"
+        Select {
+            title: "Servidor"; hint: !Dns.ready ? "Conéctate a una red para elegir" : Dns.everywhere ? "En todas las redes" : "En " + Dns.name
+            enabled: Dns.ready; rows: 7
+            options: [...Dns.presets, { id: "propio", text: "Otro", note: dns.mine ? [...(Dns.choice.v4 ?? []), ...(Dns.choice.v6 ?? [])].join(", ") : "Escribe la dirección" }]
+            value: dns.typing ? "propio" : Dns.choice.id
+            onPicked: id => { dns.typing = id === "propio"; if (!dns.typing) Dns.choose({ id: id }); else own.input.forceActiveFocus() }
+        }
+        Line {
+            visible: dns.typing || dns.mine
+            title: "Direcciones"; hint: own.bad ? "Eso no es una dirección IP" : "Una o varias, separadas por comas"
+            Field { id: own; property bool bad: false; width: 320 * Theme.k; placeholder: "192.168.1.2, fd00::2"; text: dns.mine ? [...(Dns.choice.v4 ?? []), ...(Dns.choice.v6 ?? [])].join(", ") : ""
+                onEdited: bad = false
+                onAccepted: t => { const r = Dns.parse(t); bad = r === null; if (r) { dns.typing = false; Dns.choose({ id: "propio", v4: r.v4, v6: r.v6 }) } } }
+            Button { text: "Usar"; kind: "solid"; enabled: own.text !== ""; onClicked: own.accepted(own.text) }
+        }
+        Line { title: "Usarlo en todas las redes"; hint: "También en las que te conectes más adelante. Las wifis con página de acceso pueden necesitar «Automático»."; Switch { checked: Dns.everywhere; onToggled: v => Dns.setEverywhere(v) } }
+        Line { visible: Dns.ready; title: "Responde ahora"; hint: Dns.failure ? "No se pudo cambiar: " + Dns.failure : Dns.busy ? "Cambiando" : ""; Txt { anchors.verticalCenter: parent.verticalCenter; text: Dns.using.slice(0, 2).join(", ") || "Ninguno"; tone: 1 } }
     }
 }

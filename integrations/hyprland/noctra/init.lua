@@ -1,5 +1,6 @@
 -- NOCTRA para Hyprland. Se carga con require("noctra") desde hyprland.lua.
--- No edites este archivo: usa binds.lua para los atajos y user.lua para lo demás.
+-- No edites este archivo ni defaults.lua: usa binds.lua para tus atajos y
+-- user.lua para lo demás.
 local M = {}
 
 local function load(name)
@@ -48,7 +49,11 @@ hl.animation({ leaf = "windowsOut",  enabled = true, speed = 1.7, bezier = "noct
 hl.animation({ leaf = "windowsMove", enabled = true, speed = 4.2, bezier = "noctraSettle" })
 hl.animation({ leaf = "fade",        enabled = true, speed = 2.4, bezier = "noctraSettle" })
 hl.animation({ leaf = "border",      enabled = true, speed = 6.0, bezier = "noctraSettle" })
-hl.animation({ leaf = "workspaces",  enabled = true, speed = 4.4, bezier = "noctraSettle", style = "slidefade 18%" })
+-- Los escritorios están uno al lado del otro: se llega por el lado en el que
+-- están. La configuración de serie anima aparte la entrada y la salida.
+for _, leaf in ipairs({ "workspaces", "workspacesIn", "workspacesOut" }) do
+    hl.animation({ leaf = leaf, enabled = true, speed = 6.4, bezier = "noctraSettle", style = "slide" })
+end
 
 -- La shell anima sus propias superficies; dos animaciones a la vez se pelean.
 hl.layer_rule({ name = "noctra-quieta", match = { namespace = "^noctra-.*$" }, no_anim = true })
@@ -62,17 +67,39 @@ if not os.getenv("QT_QPA_PLATFORMTHEME") then hl.env("QT_QPA_PLATFORMTHEME", "xd
 -- Pantallas, touchpad y gestos elegidos en Ajustes.
 load("settings")
 
--- Atajos. Antes de asignar una tecla se retira la que hubiera: Hyprland
--- ejecutaría las dos. El instalador avisa de cuáles eran.
-local binds = load("binds") or {}
-for _, b in ipairs(binds) do
-    pcall(hl.unbind, b[1])
-    local act = b[2]
-    if type(act) == "string" then act = act:sub(1, 1) == "@" and hl.dsp.global("noctra:" .. act:sub(2)) or hl.dsp.exec_cmd(act) end
-    local o = b[3] or {}
-    o.description = o.description or ("NOCTRA: " .. (type(b[2]) == "string" and b[2] or b[1]))
-    hl.bind(b[1], act, o)
+-- Atajos: los de serie y, encima, los tuyos de binds.lua. Antes de asignar una
+-- tecla se retira la que hubiera, porque Hyprland ejecutaría las dos.
+local taken, known = {}, {}
+local function id(combo)
+    local mods, key = {}, ""
+    for word in combo:gmatch("[^+%s]+") do
+        local part = word:lower()
+        if part == "super" or part == "ctrl" or part == "control" or part == "alt" or part == "shift" then mods[#mods + 1] = part:sub(1, 4) else key = part end
+    end
+    table.sort(mods)
+    return table.concat(mods, "+") .. "+" .. key
 end
+local function assign(b, group)
+    local combo, act, text, o = b[1], b[2], b[3], b[4] or {}
+    if type(text) == "table" then text, o = text.description, text end      -- como se escribían antes
+    local old = taken[id(combo)]
+    pcall(hl.unbind, old or combo)
+    if old and old ~= combo then pcall(hl.unbind, combo) end
+    taken[id(combo)] = combo
+    if act == false then return end
+    local k = known[act]                                  -- una acción de serie en otra tecla conserva su nombre
+    if k then text, group = text or k[1], group == "tuyos" and k[2] or group end
+    text = text or (type(act) == "string" and act or combo)
+    if type(act) == "string" then act = act:sub(1, 1) == "@" and hl.dsp.global("noctra:" .. act:sub(2)) or hl.dsp.exec_cmd(act) end
+    local opts = { description = "NOCTRA/" .. group .. ": " .. text }
+    for k, v in pairs(o) do if k ~= "description" then opts[k] = v end end
+    hl.bind(combo, act, opts)
+end
+local defaults = load("defaults") or {}
+for _, group in ipairs({ "abrir", "sesion", "ventanas", "niveles" }) do
+    for _, b in ipairs(defaults[group] or {}) do known[b[2]] = known[b[2]] or { b[3], group }; assign(b, group) end
+end
+for _, b in ipairs(load("binds") or {}) do assign(b, "tuyos") end
 
 hl.on("hyprland.start", function() hl.exec_cmd("$HOME/.local/bin/noctra start") end)
 
