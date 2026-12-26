@@ -63,9 +63,16 @@ def build(a):
     if a.engine: return Path(a.engine).read_bytes()
     b = CACHE / "noctra/build"
     if UI.dry: UI.act("compilar noctrad con cmake"); return b""
-    b.mkdir(parents=True, exist_ok=True)
-    run("cmake", "-S", SRC / "engine", "-B", b, "-DCMAKE_BUILD_TYPE=Release", "-Wno-dev", quiet=True)
-    run("cmake", "--build", b, "-j", os.cpu_count() or 2, quiet=True)
+    # CMake ties a build folder to its sources, and every download has its own. The
+    # same goes for one left behind by an older compiler or Qt: it is ours, start over.
+    src = (SRC / "engine").resolve()
+    try: old = re.search(r"^CMAKE_HOME_DIRECTORY:INTERNAL=(.*)$", (b / "CMakeCache.txt").read_text(errors="replace"), re.M)
+    except OSError: old = None
+    if b.is_dir() and not (old and Path(old[1]) == src): shutil.rmtree(b)
+    steps = [("cmake", "-S", src, "-B", b, "-DCMAKE_BUILD_TYPE=Release"), ("cmake", "--build", b, "-j", os.cpu_count() or 2)]
+    if old and b.is_dir() and not all(run(*s, quiet=True, check=False) for s in steps): shutil.rmtree(b)
+    if not b.is_dir():
+        for s in steps: run(*s, quiet=True)
     UI.ok("noctrad compilado"); return (b / "noctrad").read_bytes()
 
 def deploy(L, engine):
