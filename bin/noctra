@@ -43,8 +43,8 @@ files)
         exec dolphin "$@"
     fi
     exec xdg-open "${1:-$HOME}" ;;
-doctor)   exec python3 "$NOCTRA_ROOT/installer/noctra_setup.py" doctor ;;
-uninstall) shift; exec python3 "$NOCTRA_ROOT/installer/noctra_setup.py" uninstall "$@" ;;
+doctor)   exec python3 -B "$NOCTRA_ROOT/installer/noctra_setup.py" doctor ;;
+uninstall) shift; exec python3 -B "$NOCTRA_ROOT/installer/noctra_setup.py" uninstall "$@" ;;
 version)  cat "$NOCTRA_ROOT/VERSION" ;;
 *) cat <<'H'
 noctra start | stop | restart | log | status | doctor | version

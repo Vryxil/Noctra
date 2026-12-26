@@ -7,10 +7,9 @@ StartLimitBurst=6
 
 [Service]
 Type=exec
+# Sin compositor no hay nada que hacer: evita reintentos al cerrar la sesión.
+ExecCondition=/bin/sh -c 'test -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"'
 ExecStart=%h/.local/bin/noctra run
 Restart=on-failure
 RestartSec=400ms
 Slice=session.slice
-
-[Install]
-WantedBy=graphical-session.target
