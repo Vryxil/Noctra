@@ -79,6 +79,7 @@ def uninstall(a):
     for p in made:
         g = next((r for r in (ROOT, SDDM_THEME, CONFIG / "hypr/noctra", CONFIG / "kitty/noctra") if str(p).startswith(str(r) + "/")), p); groups[g] = groups.get(g, 0) + 1
     for g, n in groups.items(): UI.note(f"  {pretty(g)}" + (f"/  ({n})" if n > 1 else ""))
+    if (ROOT / "live").is_dir(): UI.ok("Los fondos animados, con waywallen y su complemento:"); UI.note(f"  {pretty(ROOT / 'live')}")
     if edited:
         UI.ok("Los habías cambiado tú, y " + ("se guarda una copia:" if a.keep_data else "también se borran (con --keep-data se guarda una copia):"))
         for p in edited: UI.note(f"  {pretty(p)}")

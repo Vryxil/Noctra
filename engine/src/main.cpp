@@ -115,6 +115,7 @@ private:
         if (cmd == "theme.generate") async(id, [a] { return theme::generate(a); }, [](const QJsonValue &v) {
             QStringList h; for (const QJsonValue &x : v["hooks"].toArray()) h << x.toString(); theme::poke(h); theme::announce(v["mode"].toString() != "light"); });
         else if (cmd == "theme.preview") async(id, [a] { return theme::preview(a); });
+        else if (cmd == "theme.still") async(id, [f = a["from"].toString(), t = a["to"].toString()] { return QJsonValue(theme::still(f, t)); });
         else if (cmd == "apps.roles") async(id, [] { return apps::roles(); });
         else if (cmd == "apps.choose") async(id, [r = a["role"].toString(), x = a["app"].toString()] { return apps::choose(r, x); });
         else if (cmd == "library.scan") m_library.scan(list("dirs"), ok);

@@ -32,6 +32,13 @@ Page {
         Line { title: "Código fuente"; hint: "github.com/Vryxil/Noctra"; Button { text: "Abrir en GitHub"; glyph: "link"; onClicked: { Shell.run(["xdg-open", "https://github.com/Vryxil/Noctra"]); Shell.close() } } }
     }
     Group {
+        title: "Gracias a"
+        Line { title: "waywallen y sus complementos, de hypengw"; hint: "Dibujan los fondos animados. Imagen, vídeo y glTF vienen con él. Licencia MIT"
+            Button { text: "GitHub"; glyph: "link"; onClicked: { Shell.run(["xdg-open", "https://github.com/waywallen/waywallen"]); Shell.close() } } }
+        Line { title: "Open Wallpaper Engine, de hypengw"; hint: "El complemento que entiende las escenas y las páginas de Wallpaper Engine. Licencia GPL 2"
+            Button { text: "GitHub"; glyph: "link"; onClicked: { Shell.run(["xdg-open", "https://github.com/waywallen/open-wallpaper-engine"]); Shell.close() } } }
+    }
+    Group {
         title: "Medición"
         Line { title: "Muestreo de Rendimiento"; hint: "Solo mide mientras lo miras"; Tabs { options: [{ id: 500, text: "0,5 s" }, { id: 1000, text: "1 s" }, { id: 2000, text: "2 s" }, { id: 5000, text: "5 s" }]; value: Config.perf.interval; onPicked: v => Config.perf.interval = v } }
     }

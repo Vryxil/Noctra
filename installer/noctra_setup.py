@@ -80,7 +80,7 @@ def deploy(L, engine):
     n = L.tree(SRC / "shell", ROOT / "shell") + L.tree(SRC / "engine/templates", ROOT / "templates") + L.tree(SRC / "assets/sounds", ROOT / "sounds")
     n += L.tree(SRC / "assets/wallpapers", ROOT / "wallpapers") + L.tree(SRC / "installer", ROOT / "installer") + L.tree(SRC / "uninstaller", ROOT / "uninstaller")
     n += L.put(ROOT / "bin/noctrad", engine, 0o755) == "new"
-    n += L.put(ROOT / "VERSION", (SRC / "VERSION").read_bytes()) == "new"
+    for f in ("VERSION", "LICENSE"): n += L.put(ROOT / f, (SRC / f).read_bytes()) == "new"
     n += L.put(HOME / ".local/bin/noctra", (SRC / "bin/noctra").read_bytes(), 0o755) == "new"
     n += L.put(CONFIG / "systemd/user/noctra.service", (SRC / "integrations/systemd/noctra.service").read_bytes()) == "new"
     UI.act(f"{n} archivos en {pretty(ROOT)}" if n else "sin cambios")

@@ -64,6 +64,20 @@ Hyprland usa de serie `Super + V` y `Super + P` para ventana flotante y pseudo: 
 
 En el reproductor, las flechas cambian de canción y `Mayús + flechas` de aplicación.
 
+## Fondos
+
+`Super + W` abre la galería. Al elegir uno, los colores de todo el sistema salen de él. Las carpetas, el cambio automático y las dos fuentes opcionales están en Ajustes → Fondos.
+
+**Wallhaven** añade un estante «En línea»: entra y escribe, también en español. Lo que descargues va a la carpeta que elijas.
+
+**Wallpaper Engine** mueve los fondos que tienes en Steam. Al activarlo se descarga y configura solo (unos 220 MB, 530 MB en disco) y aparece su estante en la galería.
+
+- Hace falta tener Wallpaper Engine en tu biblioteca de Steam. Los fondos se eligen y descargan desde allí; NOCTRA solo los lee.
+- Valen los vídeos, las escenas y las páginas web. Los que son un programa de Windows, no.
+- Se paran con una ventana a pantalla completa y con la sesión bloqueada; también sin el cargador, si quieres.
+- Cada 2 días mira si hay versión nueva. Puedes dejarlo en manual, que se instalen solas o que solo te avise. Si una versión nueva no funciona, se queda la anterior.
+- Al apagarlo eliges si borrar todo lo descargado. Está en `~/.local/share/noctra/live`, y no toca un waywallen que ya tuvieras.
+
 ## Quitar
 
 ```bash
@@ -76,7 +90,7 @@ noctra uninstall
 
 Lo quita todo: archivos, ajustes, servicios que activó, temas y los paquetes que instaló, dependencias incluidas. Lo que había antes vuelve a su sitio. La vista previa lo enumera, y avisa si entre esos paquetes hay algo que quizá uses a diario, como la terminal o la pantalla de acceso.
 
-Solo se quedan los paquetes que ya tenías y los que otro programa necesita. `--keep-packages` conserva los que instaló NOCTRA; `--keep-data`, tus preferencias y una copia de lo que hayas editado. Si borraste la instalación a mano, `./uninstall.sh` desde el repositorio hace lo mismo.
+Wallpaper Engine, si lo activaste, se va con lo demás; tus fondos de Steam no se tocan. Solo se quedan los paquetes que ya tenías y los que otro programa necesita. `--keep-packages` conserva los que instaló NOCTRA; `--keep-data`, tus preferencias y una copia de lo que hayas editado. Si borraste la instalación a mano, `./uninstall.sh` desde el repositorio hace lo mismo.
 
 ## Conviene saber
 
@@ -112,4 +126,13 @@ Las reglas visuales están en [DESIGN.md](DESIGN.md).
 
 Para trabajar sobre el código sin instalar, `tools/dev.sh` compila el motor y arranca la shell desde esta carpeta, recargando al guardar. Tras cambiar un shader, `tools/build-shaders.sh`.
 
+## Créditos
+
 Diseñado y desarrollado por [Vryxil](https://github.com/Vryxil).
+
+Los fondos animados son obra de [waywallen](https://github.com/waywallen/waywallen), con sus complementos de imagen, vídeo y glTF (licencia MIT), y de [Open Wallpaper Engine](https://github.com/waywallen/open-wallpaper-engine), el complemento que entiende las escenas y páginas de Wallpaper Engine (GPL 2). Los dos son de [hypengw](https://github.com/hypengw). NOCTRA no los incluye: los descarga de sus páginas si activas la función.
+
+## Licencia
+
+Copyright 2026 Vryxil. NOCTRA es software libre con [licencia GPL 3](LICENSE): puedes usarla, cambiarla y compartirla con esas mismas condiciones. Los iconos, sonidos y fondos son originales y van con la misma licencia.
+

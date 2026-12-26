@@ -109,7 +109,7 @@ FocusScope {
                         e: g.q.items.find(i => i.id === modelData) ?? e
                         width: pile.width; height: g.piled && index > 0 ? cards.itemAt(0)?.implicitHeight ?? implicitHeight : implicitHeight
                         compact: g.piled && index > 0; named: g.q.items.length === 1
-                        enabled: !compact
+                        enabled: !compact; piled: g.piled; onSpread: g.wide = true
                         z: -index
                         visible: !g.piled || index < 3
                         y: { cards.rev; if (g.piled) return gt.height + index * 14 * p.k; let s = gt.height; for (let i = 0; i < index; i++) s += (cards.itemAt(i)?.implicitHeight ?? 0) + 12 * p.k; return s }
@@ -118,7 +118,7 @@ FocusScope {
                         Behavior on scale { NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.settle } }
                     }
                 }
-                Tap { visible: g.piled; y: gt.height; width: parent.width; height: parent.height - y; onClicked: g.wide = true }
+                Tap { visible: g.piled; z: -9; y: gt.height; width: parent.width; height: parent.height - y; onClicked: g.wide = true }
             }
         }
     }

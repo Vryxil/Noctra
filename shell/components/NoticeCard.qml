@@ -8,12 +8,14 @@ Item {
     id: c
     property var e: ({ actions: [], summary: "", body: "", urgency: 1, progress: -1, time: 0 })
     property bool toast: false
+    property bool piled: false             // on top of a folded group: a touch spreads it, its buttons still work
     property bool compact: false           // resting under others: only its edge matters
     readonly property bool hot: hv.hovered || (reply.visible && reply.input.activeFocus)
     readonly property bool critical: e.urgency === 2
     readonly property string pic: e.image && !String(e.image).startsWith("image://icon") && e.image !== e.icon ? e.image : ""
     property bool named: true
     signal gone()
+    signal spread()
     implicitHeight: Math.max(body.implicitHeight + 40 * Theme.k, 84 * Theme.k)
     function when(t) { const s = (Clock.now.getTime() - t) / 1000; return s < 60 ? "ahora" : s < 3600 ? Math.floor(s / 60) + " min" : Qt.formatTime(new Date(t), "HH:mm") }
 
@@ -36,12 +38,13 @@ Item {
         property real x0: 0
         property bool dragging: false
         anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.MiddleButton; preventStealing: dragging
-        cursorShape: c.e.hasDefault ? Qt.PointingHandCursor : Qt.ArrowCursor
+        cursorShape: c.piled || c.e.hasDefault ? Qt.PointingHandCursor : Qt.ArrowCursor
         onPressed: m => { x0 = mapToItem(c.parent, m.x, 0).x; dragging = false }
         onPositionChanged: m => { const d = mapToItem(c.parent, m.x, 0).x - x0; if (dragging || Math.abs(d) > 10) { dragging = true; drag.offset = d } }
         onReleased: m => {
             if (m.button === Qt.MiddleButton) return c.leave(1)
             if (dragging) { if (Math.abs(drag.offset) > c.width * 0.28) c.leave(Math.sign(drag.offset)); else drag.offset = 0 }
+            else if (c.piled) c.spread()
             else if (c.e.hasDefault) Notices.invoke(c.e.id, "default")
         }
     }

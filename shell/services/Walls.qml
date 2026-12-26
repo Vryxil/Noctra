@@ -35,6 +35,7 @@ Singleton {
     // screen "" applies everywhere and clears per-monitor images.
     function apply(path, screen) {
         if (!path) return
+        Live.left(screen)
         if (screen) {
             patch(screen, { path: path })
             if (screen !== Quickshell.screens[0]?.name) return
@@ -105,6 +106,7 @@ Singleton {
         return ok.length ? ok : have
     }
     function shuffle(step) {
+        if (Config.wallpaper.rotateFrom === "wallpaper engine" && Live.ready && Live.items.length) { Live.shuffle(step); return }
         const l = pool()
         if (l.length < 2) return
         if (step) { apply(l[(l.indexOf(current) + step + l.length) % l.length], ""); return }

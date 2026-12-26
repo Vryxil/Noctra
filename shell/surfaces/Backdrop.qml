@@ -16,6 +16,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Background
     WlrLayershell.namespace: "noctra-fondo"
     color: Theme.abyss
+    visible: !Live.covers(modelData.name)      // an animated one is playing: nothing to paint underneath
 
     readonly property string wanted: Walls.pathFor(modelData.name)
     readonly property string fit: Walls.fitFor(modelData.name)

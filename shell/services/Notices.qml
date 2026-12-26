@@ -87,7 +87,10 @@ Singleton {
         _add(e)
     }
     // Shell-made notices share the same path as everybody else's.
+    // What a task said before stops being true when it speaks again or is done.
+    function settle(task) { toasts = toasts.filter(t => t.task !== task); history = history.filter(h => h.task !== task); store.restart() }
     function post(o) {
+        if (o.task) settle(o.task)
         const id = Date.now() + "-" + (_seq++)
         _add(Object.assign({ id: id, nid: -1, sync: "", time: Date.now(), app: "NOCTRA", desktop: "", summary: "", body: "", icon: "", image: "", glyph: "info", urgency: 1,
                              category: "sistema", transient: false, progress: -1, actions: [], hasDefault: false, reply: false, timeout: -1, silent: false }, o))
@@ -112,7 +115,7 @@ Singleton {
         const i = history.findIndex(h => h.id === id)
         if (i < 0) return
         if (history[i].transient) { history = history.filter(h => h.id !== id); return }
-        if (history[i].file) return                  // its actions work on a file, not on a program
+        if (history[i].file || history[i].task) return      // its actions work without a program behind
         if (!history[i].actions.length && !history[i].hasDefault && !history[i].reply) return
         const c = history.slice()
         c[i] = Object.assign({}, c[i], { actions: [], hasDefault: false, reply: false })
@@ -130,6 +133,7 @@ Singleton {
             else { Shell.run(["xdg-open", h.file]); lapse(id); if (Shell.active === "notifications") Shell.close() }
             return
         }
+        if (h?.task === "live") { dismiss(id); Live.act(action); return }
         if (h?.goes) { lapse(id); Shell.open(h.goes); return }
         const a = n?.actions.find(x => x.identifier === action)
         if (!a) return
@@ -145,7 +149,7 @@ Singleton {
 
     Timer {
         id: store; interval: 900
-        onTriggered: file.setText(JSON.stringify(root.history.filter(h => !h.transient).map(h => h.file ? h : Object.assign({}, h, { actions: [], hasDefault: false, reply: false, image: h.image?.startsWith("image://") ? "" : h.image }))))
+        onTriggered: file.setText(JSON.stringify(root.history.filter(h => !h.transient).map(h => h.file || h.task ? h : Object.assign({}, h, { actions: [], hasDefault: false, reply: false, image: h.image?.startsWith("image://") ? "" : h.image }))))
     }
     FileView {
         id: file

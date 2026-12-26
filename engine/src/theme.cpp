@@ -271,6 +271,22 @@ QJsonObject compose(const QJsonObject &args, QImage *imageOut = nullptr, QSize *
 
 } // namespace
 
+// Workshop previews are often a few hundred pixels wide. Stretched they would look
+// broken; softened they look like depth, and the colours stay true.
+QString still(const QString &from, const QString &to) {
+    QImage img = load(from, nullptr, 2560).convertToFormat(QImage::Format_RGB32);
+    if (img.width() < 1200) {
+        const QSize small(640, 360);
+        img = img.scaled(small, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
+        img = img.copy((img.width() - small.width()) / 2, (img.height() - small.height()) / 2, small.width(), small.height());
+        blur(img, 5);
+        img = img.scaled(1920, 1080, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    }
+    QDir().mkpath(QFileInfo(to).path());
+    if (!img.save(to, "JPG", 92)) throw std::runtime_error("no se pudo guardar la imagen fija");
+    return to;
+}
+
 QJsonObject preview(const QJsonObject &args) { return compose(args); }
 
 QJsonObject generate(const QJsonObject &args) {

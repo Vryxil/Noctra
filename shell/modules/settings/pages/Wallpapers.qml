@@ -18,7 +18,7 @@ Page {
         title: "Cambio automático"
         Line { title: "Cambiar solo"; hint: "Los colores del sistema cambian con él"; Switch { checked: p.c.rotate; onToggled: v => Config.wallpaper.rotate = v } }
         Line { title: "Cada"; on: p.c.rotate; Tabs { options: [{ id: 10, text: "10 min" }, { id: 30, text: "30 min" }, { id: 60, text: "1 h" }, { id: 180, text: "3 h" }, { id: 1440, text: "1 día" }]; value: p.c.rotateMinutes; onPicked: v => Config.wallpaper.rotateMinutes = v } }
-        Select { title: "Entre"; enabled: p.c.rotate; value: p.c.rotateFrom; options: [{ id: "todos", text: "Toda la biblioteca" }, { id: "favoritos", text: "Favoritos" }, ...Object.keys(p.c.collections).map(k => ({ id: k, text: k }))]; onPicked: v => Config.wallpaper.rotateFrom = v }
+        Select { title: "Entre"; enabled: p.c.rotate; value: p.c.rotateFrom; options: [{ id: "todos", text: "Toda la biblioteca" }, { id: "favoritos", text: "Favoritos" }, ...(Live.ready ? [{ id: "wallpaper engine", text: "Wallpaper Engine" }] : []), ...Object.keys(p.c.collections).map(k => ({ id: k, text: k }))]; onPicked: v => Config.wallpaper.rotateFrom = v }
     }
     Group {
         title: "Dónde buscar"; note: "Las carpetas se vigilan: lo que añadas aparece solo."
@@ -36,4 +36,5 @@ Page {
                 Button { visible: p.c.downloads !== ""; text: "La de siempre"; kind: "plain"; onClicked: Config.wallpaper.downloads = "" }
                 Button { text: "Elegir"; glyph: "folder"; onClicked: Shell.pick("downloads") } } }
     }
+    LiveWalls {}
 }

@@ -10,6 +10,7 @@ Singleton {
     readonly property alias ui: data.ui
     readonly property alias theme: data.theme
     readonly property alias wallpaper: data.wallpaper
+    readonly property alias live: data.live
     readonly property alias files: data.files
     readonly property alias sounds: data.sounds
     readonly property alias notifications: data.notifications
@@ -98,6 +99,18 @@ Singleton {
             property string onlineQuery: "minimal architecture"
             property string onlineKind: "111"        // general, anime and people, as Wallhaven writes it
             property string downloads: ""            // "" = the first folder of the library
+        }
+        property JsonObject live: JsonObject {       // Wallpaper Engine, drawn by waywallen
+            property bool on: false
+            property var set: ({})                   // screen, or "" for all -> { dir, name, kind }, or false for a still one
+            property string before: ""               // the wallpaper to go back to
+            property bool sound: false
+            property int fps: 30
+            property bool battery: true              // rest while unplugged
+            property string library: ""              // a Steam library it did not find by itself
+            property bool check: true                // look for new versions every two days
+            property bool auto: false                // and install them without asking
+            property bool notify: true
         }
         property JsonObject files: JsonObject {
             property string view: "mosaico"          // mosaico | lista
