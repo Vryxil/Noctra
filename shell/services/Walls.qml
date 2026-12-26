@@ -115,6 +115,8 @@ Singleton {
             if (!Engine.online) { root.busy = false; return }
             root.scan()
             if (!Theme.palette.tokens || Theme.palette.image !== root.current || root._again) root.retheme()
+            // the blurred copy lives in the cache, which anyone may empty
+            else Engine.call("files.check", { path: Theme.palette.backdrop ?? "" }, r => { if (!r.exists) root.retheme() })
         }
         function onEvent(name, d) {
             if (name !== "library") return
