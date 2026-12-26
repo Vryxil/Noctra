@@ -119,7 +119,9 @@ Page {
         Line { title: "Escala"; hint: "Solo las que dan píxeles enteros en esta resolución"
             below: Tabs { options: p.scales.map(s => ({ id: s, text: Math.round(s * 100) + " %" })); value: p.scales.find(s => Math.abs(s - (p.cfg?.scale ?? 1)) < 0.01); onPicked: s => p.set({ scale: s }) } }
         Line { title: "Orientación"; Tabs { options: [{ id: 0, text: "Horizontal" }, { id: 1, text: "90°" }, { id: 2, text: "180°" }, { id: 3, text: "270°" }]; value: p.cfg?.transform ?? 0; onPicked: v => p.set({ transform: v }) } }
-        Line { visible: p.cap?.vrr ?? false; title: "Frecuencia variable"; hint: p.cap?.vmax ? "El panel admite de " + p.cap.vmin + " a " + p.cap.vmax + " Hz" : "Admitida por el panel"
+        Line { visible: p.cap?.vrr ?? false; title: "Frecuencia variable"
+            hint: { const hz = Math.round(parseFloat(String(p.cfg?.mode).split("@")[1])) + " Hz", low = p.cap?.vmin ? " a " + p.cap.vmin + " Hz" : ""
+                return ["Fija a " + hz + ", se mueva algo o no", "Sigue a la imagen: baja" + low + " si nada se mueve y sube al usarlo", "Fija a " + hz + " en el escritorio; a pantalla completa sigue al juego o al vídeo"][p.cfg?.vrr ?? 0] ?? "" }
             Tabs { options: [{ id: 0, text: "No" }, { id: 1, text: "Siempre" }, { id: 2, text: "A pantalla completa" }]; value: p.cfg?.vrr ?? 0; onPicked: v => p.set({ vrr: v }) } }
         Line { visible: (p.cap?.bits ?? 0) >= 10; title: "Profundidad de color"; hint: "El panel declara hasta " + (p.cap?.bits ?? 8) + " bits por canal"
             Tabs { options: [{ id: 8, text: "8 bits" }, { id: 10, text: "10 bits" }]; value: p.cfg?.bitdepth ?? 8; onPicked: v => p.set({ bitdepth: v }) } }

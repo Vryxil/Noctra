@@ -80,7 +80,7 @@ Singleton {
     function tryMonitors(next) {
         const before = JSON.parse(JSON.stringify(Config.displays.monitors))
         for (const m of monitors) if (!before[m.name]) before[m.name] = describe(m)
-        run(Object.keys(next).map(n => "hl.monitor(" + lua(monitorSpec(n, next[n])) + ")").join("; "), (ok, out) => {
+        _apply(next, ok => {
             if (!ok) { root.trial = null; root._apply(before) }
             again.restart()
         })
@@ -89,7 +89,22 @@ Singleton {
     }
     function keepMonitors() { if (!trial) return; Config.displays.monitors = Object.assign({}, Config.displays.monitors, trial.next); trial = null; save(); refresh() }
     function revertMonitors() { if (!trial) return; const b = trial.before; trial = null; _apply(b); again.restart() }
-    function _apply(set) { run(Object.keys(set).map(n => "hl.monitor(" + lua(monitorSpec(n, set[n])) + ")").join("; ")) }
+    // Hyprland compares the new rule with the one in force to see if there is anything
+    // to do, and leaves vrr out of it: changed on its own, it is never applied. So a
+    // field it does compare moves along by a hair and goes back once a frame has passed.
+    property int _turn: 0
+    function _apply(set, done) {
+        const turn = ++_turn       // only the latest request gets to finish
+        settle.stop()
+        run(_rules(set, 0.001), (ok, out) => { if (ok && turn === _turn) { settle.set = set; settle.restart() } done?.(ok, out) })
+    }
+    function _rules(set, hair) {
+        return Object.keys(set).map(n => {
+            const sat = Math.round((monitors.find(m => m.name === n)?.sdrSaturation ?? 1) * 100) / 100
+            return "hl.monitor(" + lua(Object.assign(monitorSpec(n, set[n]), { sdrsaturation: sat + hair })) + ")"
+        }).join("; ")
+    }
+    Timer { id: settle; property var set: ({}); interval: 300; onTriggered: root.run(root._rules(set, 0), () => again.restart()) }
     function describe(m) {
         return { mode: m.width + "x" + m.height + "@" + m.refreshRate.toFixed(2), position: m.x + "x" + m.y, scale: m.scale, transform: m.transform, vrr: m.vrr ? 1 : 0,
                  bitdepth: /2101010|1010102|16161616/.test(m.currentFormat ?? "") ? 10 : 8, disabled: m.disabled }
