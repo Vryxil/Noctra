@@ -1,0 +1,4 @@
+/build/
+*.qsb
+__pycache__/
+*.pyc

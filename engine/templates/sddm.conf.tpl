@@ -1,0 +1,17 @@
+[General]
+background={{backgroundFile}}
+backdrop={{backdropFile}}
+cVoid={{void}}
+cBase={{base}}
+cSurface={{surface}}
+cRaised={{raised}}
+cOverlay={{overlay}}
+cLine={{lineStrong}}
+cLineBright={{lineBright}}
+cInk={{ink}}
+cInkSoft={{inkSoft}}
+cInkMute={{inkMute}}
+cAccent={{accent}}
+cAccentInk={{accentInk}}
+cCrit={{crit}}
+cWarn={{warn}}

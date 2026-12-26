@@ -1,0 +1,130 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Services.Notifications
+import qs.core
+
+// org.freedesktop.Notifications server, toast queue and persistent history.
+Singleton {
+    id: root
+    property var history: []              // newest first; plain objects
+    property var toasts: []               // subset currently floating
+    property int unread: 0
+    property var _live: ({})              // entry id -> Notification
+    property int _seq: 0
+    readonly property bool dnd: Config.notifications.dnd || Config.notifications.dndUntil > Clock.now.getTime()
+    readonly property int toastMax: 4
+
+    NotificationServer {
+        id: server
+        keepOnReload: true
+        persistenceSupported: true
+        bodySupported: true
+        bodyMarkupSupported: true
+        bodyHyperlinksSupported: true
+        actionsSupported: true
+        actionIconsSupported: false
+        imageSupported: true
+        inlineReplySupported: true
+        extraHints: ["x-canonical-private-synchronous"]
+        onNotification: n => {
+            n.tracked = true
+            root._receive(n)
+        }
+    }
+
+    function categoryOf(n) {
+        if (n.urgency === NotificationUrgency.Critical) return "critico"
+        const c = String(n.hints?.category ?? ""), who = (n.appName + " " + n.desktopEntry).toLowerCase()
+        if (/^(im|email|call|presence)/.test(c) || /telegram|discord|signal|whatsapp|slack|thunderbird|element|matrix|mail|teams/.test(who)) return "mensaje"
+        if (/spotify|mpd|mpv|vlc|music|rhythmbox/.test(who)) return "medios"
+        return "sistema"
+    }
+    function clean(s) { return String(s ?? "").replace(/<img[^>]*>/gi, "").replace(/<(?!\/?(b|i|u|a)\b)[^>]*>/gi, "").trim() }
+    function _iconPath(n) {
+        if (n.image && !n.image.startsWith("image://qsimage")) return n.image
+        const i = n.appIcon || DesktopEntries.heuristicLookup(n.desktopEntry || n.appName)?.icon || ""
+        if (!i) return ""
+        return i.startsWith("/") || i.startsWith("file:") ? i : Quickshell.iconPath(i, true)
+    }
+    function _receive(n) {
+        // Synchronous hints (volume popups and the like) replace their predecessor.
+        const sync = n.hints?.["x-canonical-private-synchronous"] ?? ""
+        const old = history.find(h => h.nid === n.id && _live[h.id]) ?? (sync ? history.find(h => h.sync === sync) : null)
+        const id = old?.id ?? (Date.now() + "-" + (_seq++))
+        const e = {
+            id: id, nid: n.id, sync: sync, time: Date.now(), app: n.appName || "Aplicación", desktop: n.desktopEntry,
+            summary: clean(n.summary), body: clean(n.body), icon: _iconPath(n), image: n.image,
+            urgency: n.urgency === NotificationUrgency.Critical ? 2 : n.urgency === NotificationUrgency.Low ? 0 : 1,
+            category: categoryOf(n), transient: n.transient, resident: n.resident, progress: n.hints?.value ?? -1,
+            actions: n.actions.map(a => ({ id: a.identifier, text: a.text })).filter(a => a.id !== "default"),
+            hasDefault: n.actions.some(a => a.identifier === "default"),
+            reply: n.hasInlineReply, replyHint: n.inlineReplyPlaceholder || "Responder", timeout: n.expireTimeout, silent: n.hints?.["suppress-sound"] === true
+        }
+        _live[id] = n
+        n.closed.connect(() => { delete root._live[id]; root._drop(id); root._strip(id) })
+        _add(e)
+    }
+    // Shell-made notices share the same path as everybody else's.
+    function post(o) {
+        const id = Date.now() + "-" + (_seq++)
+        _add(Object.assign({ id: id, nid: -1, sync: "", time: Date.now(), app: "NOCTRA", desktop: "", summary: "", body: "", icon: "", image: "", glyph: "info", urgency: 1,
+                             category: "sistema", transient: false, progress: -1, actions: [], hasDefault: false, reply: false, timeout: -1, silent: false }, o))
+        return id
+    }
+    function _add(e) {
+        if (Config.notifications.muted.includes(e.app)) { if (!e.transient) { history = [e, ...history.filter(h => h.id !== e.id)]; store.restart() } return }
+        history = [e, ...history.filter(h => h.id !== e.id)].slice(0, Config.notifications.max)
+        const loud = !dnd || e.urgency === 2
+        if (Shell.active !== "notifications") {
+            unread++
+            if (loud) toasts = [e, ...toasts.filter(t => t.id !== e.id)].slice(0, toastMax)
+        }
+        if (loud && !e.silent && !Shell.locked) Sounds.play(e.category)
+        store.restart()
+    }
+    function _drop(id) { if (toasts.some(t => t.id === id)) toasts = toasts.filter(t => t.id !== id) }
+    // Once the sender is gone its actions can no longer be invoked.
+    function _strip(id) {
+        const i = history.findIndex(h => h.id === id)
+        if (i < 0) return
+        if (history[i].transient) { history = history.filter(h => h.id !== id); return }
+        if (!history[i].actions.length && !history[i].hasDefault && !history[i].reply) return
+        const c = history.slice()
+        c[i] = Object.assign({}, c[i], { actions: [], hasDefault: false, reply: false })
+        history = c
+    }
+    function lapse(id) { _drop(id); const h = history.find(x => x.id === id); if (h?.transient) { _live[id]?.expire(); history = history.filter(x => x.id !== id) } }
+    function dismiss(id) { _drop(id); const n = _live[id]; delete _live[id]; history = history.filter(h => h.id !== id); n?.dismiss(); store.restart() }
+    function clear() { const l = _live; _live = {}; toasts = []; history = []; unread = 0; for (const k in l) l[k].dismiss(); store.restart() }
+    function clearApp(app) { for (const h of history.filter(h => h.app === app)) dismiss(h.id) }
+    function invoke(id, action) {
+        const n = _live[id], h = history.find(x => x.id === id)
+        const a = n?.actions.find(x => x.identifier === action)
+        if (!a) return
+        a.invoke()
+        if (!h?.resident) dismiss(id)
+    }
+    function reply(id, text) { _live[id]?.sendInlineReply(text); dismiss(id) }
+    function setDnd(minutes) {     // 0: off, -1: until turned off
+        Config.notifications.dnd = minutes < 0
+        Config.notifications.dndUntil = minutes > 0 ? Date.now() + minutes * 60000 : 0
+        if (dnd) toasts = toasts.filter(t => t.urgency === 2)
+    }
+
+    Timer {
+        id: store; interval: 900
+        onTriggered: file.setText(JSON.stringify(root.history.filter(h => !h.transient).map(h => Object.assign({}, h, { actions: [], hasDefault: false, reply: false, image: h.image?.startsWith("image://") ? "" : h.image }))))
+    }
+    FileView {
+        id: file
+        path: Paths.state + "/notifications.json"
+        printErrors: false
+        blockLoading: true
+        onLoaded: {
+            if (root.history.length) return
+            try { const limit = Date.now() - Config.notifications.keepDays * 86400000; root.history = JSON.parse(text()).filter(h => h.time > limit) } catch (e) {}
+        }
+    }
+}
