@@ -88,15 +88,16 @@ PanelWindow {
     function begin() {
         const a = ask
         Shell.screen = Shell.focusedScreen()
-        query = ""; picked = []; cursor = -1; anchor = -1; clash = false; naming = false; trail = []; raw = []; trouble = ""
+        query = ""; picked = []; cursor = -1; anchor = -1; clash = false; naming = false; trail = []; raw = []; path = ""; trouble = ""
         filter = Math.max(0, a.filter); name = a.name ?? ""
         const c = {}; for (const x of a.choices) c[x.id] = x.value || (x.options[0]?.id ?? "false"); choices = c
         Engine.call("files.places", {}, l => w.places = l)
         const start = a.folder || (a.mode === "open" ? "" : Config.files.last || Paths.home)
-        go(start, true)
+        go(start, true, [Config.files.last, Paths.home])   // programs may propose a folder that is not there
         lit = true
-        Qt.callLater(() => saving ? nameField.take() : keys.forceActiveFocus())
+        Qt.callLater(rest)
     }
+    function rest() { saving ? nameField.take() : lap.forceActiveFocus() }
     function finish(paths) {
         const a = ask
         if (!a) return
@@ -107,15 +108,15 @@ PanelWindow {
         queue.length ? begin() : (lit = false)
     }
     function rules() { const f = ask?.filters[filter]; return { globs: saving ? [] : f?.globs ?? [], mimes: saving ? [] : f?.mimes ?? [], dirsOnly: wantsDir, hidden: Config.files.hidden } }
-    function go(p, quiet) {
+    function go(p, quiet, spare) {
         const turn = ++_turn
         Engine.call(p ? "files.list" : "files.recent", Object.assign({ path: p }, rules()), r => {
             if (turn !== _turn) return
             if (!quiet) trail = [...trail, path]
             path = r.path; raw = r.items; writable = r.writable; filtered = r.filtered; trouble = ""; query = ""; clash = false
             picked = []; cursor = -1; anchor = -1; grid.contentY = 0; list.contentY = 0
-            if (!p && !r.items.length) go(Config.files.last || Paths.home, true)
-        }, e => { if (turn !== _turn) return; if (p && p !== Paths.home && raw.length === 0 && !path) go(Paths.home, true); else trouble = e })
+            if (!p && quiet && spare && !r.items.length) go(Config.files.last || Paths.home, true, [Paths.home])
+        }, e => { if (turn !== _turn) return; const next = (spare ?? []).filter(x => x && x !== p); if (next.length) go(next[0], true, next.slice(1)); else trouble = e })
     }
     function reload() { const p = path; go(p, true) }
     function up() { if (path && path !== "/") go(path.replace(/\/[^/]+$/, "") || "/") }
@@ -168,6 +169,7 @@ PanelWindow {
         FocusScope {
             id: keys
             anchors.fill: parent; focus: true
+            Item { id: lap; focus: true }          // where focus rests: a scope would hand it back to the last field
             Keys.onEscapePressed: w.naming ? w.naming = false : w.query ? (find.text = "", w.query = "") : w.finish([])
             Keys.onPressed: e => {
                 // Text fields answer for their own keys. Without this, Enter would
@@ -234,8 +236,8 @@ PanelWindow {
                     }
                     Row {
                         anchors.right: parent.right; spacing: 6 * w.k; height: parent.height
-                        Field { id: find; width: 220 * w.k; glyph: "search"; placeholder: "Buscar o escribir ruta"; onEdited: t => w.typed(t); onAccepted: t => { w.jump(t); if (t.startsWith("/") || t.startsWith("~")) text = "" }
-                            Keys.onDownPressed: keys.forceActiveFocus()
+                        Field { id: find; width: 220 * w.k; glyph: "search"; placeholder: "Buscar o escribir ruta"; onEdited: t => w.typed(t); onAccepted: t => { w.jump(t); if (t.startsWith("/") || t.startsWith("~")) { text = ""; Qt.callLater(w.rest) } }
+                            Keys.onDownPressed: lap.forceActiveFocus()
                             Connections { target: w; function onPathChanged() { find.text = "" } } }
                         Button { glyph: Config.files.view === "lista" ? "apps" : "list"; kind: "plain"; onClicked: Config.files.view = Config.files.view === "lista" ? "mosaico" : "lista" }
                         Button { glyph: "plus"; kind: "plain"; enabled: w.writable && w.path !== ""; active: w.naming; onClicked: { w.naming = !w.naming; if (w.naming) fresh.input.forceActiveFocus() } }
@@ -244,7 +246,7 @@ PanelWindow {
                 Row {
                     id: making
                     anchors { top: way.bottom; topMargin: 10 * w.k } height: w.naming ? Theme.control : 0; visible: w.naming; spacing: 8 * w.k
-                    Field { id: fresh; width: 300 * w.k; placeholder: "Nombre de la carpeta"; onAccepted: t => { if (t.trim()) Engine.call("files.mkdir", { path: w.path + "/" + t.trim() }, p => { w.naming = false; fresh.text = ""; w.go(p); keys.forceActiveFocus() }, e => w.trouble = e[0].toUpperCase() + e.slice(1)) } }
+                    Field { id: fresh; width: 300 * w.k; placeholder: "Nombre de la carpeta"; onAccepted: t => { if (t.trim()) Engine.call("files.mkdir", { path: w.path + "/" + t.trim() }, p => { w.naming = false; fresh.text = ""; w.go(p); lap.forceActiveFocus() }, e => w.trouble = e[0].toUpperCase() + e.slice(1)) } }
                     Button { text: "Crear"; enabled: fresh.text.trim() !== ""; onClicked: fresh.accepted(fresh.text) }
                 }
                 Item {
@@ -270,7 +272,7 @@ PanelWindow {
                                 AppIcon { visible: !cell.modelData.dir && !cell.modelData.image && !cell.modelData.thumb; anchors.centerIn: parent; size: 66 * w.k; entry: ({ name: cell.modelData.name }); name: Quickshell.iconPath(cell.modelData.icon ?? "", true) ? cell.modelData.icon : cell.modelData.generic ?? "" }
                             }
                             Txt { anchors { top: face.bottom; topMargin: 9 * w.k; horizontalCenter: parent.horizontalCenter } width: Math.min(implicitWidth, parent.width - 24 * w.k); text: cell.modelData.name; wrapMode: Text.WrapAtWordBoundaryOrAnywhere; maximumLineCount: 2; horizontalAlignment: Text.AlignHCenter; size: Type.caption + 1; weight: cell.on ? 560 : 460; tone: cell.on ? 0 : 1 }
-                            Tap { id: gh; anchors.fill: parent; onClicked: e => { keys.forceActiveFocus(); w.pick(cell.index, e) } onDoubleClicked: w.act(cell.index) }
+                            Tap { id: gh; anchors.fill: parent; onClicked: e => { lap.forceActiveFocus(); w.pick(cell.index, e) } onDoubleClicked: w.act(cell.index) }
                         }
                     }
                     ListView {
@@ -288,7 +290,7 @@ PanelWindow {
                             Txt { x: 54 * w.k; width: parent.width - 260 * w.k; anchors.verticalCenter: parent.verticalCenter; text: row.modelData.name; elide: Text.ElideMiddle; weight: row.on ? 560 : 460; tone: row.on || row.modelData.dir ? 0 : 1 }
                             Txt { anchors { right: parent.right; rightMargin: 116 * w.k; verticalCenter: parent.verticalCenter } text: w.weigh(row.modelData.size); size: Type.caption; tone: 2 }
                             Txt { anchors { right: parent.right; rightMargin: 14 * w.k; verticalCenter: parent.verticalCenter } text: w.when(row.modelData.mtime); size: Type.caption; tone: 2 }
-                            Tap { id: lh; anchors.fill: parent; onClicked: e => { keys.forceActiveFocus(); w.pick(row.index, e) } onDoubleClicked: w.act(row.index) }
+                            Tap { id: lh; anchors.fill: parent; onClicked: e => { lap.forceActiveFocus(); w.pick(row.index, e) } onDoubleClicked: w.act(row.index) }
                         }
                     }
                     Column {

@@ -30,7 +30,8 @@ start)
 stop)     if managed; then systemctl --user stop "$unit"; else "$(qsbin)" kill -p "$shell"; fi ;;
 restart)  "$0" stop; sleep .3; "$0" start ;;
 log)      shift; journalctl --user -u "$unit" "${@:--f}" ;;
-open|toggle|page|close|lock|mute|mic|status) c=$1; shift; ipc "$c" "$@" ;;
+page) [ $# = 2 ] && set -- page settings "$2"; shift; ipc page "$@" ;;
+open|toggle|close|lock|mute|mic|status) c=$1; shift; ipc "$c" "$@" ;;
 volume|brightness|media|wallpaper|profile|dnd) c=$1; shift; ipc "$c" "${@:?falta el valor}" ;;
 terminal) shift; exec kitty "$@" ;;
 files)
