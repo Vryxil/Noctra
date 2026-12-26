@@ -61,6 +61,9 @@ hl.layer_rule({ name = "noctra-dialogos", match = { namespace = "^noctra-(avisos
 
 -- Las aplicaciones piden abrir y guardar al escritorio, que responde con el
 -- selector de NOCTRA. Lo que tú hayas definido antes tiene prioridad.
+-- Arch no incluye ~/.local/bin, que es donde vive la orden `noctra`.
+local path, bin = os.getenv("PATH") or "/usr/local/bin:/usr/bin", (os.getenv("HOME") or "") .. "/.local/bin"
+if not (":" .. path .. ":"):find(":" .. bin .. ":", 1, true) then hl.env("PATH", path .. ":" .. bin) end
 if not os.getenv("GTK_USE_PORTAL") then hl.env("GTK_USE_PORTAL", "1") end
 if not os.getenv("QT_QPA_PLATFORMTHEME") then hl.env("QT_QPA_PLATFORMTHEME", "xdgdesktopportal") end
 

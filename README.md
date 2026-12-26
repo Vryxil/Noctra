@@ -32,7 +32,7 @@ Las opciones van detrás de `-s --`. Para dejar partes fuera: `--no-kitty`, `--n
 noctra update
 ```
 
-Equivale a repetir la instalación: pone los archivos nuevos, cambia los que cambiaron y retira los que ya no se usan. Tus ajustes, `binds.lua` y `user.lua` se quedan como están.
+Si la terminal dice que no encuentra `noctra`, abre otra con `Super + Q`: la orden vive en `~/.local/bin` y solo la ven las que se abren después de instalar. Equivale a repetir la instalación: pone los archivos nuevos, cambia los que cambiaron y retira los que ya no se usan. Tus ajustes, `binds.lua` y `user.lua` se quedan como están.
 
 `noctra doctor` comprueba la instalación.
 
@@ -88,9 +88,9 @@ noctra uninstall --dry-run
 noctra uninstall
 ```
 
-Lo quita todo: archivos, ajustes, servicios que activó, temas y los paquetes que instaló, dependencias incluidas. Lo que había antes vuelve a su sitio. La vista previa lo enumera, y avisa si entre esos paquetes hay algo que quizá uses a diario, como la terminal o la pantalla de acceso.
+Lo quita todo: archivos, ajustes, servicios que activó, temas, cachés y los paquetes que instaló, con todas sus dependencias, también las que hayan llegado después con las actualizaciones del sistema. Lo que había antes vuelve a su sitio. La vista previa lo enumera, y avisa si entre esos paquetes hay algo que quizá uses a diario, como la terminal o la pantalla de acceso.
 
-Wallpaper Engine, si lo activaste, se va con lo demás; tus fondos de Steam no se tocan. Solo se quedan los paquetes que ya tenías y los que otro programa necesita. `--keep-packages` conserva los que instaló NOCTRA; `--keep-data`, tus preferencias y una copia de lo que hayas editado. Si borraste la instalación a mano, `./uninstall.sh` desde el repositorio hace lo mismo.
+Wallpaper Engine, si lo activaste, se va con lo demás. Tus capturas, los fondos que descargaste y los de Steam son tuyos y no se tocan. Aparte de eso, solo se quedan los paquetes que ya tenías y los que otro programa necesita. `--keep-packages` conserva los que instaló NOCTRA; `--keep-data`, tus preferencias y una copia de lo que hayas editado. Si borraste la instalación a mano, `./uninstall.sh` desde el repositorio hace lo mismo.
 
 ## Conviene saber
 

@@ -42,11 +42,15 @@ def defaults(L, undo=False):
 def removable(L):
     """Every package that arrived with NOCTRA, except what something else needs today.
     What was here before is not on the list to begin with."""
-    now = installed(); out_ = set(L.d["packages"]["new"]) & now; keep = {}
+    P, now = L.d["packages"], packages(); out_ = set(P["new"]) & set(now); keep = {}
     while True:
-        blocked = {p: sorted(required_by(p) - out_) for p in out_}; blocked = {p: r for p, r in blocked.items() if r}
+        blocked = {p: sorted(now[p][0] - out_) for p in out_}; blocked = {p: r for p, r in blocked.items() if r}
         if not blocked: break
         for p, r in blocked.items(): out_.discard(p); keep[p] = "lo necesita " + ", ".join(r[:3])
+    # A system update may have given them new dependencies since: those would stay
+    # behind for nobody. Never one that was here before, nor one asked for by name.
+    spare = {p for p, (by, dep) in now.items() if dep and by} - set(P["before"]) - set(keep) if P["before"] else set()
+    while more := {p for p in spare - out_ if now[p][0] <= out_}: out_ |= more
     return sorted(out_), keep
 
 def owned(path):
@@ -71,6 +75,9 @@ def uninstall(a):
     edited = [p for p, e in F.items() if (raw := read(p)) is not None and digest(raw) != e["sha"]]
     data = [Path(p) for p in d["runtime"] if Path(p).exists()]
     personal = {CONFIG / "noctra", STATE / "noctra"}
+    traces = [p for k in pk for p in checks.TRACES.get(k, []) if p.exists() and not p.is_symlink()]
+    if (RUNTIME / "noctra").is_dir(): traces.append(RUNTIME / "noctra")
+    started = {p for k in pk for p in checks.STARTED.get(k, [])}
 
     UI.title("Desinstalar NOCTRA " + d["version"] + ("  ·  simulación" if UI.dry else "  ·  vista previa"))
     made = [p for p, e in F.items() if e["origin"] == "created" and Path(p).exists()]
@@ -97,8 +104,11 @@ def uninstall(a):
     if data:
         UI.ok("Datos generados por la shell:")
         for p in data: UI.note(f"  {pretty(p)}" + ("  se conserva" if a.keep_data and p in personal else ""))
+    if traces:
+        UI.ok("Lo que dejaron al funcionar los programas que trajo NOCTRA:")
+        for p in traces: UI.note(f"  {pretty(p)}")
     if pk:
-        UI.ok(f"Paquetes que instaló NOCTRA ({len(pk)}):"); UI.note("  " + " ".join(pk))
+        UI.ok(f"Paquetes que instaló NOCTRA, con sus dependencias ({len(pk)}):"); UI.note("  " + " ".join(pk))
         lived = [f"{p} ({checks.LIVED_IN[p]})" for p in pk if p in checks.LIVED_IN]
         if lived: UI.warn("te quedarás sin " + ", ".join(lived) + ". Para conservarlos: --keep-packages")
     if kept: UI.ok("Paquetes que otros programas necesitan y se quedan:"); [UI.note(f"  {p}  {w}") for p, w in sorted(kept.items())]
@@ -133,6 +143,10 @@ def uninstall(a):
         first = next(x for x in d["keys"] if x["file"] == k["file"])
         if first["created"] and not text.strip(): UI.act(f"borrar {pretty(p)}"); remove(p, k["root"])
         else: UI.act(f"{pretty(p)}: {k['section']}/{k['key']}"); L._write(p, text, k["root"])
+    for p in started:      # what the program added to a file that began with us
+        if not p.is_file() or not any(x["created"] and x["file"] == str(p) for x in d["keys"] + d["blocks"]): continue
+        if a.keep_data: rescue(p, p.read_bytes())
+        UI.act(f"borrar {pretty(p)}"); remove(p, False)
     for p, e in F.items():
         raw = read(p)
         if e["origin"] == "replaced":
@@ -152,6 +166,10 @@ def uninstall(a):
         if now not in g["ours"]: UI.note(f"{g['key']} lo has cambiado tú; se queda"); continue
         UI.act(f"{g['key']} = {g['before'] or 'sin definir'}")
         UI.dry or (succeeds("gsettings", "set", g["schema"], g["key"], g["before"]) if g["before"] else succeeds("gsettings", "reset", g["schema"], g["key"]))
+    db = CONFIG / "dconf/user"       # an empty settings store is the same as none
+    if d.get("settings") and not UI.dry and have("dconf") and db.is_file() and succeeds("dconf", "dump", "/") and not out("dconf", "dump", "/"):
+        db.unlink()
+        if not any(db.parent.iterdir()): db.parent.rmdir()
     UI.ok("Configuraciones anteriores restauradas")
 
     UI.title("Servicios y datos")
@@ -168,6 +186,11 @@ def uninstall(a):
             if os.access(p.parent, os.W_OK): drop_tree(p)
             else: sudo("rm", "--", p)
     stuck = []
+    for p in traces:
+        UI.act(f"borrar {pretty(p)}")
+        if UI.dry: continue
+        if os.access(p.parent, os.W_OK): drop_tree(p)
+        else: sudo("rm", "-r", "--", p)
     for p in ours:
         if not p.is_dir(): continue
         UI.act(f"borrar {pretty(p)}")

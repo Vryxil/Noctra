@@ -5,6 +5,8 @@ data=${XDG_DATA_HOME:-$HOME/.local/share}
 export NOCTRA_ROOT=${NOCTRA_ROOT:-$data/noctra}
 export NOCTRA_ENGINE=${NOCTRA_ENGINE:-$NOCTRA_ROOT/bin/noctrad}
 shell=$NOCTRA_ROOT/shell
+# Arch no mira en ~/.local/bin: lo que se abra desde aquí, terminal incluida, sí.
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$PATH:$HOME/.local/bin" ;; esac
 unit=noctra.service
 case ${LC_ALL:-${LC_CTYPE:-${LANG:-}}} in *UTF-8|*utf8|*utf-8) ;; *) export LC_ALL=C.UTF-8 ;; esac
 

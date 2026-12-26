@@ -9,6 +9,7 @@ CONFIG, DATA = _xdg("XDG_CONFIG_HOME", ".config"), _xdg("XDG_DATA_HOME", ".local
 STATE, CACHE = _xdg("XDG_STATE_HOME", ".local/state"), _xdg("XDG_CACHE_HOME", ".cache")
 ROOT = DATA / "noctra"
 LEDGER = STATE / "noctra" / "ledger"
+RUNTIME = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}")
 SDDM_VAR = Path("/var/lib/noctra/sddm")
 SDDM_THEME = Path("/usr/share/sddm/themes/noctra")
 
@@ -110,9 +111,13 @@ def version(pkg):
     m = re.match(r"\S+ (?:\d+:)?([\d.]+)", out("pacman", "-Q", pkg))
     return tuple(int(x) for x in m.group(1).split(".") if x) if m else ()
 
-def required_by(pkg):
-    m = re.search(r"^Required By\s*: (.*(?:\n {10,}.*)*)", subprocess.run(["pacman", "-Qi", pkg], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, env={**os.environ, "LC_ALL": "C"}).stdout, re.M)
-    return set(m.group(1).split()) - {"None"} if m else set()
+def packages():
+    """name -> (who needs it, came as a dependency), read in one go."""
+    text = subprocess.run(["pacman", "-Qi"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, env={**os.environ, "LC_ALL": "C"}).stdout; all_ = {}
+    for block in re.split(r"\n\n(?=Name )", text):
+        name = re.search(r"^Name\s*: (\S+)", block, re.M); by = re.search(r"^Required By\s*: (.*(?:\n {10,}.*)*)", block, re.M)
+        if name: all_[name.group(1)] = (set(by.group(1).split()) - {"None"} if by else set(), "Installed as a dependency" in block)
+    return all_
 
 def service(name, user=False, verb="is-enabled"):
     return out("systemctl", *(["--user"] if user else []), verb, name)

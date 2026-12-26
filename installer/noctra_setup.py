@@ -247,6 +247,7 @@ def install(a):
     if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE") and not bad:
         succeeds("hyprctl", "reload"); run(HOME / ".local/bin/noctra", "start", check=False); UI.title("NOCTRA está en marcha. Prueba Super + A.")
     else: UI.title("Instalado. Entra en Hyprland y pulsa Super + A." if not bad else f"Instalado con {bad} problemas; mira arriba.")
+    if not shutil.which("noctra"): UI.note("La orden «noctra» ya funciona en las terminales que abras desde ahora, no en esta")
     UI.note(f"Registro: {pretty(STATE / 'noctra/instalacion.log')}   Quitarlo: noctra uninstall"); return 1 if bad else 0
 
 def main():

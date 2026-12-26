@@ -16,6 +16,13 @@ BUILD = {"cmake": "", "gcc": "", "make": "", "pkgconf": "", "wayland-protocols":
 # Programs the user may well be living in by now: named apart before removing them.
 LIVED_IN = {"hyprland": "el escritorio", "sddm": "la pantalla de acceso", "networkmanager": "la conexión a la red", "bluez": "Bluetooth", "pipewire": "el sonido", "wireplumber": "el sonido",
             "kitty": "la terminal", "dolphin": "el gestor de archivos", "khal": "el calendario", "python": "Python", "gcc": "el compilador"}
+# What each program leaves in the home folder by just running. It only goes when
+# NOCTRA brought the program and the program goes too; nothing here is anyone's work.
+TRACES = {"quickshell": [CACHE / "quickshell", STATE / "quickshell", DATA / "quickshell", RUNTIME / "quickshell"], "kitty": [CACHE / "kitty"], "ddcutil": [CACHE / "ddcutil"], "khal": [CACHE / "khal"],
+          "dolphin": [*CACHE.glob("ksycoca6_*"), CACHE / "dolphin", DATA / "dolphin", STATE / "dolphinstaterc", STATE / "UserFeedback.org.kde.dolphin"], "sddm": [DATA / "sddm", CACHE / "sddm-greeter-qt6", Path("/var/lib/sddm")],
+          "baloo": [DATA / "baloo"], "kio": [DATA / f"user-places.xbel{x}" for x in ("", ".bak", ".tbcache")]}     # with KIO gone no KDE program is left to read them
+# Settings files NOCTRA started for a program it brought: they leave with it.
+STARTED = {"dolphin": [CONFIG / "dolphinrc", CONFIG / "kdeglobals"], "kitty": [CONFIG / "kitty/kitty.conf"]}
 SHORTCUTS = {"SUPER+N": "Avisos", "SUPER+W": "Fondos", "SUPER+A": "Dashboard", "SUPER+Q": "Terminal", "SUPER+E": "Dolphin", "SUPER+V": "Portapapeles", "SUPER+R": "Reproductor",
              "SUPER+COMMA": "Ajustes", "SUPER+P": "Rendimiento", "SUPER+K": "Energía", "SUPER+L": "Bloquear", "SUPER+SPACE": "Aplicaciones", "SUPER+ESCAPE": "Suspender, reiniciar o apagar", "SUPER+F": "Pantalla completa",
              "SUPER+SHIFT+V": "Ventana flotante", "SUPER+SHIFT+P": "Ventana pseudo", "PRINT": "Capturar la pantalla", "ALT+PRINT": "Capturar la ventana",
