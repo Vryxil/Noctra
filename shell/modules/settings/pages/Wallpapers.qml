@@ -22,7 +22,7 @@ Page {
     }
     Group {
         title: "Dónde buscar"; note: "Las carpetas se vigilan: lo que añadas aparece solo."
-        Repeater { model: p.c.dirs; Line { required property string modelData; title: modelData; hint: { const f = modelData.replace(/^~/, Paths.home), n = Walls.items.filter(i => i.folder.startsWith(f)).length; return n ? n + " imágenes" : "Vacía o no existe" } Button { glyph: "trash"; kind: "plain"; onClicked: Config.wallpaper.dirs = p.c.dirs.filter(d => d !== modelData) } } }
+        Repeater { model: p.c.dirs; Line { required property string modelData; title: modelData; hint: { const f = modelData.replace(/^~/, Paths.home), n = Walls.items.filter(i => i.folder.startsWith(f)).length; return n ? n + (n === 1 ? " imagen" : " imágenes") : "Vacía o no existe" } Button { glyph: "trash"; kind: "plain"; onClicked: Config.wallpaper.dirs = p.c.dirs.filter(d => d !== modelData) } } }
         Line { title: "Añadir carpeta"; Button { text: "Elegir"; glyph: "folder"; onClicked: Shell.pick("folder") } }
     }
     Group {

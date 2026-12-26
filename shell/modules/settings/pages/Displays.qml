@@ -14,7 +14,7 @@ Page {
     readonly property bool dirty: Object.keys(draft).length > 0
     readonly property var mon: Hypr.monitors.find(m => m.name === sel) ?? Hypr.monitors[0] ?? null
     readonly property var cap: caps.find(c => mon && c.name === mon.name) ?? null
-    readonly property var cfg: mon ? Object.assign(Hypr.describe(mon), Config.displays.monitors[mon.name] ?? {}, draft[mon.name] ?? {}) : null
+    readonly property var cfg: mon ? Object.assign(Hypr.describe(mon), Config.displays.monitors[mon.name] ?? {}, Hypr.trial?.next[mon.name] ?? {}, draft[mon.name] ?? {}) : null
     readonly property var ddc: Light.displays.find(d => mon && d.connector === mon.name) ?? null
     Component.onCompleted: { Hypr.refresh(); Engine.call("display.caps", {}, c => p.caps = c); if (!Light.displays.length) Light.detect() }
 
@@ -39,7 +39,7 @@ Page {
         visible: Hypr.monitors.length > 0
         width: parent.width; height: 300 * Theme.k; radius: Theme.rLarge; density: 0.5; glow: 0.16
         readonly property var boxes: Hypr.monitors.filter(m => !m.disabled).map(m => {
-            const c = Object.assign(Hypr.describe(m), Config.displays.monitors[m.name] ?? {}, p.draft[m.name] ?? {}), r = c.transform % 2 === 1
+            const c = Object.assign(Hypr.describe(m), Config.displays.monitors[m.name] ?? {}, Hypr.trial?.next[m.name] ?? {}, p.draft[m.name] ?? {}), r = c.transform % 2 === 1
             const [w, h] = p.size(c.mode).split("x").map(Number), [x, y] = c.position.split("x").map(Number)
             return { name: m.name, x: x, y: y, w: (r ? h : w) / c.scale, h: (r ? w : h) / c.scale, label: p.caps.find(k => k.name === m.name)?.model || m.model || m.name }
         })
@@ -89,7 +89,7 @@ Page {
         visible: p.dirty || Hypr.trial !== null || Hypr.failure !== ""
         width: parent.width; height: 76 * Theme.k; radius: height / 2; tint: Theme.mix(Theme.surface, Theme.accentDeep, 0.8); density: 0.85
         Txt { x: 34 * Theme.k; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 400 * Theme.k; weight: 540; size: Type.lead
-            text: Hypr.trial ? "¿Se ve bien? Vuelve atrás en " + Hypr.trial.seconds + " s" : p.dirty ? "Cambios sin aplicar" : "Hyprland no aceptó el cambio" }
+            text: Hypr.trial ? "¿Se ve bien?  " + Hypr.trial.seconds + " s" : p.dirty ? "Cambios sin aplicar" : "Hyprland no aceptó el cambio" }
         Row {
             anchors { right: parent.right; rightMargin: 16 * Theme.k; verticalCenter: parent.verticalCenter } spacing: 10 * Theme.k
             Button { text: Hypr.trial ? "Volver" : "Descartar"; kind: "plain"; onClicked: { if (Hypr.trial) Hypr.revertMonitors(); p.draft = ({}); Hypr.failure = "" } }

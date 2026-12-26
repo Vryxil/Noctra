@@ -76,15 +76,16 @@ Singleton {
 
     // --- monitors ----------------------------------------------------------------
     // A bad mode can leave the user blind, so changes revert unless confirmed.
-    property var trial: null              // { before, seconds }
+    property var trial: null              // { before, next, until, seconds }
     function tryMonitors(next) {
         const before = JSON.parse(JSON.stringify(Config.displays.monitors))
         for (const m of monitors) if (!before[m.name]) before[m.name] = describe(m)
         run(Object.keys(next).map(n => "hl.monitor(" + lua(monitorSpec(n, next[n])) + ")").join("; "), (ok, out) => {
-            if (!ok) { root._apply(before); return }
-            root.trial = { before: before, next: next, seconds: 15 }
+            if (!ok) { root.trial = null; root._apply(before) }
             again.restart()
         })
+        // counted from the click: the way back must not depend on an answer
+        trial = { before: before, next: next, until: Date.now() + 15000, seconds: 15 }
     }
     function keepMonitors() { if (!trial) return; Config.displays.monitors = Object.assign({}, Config.displays.monitors, trial.next); trial = null; save(); refresh() }
     function revertMonitors() { if (!trial) return; const b = trial.before; trial = null; _apply(b); again.restart() }
@@ -93,7 +94,7 @@ Singleton {
         return { mode: m.width + "x" + m.height + "@" + m.refreshRate.toFixed(2), position: m.x + "x" + m.y, scale: m.scale, transform: m.transform, vrr: m.vrr ? 1 : 0,
                  bitdepth: /2101010|1010102|16161616/.test(m.currentFormat ?? "") ? 10 : 8, disabled: m.disabled }
     }
-    Timer { running: root.trial !== null; interval: 1000; repeat: true; onTriggered: { const t = root.trial; if (t.seconds <= 1) root.revertMonitors(); else root.trial = Object.assign({}, t, { seconds: t.seconds - 1 }) } }
+    Timer { running: root.trial !== null; interval: 1000; repeat: true; onTriggered: { const t = root.trial, left = Math.ceil((t.until - Date.now()) / 1000); if (left <= 0) root.revertMonitors(); else root.trial = Object.assign({}, t, { seconds: left }) } }
 
     // --- touchpad ------------------------------------------------------------------
     function touch(hypr, key, value) {
