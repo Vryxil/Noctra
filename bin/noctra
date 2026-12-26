@@ -17,9 +17,12 @@ case ${1:-help} in
 run)
     [ -d "$data/icons/Noctra" ] && export QS_ICON_THEME=Noctra
     export QT_QPA_PLATFORM=${QT_QPA_PLATFORM:-wayland} QSG_RENDER_LOOP=${QSG_RENDER_LOOP:-threaded}
+    # Con este tema Qt consulta al portal al arrancar y espera su respuesta; el
+    # portal puede estar esperándonos a nosotros. Se guarda para las aplicaciones.
+    export NOCTRA_QT_THEME=${QT_QPA_PLATFORMTHEME:-}; unset QT_QPA_PLATFORMTHEME
     exec "$(qsbin)" -p "$shell" ;;
 start)
-    vars="WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_SESSION_ID HYPRLAND_INSTANCE_SIGNATURE PATH"
+    vars="WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_SESSION_ID HYPRLAND_INSTANCE_SIGNATURE PATH GTK_USE_PORTAL"
     if managed; then
         # shellcheck disable=SC2086
         systemctl --user import-environment $vars 2>/dev/null

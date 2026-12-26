@@ -43,6 +43,7 @@ PanelWindow {
     property bool clash: false                  // the name exists and has been warned about
     property bool naming: false                 // typing a new folder
     property int _turn: 0
+    property bool settled: false           // there is an answer to show
     readonly property var items: {
         const q = query.toLowerCase(), s = Config.files.sort, r = raw.filter(i => !q || i.name.toLowerCase().includes(q))
         const by = s === "nombre" ? (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }) : s === "tamaño" ? (a, b) => (b.size ?? 0) - (a.size ?? 0) : (a, b) => b.mtime - a.mtime
@@ -88,7 +89,7 @@ PanelWindow {
     function begin() {
         const a = ask
         Shell.screen = Shell.focusedScreen()
-        query = ""; picked = []; cursor = -1; anchor = -1; clash = false; naming = false; trail = []; raw = []; path = ""; trouble = ""
+        query = ""; picked = []; cursor = -1; anchor = -1; clash = false; naming = false; trail = []; raw = []; path = ""; trouble = ""; settled = false
         filter = Math.max(0, a.filter); name = a.name ?? ""
         const c = {}; for (const x of a.choices) c[x.id] = x.value || (x.options[0]?.id ?? "false"); choices = c
         Engine.call("files.places", {}, l => w.places = l)
@@ -113,10 +114,10 @@ PanelWindow {
         Engine.call(p ? "files.list" : "files.recent", Object.assign({ path: p }, rules()), r => {
             if (turn !== _turn) return
             if (!quiet) trail = [...trail, path]
-            path = r.path; raw = r.items; writable = r.writable; filtered = r.filtered; trouble = ""; query = ""; clash = false
+            settled = true; path = r.path; raw = r.items; writable = r.writable; filtered = r.filtered; trouble = ""; query = ""; clash = false
             picked = []; cursor = -1; anchor = -1; grid.contentY = 0; list.contentY = 0
             if (!p && quiet && spare && !r.items.length) go(Config.files.last || Paths.home, true, [Paths.home])
-        }, e => { if (turn !== _turn) return; const next = (spare ?? []).filter(x => x && x !== p); if (next.length) go(next[0], true, next.slice(1)); else trouble = e })
+        }, e => { if (turn !== _turn) return; const next = (spare ?? []).filter(x => x && x !== p); if (next.length) go(next[0], true, next.slice(1)); else { trouble = e; settled = true } })
     }
     function reload() { const p = path; go(p, true) }
     function up() { if (path && path !== "/") go(path.replace(/\/[^/]+$/, "") || "/") }
@@ -226,7 +227,7 @@ PanelWindow {
                     Row {
                         id: crumbs
                         height: parent.height; x: -8 * w.k
-                        readonly property var parts: { const h = Paths.home, p = w.path; if (!p) return [{ t: "Recientes", p: "" }]; const inHome = p === h || p.startsWith(h + "/"), out = [inHome ? { t: "Inicio", p: h } : { t: "Equipo", p: "/" }]; let acc = inHome ? h : ""; for (const s of p.slice(inHome ? h.length : 0).split("/").filter(x => x)) { acc += "/" + s; out.push({ t: s, p: acc }) } return out.length > 5 ? [out[0], { t: "…", p: out[out.length - 4].p }, ...out.slice(-3)] : out }
+                        readonly property var parts: { const h = Paths.home, p = w.path; if (!w.settled) return []; if (!p) return [{ t: "Recientes", p: "" }]; const inHome = p === h || p.startsWith(h + "/"), out = [inHome ? { t: "Inicio", p: h } : { t: "Equipo", p: "/" }]; let acc = inHome ? h : ""; for (const s of p.slice(inHome ? h.length : 0).split("/").filter(x => x)) { acc += "/" + s; out.push({ t: s, p: acc }) } return out.length > 5 ? [out[0], { t: "…", p: out[out.length - 4].p }, ...out.slice(-3)] : out }
                         Repeater { model: crumbs.parts
                             Item { id: cr; required property var modelData; required property int index; readonly property bool last: index === crumbs.parts.length - 1
                                 width: ct.implicitWidth + 16 * w.k + (last ? 0 : 14 * w.k); height: crumbs.height
@@ -295,7 +296,7 @@ PanelWindow {
                     }
                     Column {
                         visible: w.items.length === 0; anchors.centerIn: parent; spacing: 6 * w.k; width: parent.width * 0.7
-                        Txt { width: parent.width; horizontalAlignment: Text.AlignHCenter; size: Type.lead; text: w.query ? "Nada se llama así aquí" : w.wantsDir ? "No hay carpetas dentro" : "Está vacía" }
+                        Txt { width: parent.width; horizontalAlignment: Text.AlignHCenter; size: Type.lead; text: !w.settled ? "" : w.query ? "Nada se llama así aquí" : w.wantsDir ? "No hay carpetas dentro" : "Está vacía" }
                         Txt { visible: w.filtered > 0 && !w.wantsDir; width: parent.width; horizontalAlignment: Text.AlignHCenter; tone: 2; wrapMode: Text.Wrap; text: w.filtered === 1 ? "Hay un archivo de otro tipo" : "Hay " + w.filtered + " archivos de otro tipo" }
                     }
                 }

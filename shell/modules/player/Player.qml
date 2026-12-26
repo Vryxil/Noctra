@@ -200,7 +200,7 @@ FocusScope {
                 spacing: 12 * p.k; topPadding: 16 * p.k
                 Repeater {
                     model: DesktopEntries.applications.values.filter(a => !a.noDisplay && a.categories.some(c => c === "Player" || c === "Music")).slice(0, 4)
-                    Button { required property var modelData; text: modelData.name; glyph: "play"; onClicked: { modelData.execute(); Shell.close() } }
+                    Button { required property var modelData; text: modelData.name; glyph: "play"; onClicked: { Shell.launch(modelData); Shell.close() } }
                 }
             }
         }

@@ -23,6 +23,7 @@ def packages(L, a):
     want = {**checks.CORE, **checks.APPS, **({} if a.no_sddm else checks.SDDM), **({} if a.no_optional else checks.OPTIONAL)}
     if a.no_dolphin: [want.pop(p) for p in ("dolphin", "breeze", "breeze-icons")]
     if a.no_kitty: want.pop("kitty")
+    if a.engine and not Path(a.engine).is_file(): raise Abort(f"no encuentro el motor en {a.engine}")
     if not a.engine: want.update({p: "compilar el motor" for p in checks.BUILD})
     return want, missing(list(want))
 
@@ -117,7 +118,9 @@ def dialogs(L):
     UI.title("Diálogos de abrir y guardar")
     P = SRC / "integrations/portal"; C = CONFIG / "xdg-desktop-portal"
     L.put(DATA / "xdg-desktop-portal/portals/noctra.portal", (P / "noctra.portal").read_bytes())
-    s = "org.freedesktop.impl.portal.desktop.noctra.service"; L.put(DATA / "dbus-1/services" / s, (P / s).read_bytes())
+    # Not D-Bus activatable on purpose: the portal would wait for the shell while
+    # the shell starts, and logging in could take until that wait expires.
+    L.drop(DATA / "dbus-1/services/org.freedesktop.impl.portal.desktop.noctra.service")
     # Only the first of these files counts, so the rest of the choices must stay in it.
     conf = next((C / n for n in ("hyprland-portals.conf", "portals.conf") if (C / n).exists()), C / "hyprland-portals.conf")
     if not conf.exists(): L.key(conf, "preferred", "default", "hyprland;gtk")

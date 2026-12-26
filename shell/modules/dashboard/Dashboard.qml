@@ -88,7 +88,7 @@ FocusScope {
             }
         }
     }
-    function launch(a) { if (a) { a.execute(); Shell.close() } }
+    function launch(a) { if (a) { Shell.launch(a); Shell.close() } }
     function norm(s) { return String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") }
 
     // --- calendar ------------------------------------------------------------------------

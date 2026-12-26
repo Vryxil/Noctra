@@ -85,11 +85,17 @@ class Ledger:
             n += self.put(t, f.read_bytes(), 0o755 if os.access(f, os.X_OK) and not root else 0o644, root) == "new"
         # files of a previous version that no longer exist
         for k in [k for k, e in self.d["files"].items() if k.startswith(str(dest) + "/") and k not in want and e["origin"] == "created"]:
-            if read(k) is not None and digest(read(k)) == self.d["files"][k]["sha"]:
-                sudo("rm", "--", k) if self.d["files"][k]["root"] else (UI.dry or os.unlink(k))
-            del self.d["files"][k]
+            self.drop(k)
         self.save()
         return n
+
+    def drop(self, path):
+        """A file an older version put and this one no longer needs. Edited or not ours: it stays."""
+        k = str(path); e = self.d["files"].get(k)
+        if not e or e["origin"] != "created": return
+        if read(k) is not None and digest(read(k)) == e["sha"]:
+            sudo("rm", "--", k) if e["root"] else (UI.dry or os.unlink(k))
+        del self.d["files"][k]; self.save()
 
     # --- managed blocks in the user's own files ------------------------------------------------------
     MARK = ("{c} >>> noctra: bloque gestionado, no lo edites >>>", "{c} <<< noctra <<<")

@@ -49,5 +49,9 @@ Singleton {
     function lock() { active = ""; locked = true }
 
     // Sends a Lua expression to Hyprland (0.55+ speaks Lua only).
+    // Programs get back the Qt theme the shell gave up for itself (see bin/noctra).
+    readonly property string qtTheme: Quickshell.env("NOCTRA_QT_THEME") || ""
+    function run(command, dir) { Quickshell.execDetached({ command: command, workingDirectory: dir || Paths.home, environment: qtTheme ? { QT_QPA_PLATFORMTHEME: qtTheme } : {} }) }
+    function launch(entry) { run(entry.runInTerminal ? ["kitty", ...entry.command] : entry.command, entry.workingDirectory) }
     function hypr(lua) { if (onHyprland) Quickshell.execDetached(["hyprctl", "eval", lua]) }
 }
