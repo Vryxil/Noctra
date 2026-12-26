@@ -34,7 +34,8 @@ PanelWindow {
     readonly property var spaces: Shell.onHyprland ? Hyprland.workspaces.values.filter(s => s.id > 0 && s.monitor?.name === w.screen.name) : []
     readonly property var top1: ToplevelManager.activeToplevel
     readonly property string appId: top1?.activated ? top1.appId : ""
-    readonly property var app: appId ? DesktopEntries.heuristicLookup(appId) : null
+    // Reading the list keeps this live: entries are indexed after the first frame.
+    readonly property var app: appId && DesktopEntries.applications.values.length ? DesktopEntries.heuristicLookup(appId) : null
 
     Item {
         id: line

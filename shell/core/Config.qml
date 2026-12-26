@@ -10,6 +10,7 @@ Singleton {
     readonly property alias ui: data.ui
     readonly property alias theme: data.theme
     readonly property alias wallpaper: data.wallpaper
+    readonly property alias files: data.files
     readonly property alias sounds: data.sounds
     readonly property alias notifications: data.notifications
     readonly property alias clipboard: data.clipboard
@@ -73,7 +74,7 @@ Singleton {
             property bool highContrast: false
             property string locked: ""               // name of a saved palette, "" follows the wallpaper
             property var saved: ({})
-            property list<string> targets: ["kitty", "dolphin", "hyprland", "sddm"]
+            property list<string> targets: ["kitty", "dolphin", "hyprland", "sddm", "gtk"]
             property string icons: "Papirus-Dark"
             property real kittyOpacity: 0.90
         }
@@ -90,6 +91,12 @@ Singleton {
             property string rotateFrom: "todos"      // todos | favoritos | nombre de colección
             property bool online: false
             property string onlineQuery: "minimal architecture"
+        }
+        property JsonObject files: JsonObject {
+            property string view: "mosaico"          // mosaico | lista
+            property string sort: "fecha"            // fecha | nombre | tamaño
+            property bool hidden: false
+            property string last: ""                 // last folder used, for apps that suggest none
         }
         property JsonObject sounds: JsonObject {
             property bool enabled: true

@@ -44,7 +44,7 @@ Page {
     Group {
         title: "Hasta dónde llega"; note: Walls.error ? "La última generación falló: " + Walls.error : (Theme.palette.problems ?? []).join("\n")
         Repeater {
-            model: [{ id: "kitty", t: "Kitty", h: "Colores, cursor, selección y pestañas" }, { id: "dolphin", t: "Dolphin", h: "Esquema de color y carpetas del mismo tono" }, { id: "hyprland", t: "Hyprland", h: "Bordes y sombras de las ventanas" }, { id: "sddm", t: "Inicio de sesión", h: "Fondo y colores de la pantalla de acceso" }]
+            model: [{ id: "kitty", t: "Kitty", h: "Colores, cursor, selección y pestañas" }, { id: "dolphin", t: "Dolphin", h: "Esquema de color y carpetas del mismo tono" }, { id: "gtk", t: "Diálogos de archivos", h: "Los de GTK que no usan el selector de NOCTRA" }, { id: "hyprland", t: "Hyprland", h: "Bordes y sombras de las ventanas" }, { id: "sddm", t: "Inicio de sesión", h: "Fondo y colores de la pantalla de acceso" }]
             Line { required property var modelData; title: modelData.t; hint: modelData.h; Switch { checked: p.t.targets.includes(modelData.id); onToggled: v => Config.theme.targets = v ? [...p.t.targets, modelData.id] : p.t.targets.filter(x => x !== modelData.id) } }
         }
         Range { title: "Opacidad de Kitty"; on: p.t.targets.includes("kitty"); value: p.t.kittyOpacity; from: 0.5; to: 1; onReleased: v => Config.theme.kittyOpacity = Math.round(v * 100) / 100; onMoved: v => {} }

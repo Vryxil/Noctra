@@ -54,6 +54,11 @@ hl.animation({ leaf = "workspaces",  enabled = true, speed = 4.4, bezier = "noct
 hl.layer_rule({ name = "noctra-quieta", match = { namespace = "^noctra-.*$" }, no_anim = true })
 hl.layer_rule({ name = "noctra-dialogos", match = { namespace = "^noctra-(avisos|nivel)$" }, above_lock = 0 })
 
+-- Las aplicaciones piden abrir y guardar al escritorio, que responde con el
+-- selector de NOCTRA. Lo que tú hayas definido antes tiene prioridad.
+if not os.getenv("GTK_USE_PORTAL") then hl.env("GTK_USE_PORTAL", "1") end
+if not os.getenv("QT_QPA_PLATFORMTHEME") then hl.env("QT_QPA_PLATFORMTHEME", "xdgdesktopportal") end
+
 -- Pantallas, touchpad y gestos elegidos en Ajustes.
 load("settings")
 

@@ -319,7 +319,13 @@ QJsonObject generate(const QJsonObject &args) {
                     problems.append("SDDM: " + sddm + " no existe o no es escribible");
                     continue;
                 }
-                if (e["kind"] == "icons") exportIcons(dir, out, vars);
+                if (e["kind"] == "icons") {
+                    exportIcons(dir, out, vars);
+                    // open KDE windows drop their cached folders
+                    QDBusMessage m = QDBusMessage::createSignal("/KIconLoader", "org.kde.KIconLoader", "iconChanged");
+                    m << 0;
+                    QDBusConnection::sessionBus().send(m);
+                }
                 else if (!writeFile(out, render(QString::fromUtf8(slurp(dir + "/" + e["template"].toString())), vars).toUtf8()))
                     throw std::runtime_error("escritura fallida");
                 written.append(out);

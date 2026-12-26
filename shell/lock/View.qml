@@ -49,7 +49,7 @@ FocusScope {
         x: v.mx - big * 0.03; y: (v.height - ch.implicitHeight - 118 * v.k) * (1 - v.o) + 40 * v.k * v.o + (1 - v.r) * 40 * v.k
         opacity: v.r
         transformOrigin: Item.TopLeft; scale: 1 - 0.62 * v.o
-        Txt { id: ch; text: Clock.time; size: Math.round(hour.big); weight: 580; font.letterSpacing: -size * 0.06; lineHeight: 0.8; elide: Text.ElideNone; renderType: Text.CurveRendering }
+        Txt { id: ch; text: Clock.time; size: Math.round(hour.big); weight: 580; font.letterSpacing: -size * 0.048; lineHeight: 0.8; elide: Text.ElideNone; renderType: Text.CurveRendering }
     }
     Column {
         x: v.mx; anchors { bottom: parent.bottom; bottomMargin: 52 * v.k } opacity: v.r; spacing: 2 * v.k

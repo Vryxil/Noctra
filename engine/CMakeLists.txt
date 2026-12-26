@@ -21,7 +21,7 @@ add_custom_command(OUTPUT ${GEN}.c COMMAND ${SCANNER} private-code ${XML} ${GEN}
 
 add_executable(noctrad
   src/main.cpp src/color.cpp src/theme.cpp src/library.cpp src/clipboard.cpp
-  src/perf.cpp src/light.cpp src/edid.cpp src/icons.cpp src/session.cpp ${GEN}.h ${GEN}.c)
+  src/perf.cpp src/light.cpp src/edid.cpp src/icons.cpp src/session.cpp src/files.cpp ${GEN}.h ${GEN}.c)
 target_include_directories(noctrad PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 target_compile_options(noctrad PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-Wall -Wextra -fno-plt>)
 target_link_libraries(noctrad PRIVATE Qt6::Core Qt6::Gui Qt6::DBus PkgConfig::WAYLAND ${CMAKE_DL_LIBS})

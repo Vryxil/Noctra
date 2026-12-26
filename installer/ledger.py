@@ -94,20 +94,23 @@ class Ledger:
     # --- managed blocks in the user's own files ------------------------------------------------------
     MARK = ("{c} >>> noctra: bloque gestionado, no lo edites >>>", "{c} <<< noctra <<<")
     @classmethod
-    def strip(cls, text, c):
-        a, b = (re.escape(m.format(c=c)) for m in cls.MARK)
+    def marks(cls, c): return [m.format(c=c) + (" */" if c == "/*" else "") for m in cls.MARK]
+    @classmethod
+    def strip(cls, text, c, top=False):
+        a, b = map(re.escape, cls.marks(c))
+        if top: return re.sub(rf"{a}\n.*?{b}\n\n?", "", text, flags=re.S)
         return re.sub(rf"\n?{a}\n.*?{b}\n?", "", text, flags=re.S)
 
-    def block(self, path, lines, c="#", seed=None):
+    def block(self, path, lines, c="#", seed=None, top=False):
         path = Path(path); raw = read(path); text = (raw or b"").decode()
         if raw is None and path.is_symlink(): raise Abort(f"{path} es un enlace roto")
         if raw is None and seed is not None: text = seed
-        clean = self.strip(text, c)
-        a, b = (m.format(c=c) for m in self.MARK)
-        new = clean + ("" if clean.endswith("\n") or not clean else "\n") + ("\n" if clean else "") + "\n".join([a, *lines, b]) + "\n"
+        clean = self.strip(text, c, top)
+        a, b = self.marks(c); body = "\n".join([a, *lines, b]) + "\n"
+        new = body + ("\n" + clean if clean else "") if top else clean + ("" if clean.endswith("\n") or not clean else "\n") + ("\n" if clean else "") + body
         if raw is not None and new == text: return False
         if not any(x["file"] == str(path) for x in self.d["blocks"]):
-            x = {"file": str(path), "comment": c, "created": raw is None, "seed": digest(self.strip(seed or "", c).encode())}
+            x = {"file": str(path), "comment": c, "top": top, "created": raw is None, "seed": digest(self.strip(seed or "", c, top).encode())}
             if raw is not None: x["backup"] = self._backup(path, raw); x["sha"] = digest(raw)
             self.d["blocks"].append(x)
         self.mkdir(path.parent); self.save()

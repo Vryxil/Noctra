@@ -6,6 +6,7 @@ export NOCTRA_ROOT=${NOCTRA_ROOT:-$data/noctra}
 export NOCTRA_ENGINE=${NOCTRA_ENGINE:-$NOCTRA_ROOT/bin/noctrad}
 shell=$NOCTRA_ROOT/shell
 unit=noctra.service
+case ${LC_ALL:-${LC_CTYPE:-${LANG:-}}} in *UTF-8|*utf8|*utf-8) ;; *) export LC_ALL=C.UTF-8 ;; esac
 
 qsbin() { command -v quickshell || command -v qs || { echo "Quickshell no está instalado" >&2; exit 127; }; }
 ipc() { "$(qsbin)" -p "$shell" ipc call noctra "$@"; }

@@ -10,6 +10,8 @@ import qs.lock
 ShellRoot {
     // Services with side effects of their own start here, once.
     readonly property var keep: [Walls, Notices, Idle, Clips, Light, Energy, Hypr, Media, Audio, Net, Blue]
+    // An update replaces a hundred files: restart once, do not reload a hundred times.
+    Component.onCompleted: Quickshell.watchFiles = Quickshell.env("NOCTRA_DEV") === "1"
     Variants { model: Quickshell.screens; Backdrop {} }
     Variants { model: Quickshell.screens; Bar {} }
     Stage {}
@@ -17,5 +19,5 @@ ShellRoot {
     Osd {}
     Lock {}
     Commands {}
-    Picker {}
+    Files {}
 }

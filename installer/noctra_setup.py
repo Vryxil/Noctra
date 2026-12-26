@@ -111,6 +111,24 @@ def dolphin(L):
     n = L.key(CONFIG / "dolphinrc", "UiSettings", "ColorScheme", "Noctra") + L.key(CONFIG / "kdeglobals", "Icons", "Theme", "Noctra")
     UI.act("esquema de color y carpetas de NOCTRA" if n else "sin cambios")
 
+def dialogs(L):
+    """Open and save, for every application: NOCTRA answers the desktop portal,
+    and GTK programs that insist on their own dialog get the palette."""
+    UI.title("Diálogos de abrir y guardar")
+    P = SRC / "integrations/portal"; C = CONFIG / "xdg-desktop-portal"
+    L.put(DATA / "xdg-desktop-portal/portals/noctra.portal", (P / "noctra.portal").read_bytes())
+    s = "org.freedesktop.impl.portal.desktop.noctra.service"; L.put(DATA / "dbus-1/services" / s, (P / s).read_bytes())
+    # Only the first of these files counts, so the rest of the choices must stay in it.
+    conf = next((C / n for n in ("hyprland-portals.conf", "portals.conf") if (C / n).exists()), C / "hyprland-portals.conf")
+    if not conf.exists(): L.key(conf, "preferred", "default", "hyprland;gtk")
+    n = L.key(conf, "preferred", "org.freedesktop.impl.portal.FileChooser", "noctra;gtk")
+    for v in ("gtk-3.0", "gtk-4.0"):
+        runtime(L, CONFIG / v / "noctra.css"); n += L.block(CONFIG / v / "gtk.css", ['@import url("noctra.css");'], "/*", "", top=True)
+    if not UI.dry:
+        succeeds("busctl", "--user", "call", "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "ReloadConfig")
+        succeeds("systemctl", "--user", "try-restart", "xdg-desktop-portal.service")
+    UI.act("las aplicaciones usarán el selector de NOCTRA" if n else "sin cambios")
+
 def sddm(L, a):
     UI.title("Pantalla de acceso")
     L.tree(SRC / "integrations/sddm/noctra", SDDM_THEME, root=True)
@@ -149,10 +167,10 @@ def services(L):
 def first_theme(L):
     """Kitty, Dolphin and SDDM wear the palette before the shell first runs."""
     if UI.dry or (STATE / "noctra/palette.json").exists(): return
-    t = [x for x, ok in (("hyprland", 1), ("kitty", (CONFIG / "kitty/noctra").is_dir()), ("dolphin", any(k["file"].endswith("dolphinrc") for k in L.d["keys"])), ("sddm", SDDM_VAR.is_dir())) if ok]
+    t = [x for x, ok in (("hyprland", 1), ("kitty", (CONFIG / "kitty/noctra").is_dir()), ("dolphin", any(k["file"].endswith("dolphinrc") for k in L.d["keys"])), ("sddm", SDDM_VAR.is_dir()), ("gtk", any(b["file"].endswith("gtk.css") for b in L.d["blocks"]))) if ok]
     e = checks.Engine(ROOT / "bin/noctrad")
     try:
-        r = e.call("theme.generate", {"image": str(ROOT / "wallpapers/penumbra.jpg"), "mode": "dark", "flavor": "natural", "accent": "", "highContrast": False, "targets": t, "templates": str(ROOT / "templates"), "palette": {},
+        r = e.call("theme.generate", {"image": str(ROOT / "wallpapers/penumbra.jpg"), "mode": "dark", "flavor": "fiel", "accent": "", "highContrast": False, "targets": t, "templates": str(ROOT / "templates"), "palette": {},
             "vars": {"kittyOpacity": 0.9, "fontMono": "Monaspace Neon Var", "fontText": "Mona Sans", "iconBase": "Papirus-Dark"}})
         for p in r.get("problems", []): UI.warn(p)
         UI.ok("Paleta inicial generada a partir del fondo")
@@ -186,6 +204,7 @@ def install(a):
     engine = build(a); deploy(L, engine); hyprland(L, a)
     if not a.no_kitty: kitty(L)
     if not a.no_dolphin: dolphin(L)
+    if not a.no_dialogs: dialogs(L)
     if not a.no_sddm: sddm(L, a)
     services(L); first_theme(L); L.save()
     if UI.dry: UI.title("Fin de la simulación: no se ha cambiado nada"); return 0
@@ -202,7 +221,7 @@ def main():
     p.add_argument("-n", "--dry-run", action="store_true", help="enseña cada cambio sin hacer ninguno")
     p.add_argument("-y", "--yes", action="store_true", help="acepta las respuestas por defecto")
     p.add_argument("--no-packages", action="store_true", help="no instala paquetes"); p.add_argument("--no-optional", action="store_true", help="sin DDC, energía, red, calendario…")
-    p.add_argument("--no-kitty", action="store_true"); p.add_argument("--no-dolphin", action="store_true"); p.add_argument("--no-sddm", action="store_true")
+    p.add_argument("--no-kitty", action="store_true"); p.add_argument("--no-dolphin", action="store_true"); p.add_argument("--no-sddm", action="store_true"); p.add_argument("--no-dialogs", action="store_true", help="no sustituye los diálogos de archivos")
     p.add_argument("--aur", action="store_true", help="permite AUR para lo que no esté en tus repositorios")
     p.add_argument("--engine", help="usa este noctrad ya compilado"); p.add_argument("--as-root", action="store_true", help=argparse.SUPPRESS)
     p.add_argument("--keep-data", action="store_true", help="al desinstalar, conserva preferencias e historiales"); p.add_argument("--all-packages", action="store_true", help="al desinstalar, retira también programas como Kitty o Dolphin si los instaló NOCTRA")

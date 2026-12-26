@@ -122,7 +122,7 @@ FocusScope {
                     readonly property var q: who.list[index] ?? ({ name: "", cpu: 0, mem: 0, pid: 0 })
                     width: parent.width; height: 42 * p.k
                     // The bar is the row: length says how much, the words stay readable on it.
-                    Rectangle { height: parent.height - 4 * p.k; radius: Theme.rSmall * 0.8; width: Math.max(radius * 2, parent.width * pr.q[p.order] / who.peak); color: Theme.alpha(Theme.accent, ph.hovered ? 0.24 : 0.13); Behavior on width { NumberAnimation { duration: Motion.slow; easing.type: Easing.OutCubic } } }
+                    Rectangle { height: parent.height - 4 * p.k; radius: Theme.rSmall * 0.8; width: Math.max(radius * 2, parent.width * Math.min(1, pr.q[p.order] / who.peak)); color: Theme.alpha(Theme.accent, ph.hovered ? 0.24 : 0.13); Behavior on width { NumberAnimation { duration: Motion.slow; easing.type: Easing.OutCubic } } }
                     Txt { x: 16 * p.k; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: -2 * p.k; text: pr.q.name; weight: 540; width: parent.width - 420 * p.k }
                     Txt { visible: !ph.hovered || !pr.q.mine; anchors { right: vals.left; rightMargin: 26 * p.k; verticalCenter: vals.verticalCenter } text: pr.q.user ?? ""; size: Type.caption; tone: 2 }
                     Button { visible: ph.hovered && !!pr.q.mine; anchors { right: vals.left; rightMargin: 14 * p.k; verticalCenter: vals.verticalCenter } size: 32 * p.k; fontSize: Type.caption; kind: p.doomed === pr.q.pid ? "danger" : "soft"; text: p.doomed === pr.q.pid ? "Pulsa otra vez" : "Terminar"

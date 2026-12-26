@@ -15,6 +15,7 @@
 #include "edid.hpp"
 #include "icons.hpp"
 #include "theme.hpp"
+#include "files.hpp"
 #include <QDir>
 #include <QCoreApplication>
 #include <QSaveFile>
@@ -56,6 +57,7 @@ public:
         m_session.start();
         m_power.start();
         m_agent.start();
+        m_files.start();
 
         fcntl(0, F_SETFL, fcntl(0, F_GETFL) | O_NONBLOCK);
         connect(&m_stdin, &QSocketNotifier::activated, this, &Daemon::readInput);
@@ -133,6 +135,12 @@ private:
         else if (cmd == "input.touchpads") ok(Session::touchpads());
         else if (cmd == "display.caps") ok(displayCapabilities());
         else if (cmd == "icons.themes") ok(iconThemes());
+        else if (cmd == "files.list") async(id, [a] { return FilePortal::list(a); });
+        else if (cmd == "files.recent") async(id, [a] { return FilePortal::recent(a); });
+        else if (cmd == "files.places") async(id, [] { return FilePortal::places(); });
+        else if (cmd == "files.check") async(id, [p = a["path"].toString()] { return FilePortal::check(p); });
+        else if (cmd == "files.mkdir") async(id, [p = a["path"].toString()] { return FilePortal::mkdir(p); });
+        else if (cmd == "files.answer") { m_files.answer(a); ok(true); }
         else if (cmd == "calendar.agenda") Session::agenda(a["days"].toInt(14), ok, this);
         else no("orden desconocida: " + cmd);
     }
@@ -147,6 +155,7 @@ private:
     Session m_session;
     Power m_power;
     PairingAgent m_agent;
+    FilePortal m_files;
 };
 
 static int oneShot(const QStringList &args) {

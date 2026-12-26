@@ -6,10 +6,11 @@ from common import *
 # name -> why. All of them live in the official repositories.
 CORE = {"quickshell": "el marco de la shell", "qt6-base": "motor", "qt6-declarative": "interfaces", "qt6-quick3d": "escenas 3D", "qt6-svg": "iconos",
         "qt6-imageformats": "WebP y AVIF", "qt6-wayland": "Wayland", "wayland": "portapapeles", "python": "instalador", "pipewire": "audio", "wireplumber": "audio",
-        "upower": "batería", "ttf-mona-sans": "tipografía", "ttf-monaspace-variable": "tipografía de terminal", "libnotify": "avisos desde la terminal"}
+        "upower": "batería", "ttf-mona-sans": "tipografía", "ttf-monaspace-variable": "tipografía de terminal", "libnotify": "avisos desde la terminal",
+        "xdg-desktop-portal": "diálogos de abrir y guardar", "xdg-desktop-portal-hyprland": "compartir pantalla"}
 APPS = {"hyprland": "compositor", "kitty": "terminal", "dolphin": "archivos", "breeze": "estilo de Dolphin", "breeze-icons": "iconos de reserva", "papirus-icon-theme": "iconos de archivos"}
 OPTIONAL = {"power-profiles-daemon": "perfiles de energía", "networkmanager": "panel de red", "bluez": "panel de Bluetooth", "ddcutil": "brillo y color de monitores externos",
-            "hyprsunset": "temperatura de color", "khal": "próximos eventos del calendario"}
+            "hyprsunset": "temperatura de color", "khal": "próximos eventos del calendario", "xdg-desktop-portal-gtk": "resto de diálogos de aplicaciones"}
 SDDM = {"sddm": "pantalla de acceso"}
 BUILD = {"cmake": "", "gcc": "", "make": "", "pkgconf": "", "wayland-protocols": ""}
 # Programs the user may well be living in: never removed without asking apart.
@@ -108,6 +109,8 @@ def doctor(ledger):
         o = sddm_overrides(); line(SDDM_VAR.is_dir() and os.access(SDDM_VAR, os.W_OK), "Tema de SDDM", "recibe la paleta" )
         for f in o:
             if "Current=noctra" not in f.read_text().replace(" ", ""): line(None, "SDDM", f"{f} elige otro tema")
+    if (DATA / "xdg-desktop-portal/portals/noctra.portal").exists() and os.environ.get("WAYLAND_DISPLAY"):
+        o = succeeds("busctl", "--user", "status", "org.freedesktop.impl.portal.desktop.noctra"); line(True if o else None, "Abrir y guardar archivos", "lo atiende NOCTRA" if o else "responderá cuando la shell esté en marcha")
     if have("systemctl"):
         s = service("power-profiles-daemon.service", verb="is-active"); line(True if s == "active" else None, "Perfiles de energía", "activos" if s == "active" else "el servicio no está en marcha")
     r = subprocess.run([str(HOME / ".local/bin/noctra"), "status"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True) if (HOME / ".local/bin/noctra").exists() else None

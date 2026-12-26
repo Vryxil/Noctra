@@ -84,7 +84,7 @@ def uninstall(a):
     for b in d["blocks"]:
         p = Path(b["file"]); raw = read(p)
         if raw is None: continue
-        text = L.strip(raw.decode(), b["comment"])
+        text = L.strip(raw.decode(), b["comment"], b.get("top", False))
         orig = read(b.get("backup", "")) if b.get("backup") else None
         if b["created"] and digest(text.encode()) == b["seed"] or (b["created"] and not text.strip()): UI.act(f"borrar {pretty(p)}"); remove(p, False)
         else:
@@ -120,7 +120,7 @@ def uninstall(a):
     for s in d["services"]:
         if service(s["unit"]) == "enabled" and s["was"] != "enabled": sudo("systemctl", "disable", *(["--now"] if s["active"] != "active" and s["unit"] != "sddm.service" else []), s["unit"], check=False)
     if have("systemctl"): UI.dry or succeeds("systemctl", "--user", "daemon-reload")
-    ledger_dir = LEDGER
+    if not UI.dry and any("portal" in p for p in F): succeeds("busctl", "--user", "call", "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "ReloadConfig"); succeeds("systemctl", "--user", "try-restart", "xdg-desktop-portal.service")
     for p in data:
         if a.keep_data and p in personal: UI.note(f"{pretty(p)} se conserva"); continue
         if not owned(p): UI.warn(f"{pretty(p)} no parece de NOCTRA; no lo borro"); continue

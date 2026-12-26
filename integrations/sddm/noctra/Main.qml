@@ -65,7 +65,7 @@ Rectangle {
         readonly property real big: Math.min(root.width * 0.27, root.height * 0.46)
         x: root.mx - big * 0.03; y: (root.height - ch.implicitHeight - 118 * root.k) * (1 - root.o) + 40 * root.k * root.o
         transformOrigin: Item.TopLeft; scale: 1 - 0.62 * root.o
-        T { id: ch; text: Qt.formatTime(root.now, "HH:mm"); size: parent.big / root.k; weight: 580; lineHeight: 0.8; font.letterSpacing: -parent.big * 0.06 }
+        T { id: ch; text: Qt.formatTime(root.now, "HH:mm"); size: parent.big / root.k; weight: 580; lineHeight: 0.8; font.letterSpacing: -parent.big * 0.048 }
     }
     Column {
         x: root.mx; anchors { bottom: parent.bottom; bottomMargin: 52 * root.k } spacing: 2 * root.k
@@ -100,7 +100,7 @@ Rectangle {
                 // The real field stays invisible: what is seen are only marks.
                 TextInput {
                     id: pass
-                    anchors.fill: parent; focus: true; echoMode: TextInput.Password; opacity: 0; enabled: !root.busy; cursorVisible: false
+                    anchors.fill: parent; focus: true; echoMode: TextInput.Password; opacity: 0; enabled: !root.busy; cursorDelegate: Item {}
                     onTextEdited: { root.awake = true; root.bad = false; root.note = "" }
                     onAccepted: if (text !== "" || root.awake) root.submit()
                     Keys.onEscapePressed: { text = ""; root.awake = false }
