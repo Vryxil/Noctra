@@ -62,7 +62,7 @@ Singleton {
     Timer {
         id: flush; interval: 300
         onTriggered: {
-            const l = ["-- Escrito por el Taller de NOCTRA. Los cambios manuales se pierden:", "-- usa noctra/user.lua para tus propios ajustes."]
+            const l = ["-- Escrito por los Ajustes de NOCTRA. Los cambios manuales se pierden:", "-- usa noctra/user.lua para tus propios ajustes."]
             const m = Config.displays.monitors, t = Config.input.touchpad
             for (const n in m) l.push("hl.monitor(" + root.lua(root.monitorSpec(n, m[n])) + ")")
             for (const n in t) if (n !== "gestures") l.push("hl.device(" + root.lua(root.touchSpec(n, t[n])) + ")")

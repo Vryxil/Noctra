@@ -1,0 +1,2 @@
+-- Tus ajustes de Hyprland sobre NOCTRA. Se carga al final y nunca se sobrescribe.
+-- Ejemplo: hl.config({ general = { gaps_out = 24 } })

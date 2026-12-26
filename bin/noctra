@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Mando de NOCTRA. `noctra help` lista lo que sabe hacer.
+set -u
+data=${XDG_DATA_HOME:-$HOME/.local/share}
+export NOCTRA_ROOT=${NOCTRA_ROOT:-$data/noctra}
+export NOCTRA_ENGINE=${NOCTRA_ENGINE:-$NOCTRA_ROOT/bin/noctrad}
+shell=$NOCTRA_ROOT/shell
+unit=noctra.service
+
+qsbin() { command -v quickshell || command -v qs || { echo "Quickshell no está instalado" >&2; exit 127; }; }
+ipc() { "$(qsbin)" -p "$shell" ipc call noctra "$@"; }
+alive() { ipc status >/dev/null 2>&1; }
+managed() { systemctl --user cat "$unit" >/dev/null 2>&1; }
+
+case ${1:-help} in
+run)
+    [ -d "$data/icons/Noctra" ] && export QS_ICON_THEME=Noctra
+    export QT_QPA_PLATFORM=${QT_QPA_PLATFORM:-wayland} QSG_RENDER_LOOP=${QSG_RENDER_LOOP:-threaded}
+    exec "$(qsbin)" -p "$shell" ;;
+start)
+    vars="WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_SESSION_ID HYPRLAND_INSTANCE_SIGNATURE PATH"
+    if managed; then
+        # shellcheck disable=SC2086
+        systemctl --user import-environment $vars 2>/dev/null
+        command -v dbus-update-activation-environment >/dev/null && dbus-update-activation-environment $vars 2>/dev/null
+        systemctl --user reset-failed "$unit" 2>/dev/null
+        systemctl --user restart "$unit"
+    else alive || { "$0" run >/dev/null 2>&1 & disown; }; fi ;;
+stop)     if managed; then systemctl --user stop "$unit"; else "$(qsbin)" kill -p "$shell"; fi ;;
+restart)  "$0" stop; sleep .3; "$0" start ;;
+log)      shift; journalctl --user -u "$unit" "${@:--f}" ;;
+open|toggle|page|close|lock|mute|mic|status) c=$1; shift; ipc "$c" "$@" ;;
+volume|brightness|media|wallpaper|profile|dnd) c=$1; shift; ipc "$c" "${@:?falta el valor}" ;;
+terminal) shift; exec kitty "$@" ;;
+files)
+    shift
+    if command -v dolphin >/dev/null; then
+        state=${XDG_STATE_HOME:-$HOME/.local/state}/noctra
+        qss=$state/dolphin.qss
+        [ -s "$state/fonts.conf" ] && export FONTCONFIG_FILE=$state/fonts.conf
+        export QT_QUICK_CONTROLS_STYLE=org.kde.desktop
+        [ -s "$qss" ] && exec dolphin -stylesheet "$qss" "$@"
+        exec dolphin "$@"
+    fi
+    exec xdg-open "${1:-$HOME}" ;;
+doctor)   exec python3 "$NOCTRA_ROOT/installer/noctra_setup.py" doctor ;;
+uninstall) shift; exec python3 "$NOCTRA_ROOT/installer/noctra_setup.py" uninstall "$@" ;;
+version)  cat "$NOCTRA_ROOT/VERSION" ;;
+*) cat <<'H'
+noctra start | stop | restart | log | status | doctor | version
+noctra open MÓDULO        dashboard, notifications, player, clipboard, wallpapers, performance, power, settings
+noctra page settings PÁG  pantallas, sonido, red, bluetooth, touchpad, color, fondos, letra, movimiento, avisos, portapapeles, energia, sistema
+noctra lock | close
+noctra wallpaper RUTA | next | random
+noctra volume ±N | mute | mic | brightness ±N | media play|next|prev
+noctra profile next | performance | balanced | power-saver
+noctra dnd MINUTOS        0 apaga, -1 hasta nuevo aviso
+noctra files | terminal
+noctra uninstall [--dry-run]
+H
+esac

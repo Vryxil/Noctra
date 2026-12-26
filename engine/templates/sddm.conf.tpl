@@ -15,3 +15,4 @@ cAccent={{accent}}
 cAccentInk={{accentInk}}
 cCrit={{crit}}
 cWarn={{warn}}
+fontText={{fontText}}

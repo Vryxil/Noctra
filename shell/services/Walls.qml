@@ -49,7 +49,7 @@ Singleton {
     function args(image) {
         const t = Config.theme
         return { image: image || current, mode: t.mode, flavor: t.flavor, accent: t.accent, highContrast: t.highContrast, targets: [...t.targets], templates: Paths.templates,
-                 palette: t.locked ? t.saved[t.locked] ?? {} : {}, vars: { kittyOpacity: t.kittyOpacity, fontMono: Type.mono, iconBase: t.icons } }
+                 palette: t.locked ? t.saved[t.locked] ?? {} : {}, vars: { kittyOpacity: t.kittyOpacity, fontMono: Type.mono, fontText: Type.text, iconBase: t.icons } }
     }
     function retheme() {
         if (!Engine.online || busy) { _again = true; return }

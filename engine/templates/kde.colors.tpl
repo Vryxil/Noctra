@@ -105,13 +105,13 @@ DecorationFocus={{accent|rgb}}
 DecorationHover={{accent|rgb}}
 
 [Colors:Selection]
-BackgroundNormal={{accent|rgb}}
+BackgroundNormal={{accentDeep|rgb}}
 BackgroundAlternate={{accentDeep|rgb}}
-ForegroundNormal={{accentInk|rgb}}
-ForegroundInactive={{accentInk|rgb}}
-ForegroundActive={{accentInk|rgb}}
-ForegroundLink={{accentInk|rgb}}
-ForegroundVisited={{accentInk|rgb}}
+ForegroundNormal={{ink|rgb}}
+ForegroundInactive={{inkSoft|rgb}}
+ForegroundActive={{ink|rgb}}
+ForegroundLink={{accentSoft|rgb}}
+ForegroundVisited={{accentSoft|rgb}}
 ForegroundNegative={{accentInk|rgb}}
 ForegroundNeutral={{accentInk|rgb}}
 ForegroundPositive={{accentInk|rgb}}

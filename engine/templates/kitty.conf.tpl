@@ -37,3 +37,8 @@ color12 {{ansi12}}
 color13 {{ansi13}}
 color14 {{ansi14}}
 color15 {{ansi15}}
+background_opacity {{kittyOpacity}}
+font_family family="{{fontMono}}"
+bold_font auto
+italic_font auto
+bold_italic_font auto

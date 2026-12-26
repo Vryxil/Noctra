@@ -219,7 +219,7 @@ void exportIcons(const QString &dir, const QString &dest, const QJsonObject &var
     for (auto it = emblems.begin(); it != emblems.end(); ++it) {
         const QJsonObject e = it->toObject();
         QJsonObject v = vars;
-        v["emblem"] = e["path"].toString();
+        v["emblem"] = render(e["path"].toString(), vars);
         const QByteArray svg = render(body, v).toUtf8();
         for (const QJsonValue &name : e["names"].toArray()) writeFile(dest + "/places/" + name.toString() + ".svg", svg);
     }

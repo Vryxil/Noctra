@@ -2,6 +2,7 @@
   { "target": "kitty",    "template": "kitty.conf.tpl",     "output": "{config}/kitty/noctra/colors.conf",        "reload": "kitty" },
   { "target": "dolphin",  "template": "kde.colors.tpl",     "output": "{data}/color-schemes/Noctra.colors",       "reload": "kde" },
   { "target": "dolphin",  "template": "dolphin.qss.tpl",    "output": "{state}/dolphin.qss" },
+  { "target": "dolphin",  "template": "fonts.conf.tpl",     "output": "{state}/fonts.conf" },
   { "target": "dolphin",  "kind": "icons",                  "output": "{data}/icons/Noctra",                      "reload": "kde" },
   { "target": "hyprland", "template": "hyprland.lua.tpl",   "output": "{config}/hypr/noctra/colors.lua" },
   { "target": "sddm",     "template": "sddm.conf.tpl",      "output": "{sddm}/theme.conf.user" }

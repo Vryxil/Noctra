@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=NOCTRA
+Description=Pantalla de acceso de NOCTRA
+Author=Vryxil
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+TranslationsDirectory=
+Theme-Id=noctra
+Theme-API=2.0
+QtVersion=6

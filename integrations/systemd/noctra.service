@@ -1,0 +1,16 @@
+[Unit]
+Description=NOCTRA, shell de escritorio
+PartOf=graphical-session.target
+After=graphical-session.target
+StartLimitIntervalSec=60
+StartLimitBurst=6
+
+[Service]
+Type=exec
+ExecStart=%h/.local/bin/noctra run
+Restart=on-failure
+RestartSec=400ms
+Slice=session.slice
+
+[Install]
+WantedBy=graphical-session.target
