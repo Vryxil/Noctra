@@ -102,8 +102,15 @@ Rectangle {
                     id: pass
                     anchors.fill: parent; focus: true; echoMode: TextInput.Password; opacity: 0; enabled: !root.busy; cursorDelegate: Item {}
                     onTextEdited: { root.awake = true; root.bad = false; root.note = "" }
-                    onAccepted: if (text !== "" || root.awake) root.submit()
+                    onAccepted: root.submit()
                     Keys.onEscapePressed: { text = ""; root.awake = false }
+                    // At rest any key opens the door. Enter, space and the like do only that;
+                    // a letter is already the first of the password.
+                    Keys.onPressed: e => {
+                        const enter = e.key === Qt.Key_Return || e.key === Qt.Key_Enter
+                        if (!root.awake) { root.awake = true; e.accepted = !(e.text > " ") }
+                        else if (enter && (e.isAutoRepeat || text === "" && root.o < 1)) e.accepted = true      // still the same press
+                    }
                 }
                 T { visible: pass.text === ""; anchors.centerIn: parent; text: root.busy ? "Entrando" : "Contraseña"; size: 18; color: config.cInkMute }
                 // A long password makes its marks close up; they never leave the field.

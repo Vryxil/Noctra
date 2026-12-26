@@ -9,11 +9,11 @@ import qs.modules.settings
 import Quickshell.Bluetooth
 Page {
     id: p
-    Component.onCompleted: Blue.watchers++
+    Component.onCompleted: { Blue.watchers++; Blue.look() }
     Component.onDestruction: Blue.watchers--
     Group {
-        Line { title: "Bluetooth"; hint: !Blue.available ? "No hay ningún adaptador o BlueZ no está en marcha" : Blue.blocked ? "Bloqueado por el interruptor del equipo" : Blue.on ? "Visible como " + (Blue.adapter?.name ?? "") + " mientras esta página está abierta" : "Apagado"
-            Switch { enabled: Blue.available && !Blue.blocked; checked: Blue.on; onToggled: v => Blue.set(v) } }
+        Line { title: "Bluetooth"; hint: !Blue.available ? "No hay ningún adaptador o BlueZ no está en marcha" : Blue.trouble || Blue.blocked ? Blue.trouble || "Apagado con el interruptor o la tecla del equipo: enciéndelo ahí" : Blue.turning ? "Encendiendo" : Blue.on ? "Visible como " + (Blue.adapter?.name ?? "") + " mientras esta página está abierta" : "Apagado"
+            Switch { enabled: Blue.available && !Blue.blocked; checked: Blue.on || Blue.turning; onToggled: v => Blue.set(v) } }
         Line { visible: Blue.on; title: "Permitir que otros me encuentren"; Switch { checked: Blue.adapter?.discoverable ?? false; onToggled: v => Blue.adapter.discoverable = v } }
     }
     Pane {
