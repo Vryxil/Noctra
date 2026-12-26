@@ -51,6 +51,7 @@ void main() {
         float l = dot(bg, vec3(0.2126, 0.7152, 0.0722));
         bg = max(mix(vec3(l), bg, 1.35), 0.0);
         bg *= 0.62 / (0.62 + l);                        // tame bright wallpapers, keep dark ones open
+        bg = mix(bg, 0.72 + 0.32 * bg, step(0.5, dot(tint.rgb, vec3(0.3333))));
         col = mix(bg, tint.rgb, density);
     }
     float near = exp(-length(toLight) / stage.y * 1.5);

@@ -22,6 +22,9 @@ void main() {
     vec3 bg = texture(backdrop, uv * 0.96 + 0.5).rgb;
     float l = dot(bg, vec3(0.2126, 0.7152, 0.0722));
     bg *= 0.42 / (0.42 + l);
+    // by day the wallpaper only tints the paper
+    float day = step(0.5, dot(abyss.rgb, vec3(0.3333)));
+    bg = mix(bg, 0.74 + 0.34 * bg, day);
     vec2 q = (qt_TexCoord0 - light) * vec2(sa, 1.0);
     float near = exp(-dot(q, q) * 1.1);
     vec2 o = (qt_TexCoord0 - vec2(1.0) + light * vec2(1.0, 0.4)) * vec2(sa, 1.0);

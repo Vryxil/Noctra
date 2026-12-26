@@ -53,7 +53,7 @@ Page {
         // The palette explained by using it.
         Pane {
             width: parent.width; height: 430 * Theme.k; radius: Theme.rLarge; glow: 0.2
-            Orb { width: 210 * Theme.k; height: width; x: parent.width - width * 0.86; y: 14 * Theme.k; angle: 40; unrest: 0.05 }
+            Orb { width: 210 * Theme.k; height: width; x: parent.width - width - 12 * Theme.k; y: 14 * Theme.k; angle: 40; unrest: 0.05 }
             Column {
                 x: 26 * Theme.k; width: parent.width - 52 * Theme.k; anchors { bottom: parent.bottom; bottomMargin: 26 * Theme.k } spacing: 10 * Theme.k
                 Txt { text: "Así se lee"; size: Type.head }

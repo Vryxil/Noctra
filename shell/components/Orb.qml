@@ -12,8 +12,8 @@ Item {
     property real speed: 1
     property bool live: false
     property real t: 11
-    property color lit: Theme.mix(Theme.accent, Theme.third, 0.18)
-    property color deep: Theme.mix(Theme.accentDeep, Theme.abyss, 0.45)
+    property color lit: Theme.dark ? Theme.mix(Theme.accent, Theme.third, 0.18) : Theme.mix(Theme.accent, Theme.abyss, 0.62)
+    property color deep: Theme.dark ? Theme.mix(Theme.accentDeep, Theme.abyss, 0.45) : Theme.mix(Theme.accent, Theme.abyss, 0.3)
     property color air: Theme.accentSoft
     FrameAnimation { running: o.live && o.visible && !Motion.still && Theme.deep; onTriggered: o.t += Math.min(frameTime, 0.05) * o.speed }
     ShaderEffect {

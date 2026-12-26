@@ -36,7 +36,7 @@ Item {
         }
         const P = [], N = [], K = [], I = [], z = []
         for (let c = 0; c < C; c++) for (let r = 0; r < R; r++) z.push(h(c, r))
-        const lo = Theme.mix(Theme.surface, Theme.accentDeep, 0.7), hi = Theme.accent, dx = W / (C - 1), dz = D / (R - 1)
+        const lo = Theme.dark ? Theme.mix(Theme.surface, Theme.accentDeep, 0.7) : Theme.mix(Theme.accent, Theme.overlay, 0.68), hi = Theme.accent, dx = W / (C - 1), dz = D / (R - 1)
         for (let c = 0; c < C; c++) for (let r = 0; r < R; r++) {
             const v = z[c * R + r], l0 = z[Math.max(0, c - 1) * R + r], l1 = z[Math.min(C - 1, c + 1) * R + r], r0 = z[c * R + Math.max(0, r - 1)], r1 = z[c * R + Math.min(R - 1, r + 1)]
             P.push(Qt.vector3d(c * dx - W / 2, v * H, r * dz - D / 2))
@@ -53,8 +53,8 @@ Item {
         anchors.fill: parent
         environment: SceneEnvironment { backgroundMode: SceneEnvironment.Transparent; antialiasingMode: SceneEnvironment.MSAA; antialiasingQuality: SceneEnvironment.High }
         PerspectiveCamera { position: Qt.vector3d(40 + Shell.pointer.x * 24, 560 - Shell.pointer.y * 14, 860); eulerRotation: Qt.vector3d(-31, 2, 0); fieldOfView: 40 }
-        DirectionalLight { eulerRotation: Qt.vector3d(-28 - 34 * (1 - Theme.light.y), (0.5 - Theme.light.x) * 150, 0); brightness: 1.15; color: Theme.mix(Theme.ink, Theme.accentSoft, 0.4) }
-        DirectionalLight { eulerRotation: Qt.vector3d(-70, 160, 0); brightness: 0.35; color: Theme.second }
+        DirectionalLight { eulerRotation: Qt.vector3d(-28 - 34 * (1 - Theme.light.y), (0.5 - Theme.light.x) * 150, 0); brightness: Theme.dark ? 1.15 : 0.85; color: Theme.dark ? Theme.mix(Theme.ink, Theme.accentSoft, 0.4) : Qt.rgba(1, 1, 1, 1) }
+        DirectionalLight { eulerRotation: Qt.vector3d(-70, 160, 0); brightness: Theme.dark ? 0.35 : 0.3; color: Theme.dark ? Theme.second : Qt.rgba(1, 1, 1, 1) }
         Node {
             id: strip
             NumberAnimation { id: glide; target: strip; property: "x"; from: rowsFull ? 1700 / (l.span - 1) : 0; readonly property bool rowsFull: l.rows.length >= l.span; to: 0; duration: Config.perf.interval }
