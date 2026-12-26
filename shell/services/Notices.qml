@@ -43,7 +43,7 @@ Singleton {
     }
     function clean(s) { return String(s ?? "").replace(/<img[^>]*>/gi, "").replace(/<(?!\/?(b|i|u|a)\b)[^>]*>/gi, "").trim() }
     function _iconPath(n) {
-        if (n.image && !n.image.startsWith("image://qsimage")) return n.image
+        if (n.image && !n.image.startsWith("image://")) return n.image
         const i = n.appIcon || DesktopEntries.heuristicLookup(n.desktopEntry || n.appName)?.icon || ""
         if (!i) return ""
         return i.startsWith("/") || i.startsWith("file:") ? i : Quickshell.iconPath(i, true)

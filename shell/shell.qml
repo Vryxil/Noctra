@@ -5,6 +5,7 @@ import Quickshell
 import qs.core
 import qs.services
 import qs.surfaces
+import qs.lock
 
 ShellRoot {
     // Services with side effects of their own start here, once.
@@ -12,6 +13,9 @@ ShellRoot {
     Variants { model: Quickshell.screens; Backdrop {} }
     Variants { model: Quickshell.screens; Bar {} }
     Stage {}
+    Toasts {}
+    Osd {}
+    Lock {}
     Commands {}
     Picker {}
 }

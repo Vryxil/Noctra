@@ -44,7 +44,7 @@ FocusScope {
         order: 1; depth: 0.25; x: d.mx - 12 * d.k; y: 70 * d.k
         width: hour.implicitWidth; height: hour.implicitHeight * 0.86
         opacity: d.searching ? 0.25 : Math.min(1, r * 1.25)
-        Txt { id: hour; text: Clock.time; size: Type.giant; weight: 500; font.letterSpacing: -Type.giant * 0.055; lineHeight: 0.86 }
+        Txt { id: hour; text: Clock.time; size: Type.giant; weight: 500; font.letterSpacing: -Type.giant * 0.042; lineHeight: 0.86 }
         Txt {
             visible: Config.ui.seconds; text: Clock.ss; size: Type.head; tone: 2; weight: 500
             anchors { left: hour.right; leftMargin: 22 * d.k; bottom: hour.bottom; bottomMargin: 44 * d.k }

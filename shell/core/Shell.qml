@@ -29,6 +29,9 @@ Singleton {
         settings:      { title: "Ajustes",        glyph: "sliders" }
     })
 
+    // Where the user is looking, live; notices and levels follow it.
+    readonly property ShellScreen focus_: (onHyprland ? Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) : null) ?? Quickshell.screens[0] ?? null
+
     function focusedScreen() {
         const m = onHyprland ? Hyprland.focusedMonitor : null
         if (m) for (const s of Quickshell.screens) if (s.name === m.name) return s

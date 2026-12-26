@@ -10,13 +10,15 @@ Item {
     property real value: 0
     property real max: 1
     property bool off: false
+    property bool solid: false             // floating over windows instead of the stage
+    property point windowOrigin: Qt.point(0, 0)
     signal moved(real v)
     signal glyphClicked()
     implicitHeight: Math.round(64 * Theme.k)
     readonly property real frac: enabled ? Math.max(0, Math.min(1, (area.pressed ? area.held : value) / max)) : 0
     readonly property real edge: width * frac
     Pane {
-        anchors.fill: parent; radius: height / 2; density: 0.5; shade: 0.3
+        anchors.fill: parent; radius: height / 2; density: l.solid ? 0.9 : 0.5; shade: l.solid ? 0.5 : 0.3; tint: l.solid ? Theme.raised : Theme.surface; windowOrigin: l.windowOrigin
         Item {
             id: fill
             height: parent.height; clip: true
