@@ -17,7 +17,7 @@ PanelWindow {
     screen: modelData
     readonly property bool top_: Config.ui.barSide !== "abajo"
     readonly property bool auto_: Config.ui.bar === "auto"
-    readonly property real tall: Math.round(46 * Theme.k)
+    readonly property real tall: Math.round(40 * Theme.k)
     readonly property bool out: !auto_ || hv.hovered || tray.open || linger.running
     visible: Config.ui.bar !== "oculta"
     anchors { left: true; right: true; top: top_; bottom: !top_ }
@@ -113,7 +113,7 @@ PanelWindow {
             height: w.tall; width: r.implicitWidth + 18 * Theme.k
             Behavior on width { NumberAnimation { duration: Motion.base; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.settle } }
             clip: true
-            Rectangle { anchors { fill: parent; topMargin: 8 * Theme.k; bottomMargin: 8 * Theme.k } radius: height / 2; color: tp.containsMouse ? Theme.washHover : "transparent"; Behavior on color { ColorAnimation { duration: Motion.quick } } }
+            Rectangle { anchors { fill: parent; topMargin: 6 * Theme.k; bottomMargin: 6 * Theme.k } radius: height / 2; color: tp.containsMouse ? Theme.washHover : "transparent"; Behavior on color { ColorAnimation { duration: Motion.quick } } }
             Row { id: r; x: 9 * Theme.k; anchors.verticalCenter: parent.verticalCenter; spacing: 7 * Theme.k
                 Glyph { name: s.glyph; size: 19 * Theme.k; color: tp.containsMouse ? Theme.ink : s.tint; anchors.verticalCenter: parent.verticalCenter }
                 Txt { visible: text !== ""; text: tp.containsMouse && s.label ? s.label : s.text; weight: 540; anchors.verticalCenter: parent.verticalCenter } }

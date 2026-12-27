@@ -27,7 +27,7 @@ function M.recolor()
 end
 
 hl.config({
-    general = { gaps_in = 6, gaps_out = 14, border_size = 1, resize_on_border = true },
+    general = { gaps_in = 6, border_size = 1, resize_on_border = true },
     decoration = {
         rounding = 18, rounding_power = 3.2,           -- la misma esquina continua que la shell
         shadow = { enabled = true, range = 34, render_power = 3, offset = { 0, 10 } },
@@ -68,7 +68,14 @@ if not os.getenv("GTK_USE_PORTAL") then hl.env("GTK_USE_PORTAL", "1") end
 if not os.getenv("QT_QPA_PLATFORMTHEME") then hl.env("QT_QPA_PLATFORMTHEME", "xdgdesktopportal") end
 
 -- Pantallas, touchpad y gestos elegidos en Ajustes.
-load("settings")
+local chosen = load("settings")
+
+-- El panel ya separa las ventanas del borde de la pantalla: en su lado basta
+-- con un respiro, y ellas ganan ese sitio.
+local gaps = { top = 14, right = 14, bottom = 14, left = 14 }
+local side = type(chosen) == "table" and chosen.panel or "top"
+if gaps[side] then gaps[side] = 4 end
+hl.config({ general = { gaps_out = gaps } })
 
 -- Atajos: los de serie y, encima, los tuyos de binds.lua. Antes de asignar una
 -- tecla se retira la que hubiera, porque Hyprland ejecutaría las dos.

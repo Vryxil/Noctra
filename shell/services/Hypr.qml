@@ -69,10 +69,19 @@ Singleton {
             const g = t.gestures ?? {}
             if (g.workspaces) l.push('hl.gesture({ fingers = ' + (g.fingers ?? 3) + ', direction = "horizontal", action = "workspace" })')
             if (g.dashboard) l.push('hl.gesture({ fingers = ' + (g.fingers ?? 3) + ', direction = "up", action = function() hl.dispatch(hl.dsp.global("noctra:dashboard")) end })')
+            l.push('return { panel = "' + root.edge + '" }')
             file.setText(l.join("\n") + "\n")
         }
     }
-    FileView { id: file; path: Paths.hypr + "/settings.lua"; printErrors: false; atomicWrites: true; preload: false }
+    FileView { id: file; path: Paths.hypr + "/settings.lua"; printErrors: false; atomicWrites: true; onLoaded: root.fit() }
+    // The side where the panel holds its place: windows sit closer to it there.
+    readonly property string edge: Config.ui.bar !== "fija" ? "" : Config.ui.barSide === "abajo" ? "bottom" : "top"
+    onEdgeChanged: Qt.callLater(fit)
+    Connections { target: Config; function onLoaded() { Qt.callLater(root.fit) } }
+    function fit() {
+        if (!on || !Config.ready || flush.running) return
+        if ((/panel = "(\w*)"/.exec(file.text())?.[1] ?? "top") !== edge) { save(); reloadSoon.restart() }
+    }
 
     // --- monitors ----------------------------------------------------------------
     // A bad mode can leave the user blind, so changes revert unless confirmed.
