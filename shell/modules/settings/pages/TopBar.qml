@@ -30,9 +30,7 @@ Page {
         Line { title: Lang.t("Presencia"); hint: ({ fija: Lang.t("Siempre a la vista, reserva su espacio"), auto: Lang.t("Aparece al llevar el puntero al borde"), oculta: Lang.t("Solo atajos de teclado") })[Config.ui.bar]; Tabs { options: [{ id: "fija", text: Lang.t("Fija") }, { id: "auto", text: Lang.t("Al acercarme") }, { id: "oculta", text: Lang.t("Oculta") }]; value: Config.ui.bar; onPicked: v => Config.ui.bar = v } }
         Line { title: Lang.t("Estilo"); on: Config.ui.bar !== "oculta"; hint: Theme.barFloats ? Lang.t("Cristal separado del borde, como el resto de NOCTRA") : Lang.t("De lado a lado, pegada al borde"); Tabs { options: [{ id: "flotante", text: Lang.t("Flotante") }, { id: "franja", text: Lang.t("Franja") }]; value: Theme.barFloats ? "flotante" : "franja"; onPicked: v => Config.ui.barStyle = v } }
         Line { title: Lang.t("Lugar"); on: Config.ui.bar !== "oculta"; Tabs { options: [{ id: "arriba", text: Lang.t("Arriba") }, { id: "abajo", text: Lang.t("Abajo") }]; value: Config.ui.barSide; onPicked: v => Config.ui.barSide = v } }
-        Range { visible: Theme.barFloats; title: Lang.t("Transparencia"); on: Theme.glass && Config.ui.bar !== "oculta"; hint: Lang.t("Cuánto deja ver el cristal, aquí y en el resto de NOCTRA"); value: 1 - Config.ui.density; from: 0; to: 0.7
-            onMoved: v => Config.ui.density = Math.round((1 - v) * 100) / 100 }
-        Range { visible: !Theme.barFloats; title: Lang.t("Opacidad"); on: Config.ui.bar !== "oculta"; hint: value < 0.02 ? Lang.t("Solo el texto sobre el fondo") : value > 0.98 ? Lang.t("Un panel sólido") : Lang.t("Cuánto se oscurece el fondo bajo el panel"); value: Config.ui.barOpacity
-            onMoved: v => Config.ui.barOpacity = Math.round(v * 100) / 100 }
+        Range { title: Lang.t("Opacidad"); on: Config.ui.bar !== "oculta"; hint: value < 0.02 ? Lang.t("Solo el texto sobre el fondo") : value > 0.98 ? Lang.t("Un panel sólido") : Theme.barFloats ? Lang.t("Cuánto cuerpo tiene el cristal") : Lang.t("Cuánto se oscurece el fondo bajo el panel"); value: Theme.barOpacity
+            onMoved: v => Config.ui[Theme.barFloats ? "barGlass" : "barOpacity"] = Math.round(v * 100) / 100 }
     }
 }

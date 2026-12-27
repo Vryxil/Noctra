@@ -68,6 +68,7 @@ Singleton {
     // The top panel, here because others leave it room. Hyprland keeps the last
     // 4 px between it and the windows; floating, half its margin evens them out.
     readonly property bool barFloats: Config.ui.barStyle !== "franja"
+    readonly property real barOpacity: barFloats ? Config.ui.barGlass : Config.ui.barOpacity
     readonly property int barTall: Math.round(40 * k)
     readonly property int barEdge: barFloats ? Math.round(8 * k) : 0
     readonly property int barShadow: barFloats ? Math.round(24 * k) : 0

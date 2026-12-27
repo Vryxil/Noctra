@@ -73,6 +73,7 @@ Singleton {
             property string barStyle: "flotante"     // flotante | franja
             property string barSide: "arriba"        // arriba | abajo
             property real barOpacity: 0.4            // of the strip: 0 clear, 1 solid
+            property real barGlass: 0.5              // of the floating sheet, likewise
             property string fontText: "Mona Sans"
             property string fontMono: "Monaspace Neon Var"
             property bool seconds: false
