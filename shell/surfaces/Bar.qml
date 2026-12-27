@@ -50,11 +50,11 @@ PanelWindow {
 
         // --- where ----------------------------------------------------------------------------------
         Row {
-            anchors { left: parent.left; leftMargin: (!Theme.barFloats ? 20 : w.spaces.length ? 6 : 18) * Theme.k; verticalCenter: parent.verticalCenter }
+            anchors { left: parent.left; leftMargin: (!Theme.barFloats ? 20 : w.spaces.length ? 5 : 16) * Theme.k; verticalCenter: parent.verticalCenter }
             spacing: 4 * Theme.k
             Item {
                 id: rail
-                width: pills.width; height: 28 * Theme.k; anchors.verticalCenter: parent.verticalCenter; visible: w.spaces.length > 0
+                width: pills.width; height: 24 * Theme.k; anchors.verticalCenter: parent.verticalCenter; visible: w.spaces.length > 0
                 readonly property int at: w.spaces.findIndex(s => s.active)
                 // One light that travels, so the eye learns which way it went.
                 Rectangle { visible: rail.at >= 0; width: 44 * Theme.k; height: parent.height; radius: height / 2; color: w.spaces[rail.at]?.urgent ? Theme.alpha(Theme.crit, 0.5) : Theme.alpha(Theme.ink, 0.92)
@@ -68,7 +68,7 @@ PanelWindow {
                             required property var modelData
                             readonly property bool on: modelData.active
                             readonly property int n: modelData.toplevels.values.length
-                            width: on ? 44 * Theme.k : 26 * Theme.k; height: 28 * Theme.k; anchors.verticalCenter: parent.verticalCenter
+                            width: on ? 44 * Theme.k : 26 * Theme.k; height: 24 * Theme.k; anchors.verticalCenter: parent.verticalCenter
                             Behavior on width { NumberAnimation { duration: Motion.base; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.settle } }
                             Rectangle { anchors.fill: parent; radius: height / 2; color: sp.modelData.urgent && !sp.on ? Theme.alpha(Theme.crit, 0.5) : sp.on ? "transparent" : st.containsMouse ? Theme.washHover : "transparent"; Behavior on color { ColorAnimation { duration: Motion.quick } } }
                             Txt { anchors.centerIn: parent; text: sp.modelData.name; weight: 600; color: sp.on ? Theme.abyss : sp.n ? Theme.inkSoft : Theme.inkMute }
@@ -98,7 +98,7 @@ PanelWindow {
             Item {
                 visible: Media.playing; width: nw.implicitWidth; height: w.tall
                 Row { id: nw; anchors.verticalCenter: parent.verticalCenter; spacing: 10 * Theme.k
-                    ClippingRectangle { width: 26 * Theme.k; height: width; radius: 8 * Theme.k; color: Theme.overlay; anchors.verticalCenter: parent.verticalCenter; visible: Media.art !== ""; Image { anchors.fill: parent; source: Media.art; sourceSize: Qt.size(64, 64); fillMode: Image.PreserveAspectCrop; asynchronous: true } }
+                    ClippingRectangle { width: 22 * Theme.k; height: width; radius: 7 * Theme.k; color: Theme.overlay; anchors.verticalCenter: parent.verticalCenter; visible: Media.art !== ""; Image { anchors.fill: parent; source: Media.art; sourceSize: Qt.size(64, 64); fillMode: Image.PreserveAspectCrop; asynchronous: true } }
                     Txt { anchors.verticalCenter: parent.verticalCenter; text: Media.title; tone: 1; width: Math.min(implicitWidth, w.width * 0.14) } }
                 Tap { anchors.fill: parent; onClicked: Shell.toggle("player"); onWheel: e => Audio.bump(e.angleDelta.y > 0 ? 1 : -1) }
             }
@@ -116,14 +116,14 @@ PanelWindow {
             height: w.tall; width: r.implicitWidth + 18 * Theme.k
             Behavior on width { NumberAnimation { duration: Motion.base; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.settle } }
             clip: true
-            Rectangle { anchors { fill: parent; topMargin: 6 * Theme.k; bottomMargin: 6 * Theme.k } radius: height / 2; color: tp.containsMouse ? Theme.washHover : "transparent"; Behavior on color { ColorAnimation { duration: Motion.quick } } }
+            Rectangle { anchors { fill: parent; topMargin: 5 * Theme.k; bottomMargin: 5 * Theme.k } radius: height / 2; color: tp.containsMouse ? Theme.washHover : "transparent"; Behavior on color { ColorAnimation { duration: Motion.quick } } }
             Row { id: r; x: 9 * Theme.k; anchors.verticalCenter: parent.verticalCenter; spacing: 7 * Theme.k
                 Glyph { name: s.glyph; size: 19 * Theme.k; color: tp.containsMouse ? Theme.ink : s.tint; anchors.verticalCenter: parent.verticalCenter }
                 Txt { visible: text !== ""; text: tp.containsMouse && s.label ? s.label : s.text; weight: 540; anchors.verticalCenter: parent.verticalCenter } }
             Tap { id: tp; anchors.fill: parent; onClicked: s.go(); onWheel: e => s.wheel(e.angleDelta.y > 0 ? 1 : -1) }
         }
         Row {
-            anchors { right: parent.right; rightMargin: (Theme.barFloats ? 6 : 14) * Theme.k; verticalCenter: parent.verticalCenter }
+            anchors { right: parent.right; rightMargin: (Theme.barFloats ? 5 : 14) * Theme.k; verticalCenter: parent.verticalCenter }
             Row {
                 id: tray                       // NetworkManager's own applet would repeat the network a few pixels away
                 property bool open: false

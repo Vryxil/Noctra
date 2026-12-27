@@ -16,10 +16,10 @@ Page {
         readonly property real air: floats ? 12 * Theme.k : 0
         Photo { anchors.fill: parent; radius: Theme.r; source: Paths.url(Walls.current); centre: Qt.point(0.5, look.up ? 0 : 1) }
         Item {
-            x: look.air; y: look.up ? look.air : parent.height - height - look.air; width: parent.width - 2 * look.air; height: (look.floats ? 40 : 48) * Theme.k; clip: !look.floats
+            x: look.air; y: look.up ? look.air : parent.height - height - look.air; width: parent.width - 2 * look.air; height: (look.floats ? 34 : 42) * Theme.k; clip: !look.floats
             opacity: Config.ui.bar === "oculta" ? 0 : 1; Behavior on opacity { NumberAnimation { duration: Motion.base } }
             BarGround { readonly property real spare: look.floats ? 0 : radius; width: parent.width; height: parent.height + spare; y: look.up ? 0 : -spare; radius: Theme.r; top_: look.up }
-            Rectangle { x: (look.floats ? 7 : 16) * Theme.k; anchors.verticalCenter: parent.verticalCenter; width: 40 * Theme.k; height: 26 * Theme.k; radius: height / 2; color: Theme.ink; Txt { anchors.centerIn: parent; text: "1"; color: Theme.abyss; weight: 640 } }
+            Rectangle { x: (look.floats ? 5 : 16) * Theme.k; anchors.verticalCenter: parent.verticalCenter; width: 40 * Theme.k; height: 24 * Theme.k; radius: height / 2; color: Theme.ink; Txt { anchors.centerIn: parent; text: "1"; color: Theme.abyss; weight: 640 } }
             Txt { anchors.centerIn: parent; text: Qt.formatTime(new Date(), "HH:mm"); weight: 620 }
             Row { anchors { right: parent.right; rightMargin: (look.floats ? 16 : 20) * Theme.k; verticalCenter: parent.verticalCenter } spacing: 12 * Theme.k
                 Repeater { model: ["wifi", "speaker"]; Glyph { required property string modelData; name: modelData; size: 18 * Theme.k; color: Theme.ink } } }
