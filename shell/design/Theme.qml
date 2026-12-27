@@ -65,6 +65,13 @@ Singleton {
     readonly property int rSmall: Math.round(14 * k)
     readonly property int r: Math.round(24 * k)
     readonly property int rLarge: Math.round(34 * k)
+    // The top panel, here because others leave it room. Hyprland keeps the last
+    // 4 px between it and the windows; floating, half its margin evens them out.
+    readonly property bool barFloats: Config.ui.barStyle !== "franja"
+    readonly property int barTall: Math.round(40 * k)
+    readonly property int barEdge: barFloats ? Math.round(8 * k) : 0
+    readonly property int barShadow: barFloats ? Math.round(24 * k) : 0
+    readonly property int barRoom: barEdge + barTall + Math.round(barEdge / 2)
     readonly property bool glass: Config.ui.effects !== "reducido"
     readonly property bool deep: Config.ui.effects === "completo"      // parallax and 3D scenes
 

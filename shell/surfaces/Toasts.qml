@@ -13,7 +13,7 @@ PanelWindow {
     readonly property real gap: 14 * Theme.k
     readonly property real cw: 440 * Theme.k
     readonly property real m: 40 * Theme.k             // room for shadows
-    readonly property real head: Config.ui.bar === "fija" && Config.ui.barSide === "arriba" ? 40 * Theme.k : 18 * Theme.k
+    readonly property real head: Config.ui.bar === "fija" && Config.ui.barSide === "arriba" ? Theme.barRoom : 18 * Theme.k
     screen: Shell.focus_
     visible: rep.count > 0
     anchors { top: true; left: at.endsWith("izquierda"); right: at.endsWith("derecha") }

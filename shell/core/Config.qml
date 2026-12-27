@@ -70,8 +70,9 @@ Singleton {
             property real motion: 1.0                // multiplies every duration; 0 disables movement
             property real density: 0.62              // how much a pane hides what is behind it
             property string bar: "fija"              // fija | auto | oculta
+            property string barStyle: "flotante"     // flotante | franja
             property string barSide: "arriba"        // arriba | abajo
-            property real barOpacity: 0.4            // 0 clear, 1 solid
+            property real barOpacity: 0.4            // of the strip: 0 clear, 1 solid
             property string fontText: "Mona Sans"
             property string fontMono: "Monaspace Neon Var"
             property bool seconds: false

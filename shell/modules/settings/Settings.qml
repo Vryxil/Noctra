@@ -26,7 +26,7 @@ FocusScope {
         color: Config.theme.locked ? Lang.t("Paleta ") + Config.theme.locked : Lang.t("Sigue al fondo"),
         fondos: Walls.items.length + Lang.t(" en la biblioteca"),
         letra: Type.text,
-        panel: ({ fija: Lang.t("Opacidad al ") + Math.round(Config.ui.barOpacity * 100) + Lang.t(" %"), auto: Lang.t("Aparece en el borde"), oculta: Lang.t("Oculto") })[Config.ui.bar],
+        panel: ({ fija: Theme.barFloats ? Lang.t("Flotante") : Lang.t("Opacidad al ") + Math.round(Config.ui.barOpacity * 100) + Lang.t(" %"), auto: Lang.t("Aparece en el borde"), oculta: Lang.t("Oculto") })[Config.ui.bar],
         movimiento: ({ completo: Lang.t("Efectos completos"), equilibrado: Lang.t("Equilibrado"), reducido: Lang.t("Efectos reducidos") })[Config.ui.effects],
         aplicaciones: Lang.t("Navegador, correo, vídeo…"),
         atajos: Binds.list.length ? Binds.list.length + Lang.t(" en uso") : Lang.t("Teclas y qué hacen"),

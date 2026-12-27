@@ -9,7 +9,7 @@ import qs.design
 import qs.services
 import qs.components
 
-// No strip and no boxes: a line of type resting on the wallpaper. Each status
+// A line of type on a floating sheet, or resting on the wallpaper. Each status
 // unfolds its own name under the pointer.
 PanelWindow {
     id: w
@@ -17,16 +17,18 @@ PanelWindow {
     screen: modelData
     readonly property bool top_: Config.ui.barSide !== "abajo"
     readonly property bool auto_: Config.ui.bar === "auto"
-    readonly property real tall: Math.round(40 * Theme.k)
+    readonly property real tall: Theme.barTall
+    readonly property real edge: Theme.barEdge
+    readonly property real side: Theme.barFloats ? 14 : 0      // in line with the windows, see gaps_out in init.lua
     readonly property bool out: !auto_ || hv.hovered || tray.open || linger.running
     visible: Config.ui.bar !== "oculta"
     anchors { left: true; right: true; top: top_; bottom: !top_ }
-    implicitHeight: tall
-    exclusiveZone: auto_ ? 0 : tall
+    implicitHeight: edge + tall + Theme.barShadow
+    exclusiveZone: auto_ ? 0 : Theme.barRoom
     WlrLayershell.layer: auto_ ? WlrLayer.Top : WlrLayer.Bottom
     WlrLayershell.namespace: "noctra-barra"
     color: "transparent"
-    mask: Region { x: 0; width: w.width; height: w.out ? w.tall : 3; y: w.top_ ? 0 : w.tall - height }
+    mask: Region { x: 0; width: w.width; height: w.out ? w.edge + w.tall : 3; y: w.top_ ? 0 : w.height - height }
     HoverHandler { id: hv; onHoveredChanged: if (!hovered) linger.restart() }
     Timer { id: linger; interval: 450 }
 
@@ -39,15 +41,16 @@ PanelWindow {
 
     Item {
         id: line
-        width: parent.width; height: w.tall
-        y: w.out ? 0 : (w.top_ ? -w.tall : w.tall); opacity: w.out ? 1 : 0
-        Behavior on y { NumberAnimation { duration: Motion.base; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.settle } }
+        property real slip: w.out ? 0 : (w.top_ ? -1 : 1) * (w.edge + w.tall)
+        x: w.side; width: parent.width - 2 * w.side; height: w.tall
+        y: (w.top_ ? w.edge : w.height - w.edge - w.tall) + slip; opacity: w.out ? 1 : 0
+        Behavior on slip { NumberAnimation { duration: Motion.base; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.settle } }
         Behavior on opacity { NumberAnimation { duration: Motion.quick } }
-        BarGround { anchors.fill: parent; top_: w.top_; over: w.auto_ }
+        BarGround { anchors.fill: parent; top_: w.top_; over: w.auto_; windowOrigin: Qt.point(0, w.top_ ? 0 : (w.screen?.height ?? 0) - w.height) }
 
         // --- where ----------------------------------------------------------------------------------
         Row {
-            anchors { left: parent.left; leftMargin: 20 * Theme.k; verticalCenter: parent.verticalCenter }
+            anchors { left: parent.left; leftMargin: (!Theme.barFloats ? 20 : w.spaces.length ? 6 : 18) * Theme.k; verticalCenter: parent.verticalCenter }
             spacing: 4 * Theme.k
             Item {
                 id: rail
@@ -120,7 +123,7 @@ PanelWindow {
             Tap { id: tp; anchors.fill: parent; onClicked: s.go(); onWheel: e => s.wheel(e.angleDelta.y > 0 ? 1 : -1) }
         }
         Row {
-            anchors { right: parent.right; rightMargin: 14 * Theme.k; verticalCenter: parent.verticalCenter }
+            anchors { right: parent.right; rightMargin: (Theme.barFloats ? 6 : 14) * Theme.k; verticalCenter: parent.verticalCenter }
             Row {
                 id: tray                       // NetworkManager's own applet would repeat the network a few pixels away
                 property bool open: false
