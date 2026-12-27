@@ -75,7 +75,7 @@ version)  cat "$NOCTRA_ROOT/VERSION" ;;
 *) if english; then cat <<'H'
 noctra start | stop | restart | log | status | doctor | version
 noctra open MODULE        dashboard, launcher, notifications, player, clipboard, wallpapers, performance, power, settings
-noctra page settings PAGE pantallas (displays), sonido (sound), red (network), bluetooth, touchpad, color, fondos (wallpapers), letra (type), movimiento (motion), panel, atajos (shortcuts), aplicaciones (applications), avisos (notifications), portapapeles (clipboard), capturas (screenshots), energia (power), idioma (language), sistema (system)
+noctra page settings PAGE pantallas (displays), sonido (sound), red (network), bluetooth, touchpad, color, fondos (wallpapers), letra (type), movimiento (motion), panel, clima (weather), atajos (shortcuts), aplicaciones (applications), avisos (notifications), portapapeles (clipboard), capturas (screenshots), energia (power), idioma (language), sistema (system)
 noctra shot [sector|ventana|pantalla]   an area, a window or the screen
 noctra lock | session | close
 noctra wallpaper PATH | next | random
@@ -89,7 +89,7 @@ H
 else cat <<'H'
 noctra start | stop | restart | log | status | doctor | version
 noctra open MÓDULO        dashboard, launcher, notifications, player, clipboard, wallpapers, performance, power, settings
-noctra page settings PÁG  pantallas, sonido, red, bluetooth, touchpad, color, fondos, letra, movimiento, panel, atajos, aplicaciones, avisos, portapapeles, capturas, energia, idioma, sistema
+noctra page settings PÁG  pantallas, sonido, red, bluetooth, touchpad, color, fondos, letra, movimiento, panel, clima, atajos, aplicaciones, avisos, portapapeles, capturas, energia, idioma, sistema
 noctra shot [sector|ventana|pantalla]
 noctra lock | session | close
 noctra wallpaper RUTA | next | random

@@ -25,8 +25,8 @@ TRACES = {"quickshell": [CACHE / "quickshell", STATE / "quickshell", DATA / "qui
 STARTED = {"dolphin": [CONFIG / "dolphinrc", CONFIG / "kdeglobals"], "kitty": [CONFIG / "kitty/kitty.conf"]}
 SHORTCUTS = {"SUPER+N": T("Avisos"), "SUPER+W": T("Fondos"), "SUPER+A": "Dashboard", "SUPER+Q": "Terminal", "SUPER+E": "Dolphin", "SUPER+V": T("Portapapeles"), "SUPER+R": T("Reproductor"),
              "SUPER+COMMA": T("Ajustes"), "SUPER+P": T("Rendimiento"), "SUPER+K": T("Energía"), "SUPER+L": T("Bloquear"), "SUPER+SPACE": T("Aplicaciones"), "SUPER+ESCAPE": T("Suspender, reiniciar o apagar"), "SUPER+F": T("Pantalla completa"),
-             "SUPER+SHIFT+V": T("Ventana flotante"), "SUPER+SHIFT+P": T("Ventana pseudo"), "PRINT": T("Capturar la pantalla"), "ALT+PRINT": T("Capturar la ventana"),
-             "SHIFT+PRINT": T("Capturar un sector"), "SUPER+SHIFT+C": T("Elegir qué capturar")}
+             "SUPER+SHIFT+V": T("Ventana flotante"), "SUPER+SHIFT+P": T("Ventana pseudo"), "PRINT": T("Elegir qué capturar"), "ALT+PRINT": T("Capturar la ventana"),
+             "SHIFT+PRINT": T("Capturar la pantalla"), "SUPER+SHIFT+C": T("Elegir qué capturar")}
 
 # Hyprland ships these two doing the same thing: nothing to warn about.
 SAME = {"SUPER+Q": r"terminal|kitty|foot|alacritty|ghostty|wezterm", "SUPER+E": r"fileManager|dolphin"}

@@ -18,10 +18,10 @@ return {
         { "SUPER + E",      "$HOME/.local/bin/noctra files",    "Archivos" },
     },
     capturas = {
-        { "Print",             "@shot-screen", "Capturar la pantalla" },
+        { "Print",             "@shot",        "Elegir qué capturar" },
+        { "SHIFT + Print",     "@shot-screen", "Capturar la pantalla" },
         { "ALT + Print",       "@shot-window", "Capturar la ventana" },
-        { "SHIFT + Print",     "@shot-area",   "Capturar un sector" },
-        { "SUPER + SHIFT + C", "@shot",        "Elegir qué capturar" },     -- también para teclados sin Impr
+        { "SUPER + SHIFT + C", "@shot",        "Elegir qué capturar" },     -- para teclados sin Impr
     },
     sesion = {
         { "SUPER + L",      "@lock",          "Bloquear" },

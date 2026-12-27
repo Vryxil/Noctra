@@ -27,6 +27,7 @@ FocusScope {
         fondos: Walls.items.length + Lang.t(" en la biblioteca"),
         letra: Type.text,
         panel: ({ fija: Lang.t("Opacidad al ") + Math.round(Theme.barOpacity * 100) + Lang.t(" %"), auto: Lang.t("Aparece en el borde"), oculta: Lang.t("Oculto") })[Config.ui.bar],
+        clima: !Config.weather.on ? Lang.t("Apagado") : Weather.placed ? Config.weather.place.name : Lang.t("Falta tu ciudad"),
         movimiento: ({ completo: Lang.t("Efectos completos"), equilibrado: Lang.t("Equilibrado"), reducido: Lang.t("Efectos reducidos") })[Config.ui.effects],
         aplicaciones: Lang.t("Navegador, correo, vídeo…"),
         atajos: Binds.list.length ? Binds.list.length + Lang.t(" en uso") : Lang.t("Teclas y qué hacen"),
@@ -41,7 +42,7 @@ FocusScope {
     function norm(t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") }
     readonly property var shown: query ? index.filter(p => norm(p.text + " " + p.words).includes(norm(query))) : index
     readonly property var entry: index.find(p => p.id === page) ?? index[0]
-    readonly property var pages: ({ pantallas: cDisplays, sonido: cSound, red: cNetwork, bluetooth: cBlue, touchpad: cTouch, color: cColor, fondos: cWalls, letra: cType, movimiento: cMotion, avisos: cNotices, atajos: cKeys, panel: cBar, aplicaciones: cDefaults, portapapeles: cClips, capturas: cShots, idioma: cLang, energia: cEnergy, sistema: cSystem })
+    readonly property var pages: ({ pantallas: cDisplays, sonido: cSound, red: cNetwork, bluetooth: cBlue, touchpad: cTouch, color: cColor, fondos: cWalls, letra: cType, movimiento: cMotion, avisos: cNotices, atajos: cKeys, panel: cBar, clima: cSky, aplicaciones: cDefaults, portapapeles: cClips, capturas: cShots, idioma: cLang, energia: cEnergy, sistema: cSystem })
     Component { id: cDisplays; Displays {} }
     Component { id: cShots; Captures {} }
     Component { id: cSound; Sound {} }
@@ -55,6 +56,7 @@ FocusScope {
     Component { id: cNotices; Alerts {} }
     Component { id: cKeys; Shortcuts {} }
     Component { id: cBar; TopBar {} }
+    Component { id: cSky; Climate {} }
     Component { id: cDefaults; Defaults {} }
     Component { id: cClips; Memory {} }
     Component { id: cEnergy; Rest {} }

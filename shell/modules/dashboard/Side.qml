@@ -10,6 +10,8 @@ import qs.services
 Item {
     id: s
     readonly property real k: Theme.k
+    readonly property bool busy: next.length > 0
+    readonly property real foot: height - figs.y        // what the figures and buttons take
     readonly property var next: {
         const t0 = new Date(Clock.now.getFullYear(), Clock.now.getMonth(), Clock.now.getDate()), hm = Clock.time
         return Agenda.events.filter(e => e.when > t0 || (e.when.getTime() === t0.getTime() && (!e.end || e.end >= hm))).slice(0, 3)

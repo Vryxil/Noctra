@@ -55,10 +55,10 @@ Si la terminal dice que no encuentra `noctra`, abre otra con `Super + Q`: la ord
 
 | Capturas de pantalla | |
 |---|---|
-| `Impr` | La pantalla completa |
-| `Alt + Impr` | La ventana activa, con sus esquinas transparentes |
-| `Mayús + Impr` | El sector que dibujes |
-| `Super + Mayús + C` | Elegir entre las tres; sirve en teclados sin `Impr` |
+| `Impr` | Elegir entre un sector, una ventana o la pantalla |
+| `Mayús + Impr` | La pantalla completa, al momento |
+| `Alt + Impr` | La ventana activa, al momento y con sus esquinas transparentes |
+| `Super + Mayús + C` | Lo mismo que `Impr`, para teclados que no la tienen |
 
 Van al portapapeles y a `Capturas`, dentro de tu carpeta de imágenes. Las dos cosas se cambian en Ajustes → Capturas.
 
@@ -101,6 +101,8 @@ Wallpaper Engine, si lo activaste, se va con lo demás. Tus capturas, los fondos
 - **Diálogos de abrir y guardar.** NOCTRA hace de selector de archivos mediante `xdg-desktop-portal`. Firefox, las aplicaciones GTK 4 y las Qt lo usan sin más. Las que dibujan su propio diálogo GTK reciben la paleta. Una aplicación ya abierta lo nota al reiniciarla.
 - **Compartir pantalla.** Cuando OBS, un navegador o una videollamada quiere ver algo, NOCTRA pregunta qué: una pantalla, una ventana, un escritorio o el sector que dibujes. «No volver a preguntar» deja que esa aplicación recuerde la elección.
 - **Contraseña de administrador.** La pide NOCTRA cuando una aplicación necesita permiso, en lugar del agente de polkit que hubiera. Se apaga en Ajustes → Energía y bloqueo. `sudo` en una terminal sigue preguntando en la terminal.
+- **Clima.** El panel principal enseña el cielo de tu ciudad; al pulsar la tarjeta, las próximas horas dejan sitio a los próximos días. La ciudad, las unidades y el interruptor están en Ajustes → Clima. Sin ciudad, o apagado, no se consulta nada.
+- **Notas.** En el panel principal, pulsa la tarjeta o `Tab` y escribe; `Intro` la guarda y al salir a medias también. Se quedan en tu equipo, en `~/.local/state/noctra/notes.txt`, una por línea. Al desinstalar se borran, salvo con `--keep-data`.
 - **Modo oscuro.** Navegadores y aplicaciones siguen el modo de Ajustes → Color. Los que estén en «claro» u «oscuro» fijo en sus propias preferencias no hacen caso al sistema.
 - **Pantalla completa y bloqueo.** Los avisos esperan en silencio y al salir uno solo dice qué ha llegado; los críticos sí aparecen a pantalla completa. Con la sesión bloqueada solo se puede desbloquear.
 - **DNS.** El de Ajustes → Red se aplica mientras NOCTRA está en marcha, sin contraseña y sin tocar el perfil guardado de la red.
@@ -138,6 +140,8 @@ Para trabajar sobre el código sin instalar, `tools/dev.sh` compila el motor y a
 Diseñado y desarrollado por [Vryxil](https://github.com/Vryxil).
 
 Los fondos animados son obra de [waywallen](https://github.com/waywallen/waywallen), con sus complementos de imagen, vídeo y glTF (licencia MIT), y de [Open Wallpaper Engine](https://github.com/waywallen/open-wallpaper-engine), el complemento que entiende las escenas y páginas de Wallpaper Engine (GPL 2). Los dos son de [hypengw](https://github.com/hypengw). NOCTRA no los incluye: los descarga de sus páginas si activas la función.
+
+Los datos del clima son de [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
 
 ## Licencia
 

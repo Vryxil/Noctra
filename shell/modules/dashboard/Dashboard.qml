@@ -17,7 +17,7 @@ FocusScope {
 
     Component.onCompleted: { Perf.light++; Agenda.refresh(false); if (Config.ui.seconds) Clock.seconds++ }
     Component.onDestruction: { Perf.light--; if (Config.ui.seconds) Clock.seconds-- }
-    // The first letter already belongs to the search, and so do those typed on the way.
+    // The first letter already belongs to the launcher, and so do those typed on the way.
     Keys.onPressed: e => { if (e.text > " " && !(e.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && e.key !== Qt.Key_Delete) { Shell.seed += e.text; if (Shell.active === "dashboard") Shell.open("launcher"); e.accepted = true } }
 
     // --- the light -------------------------------------------------------------
@@ -28,7 +28,7 @@ FocusScope {
         Orb {
             anchors.fill: parent; live: Shell.shown; unrest: 0.06; speed: 0.6
             // 6:00 dawn on the left, 18:00 dusk on the right, night from behind.
-            readonly property real h24: Clock.now.getHours() + Clock.now.getMinutes() / 60
+            readonly property real h24: Weather.dial(Clock.now.getHours() + Clock.now.getMinutes() / 60)
             angle: (h24 - 6) * 15
             front: h24 > 6 && h24 < 18 ? 0.45 : 0.10
         }
@@ -65,18 +65,6 @@ FocusScope {
         }
     }
 
-    // --- the way to applications ---------------------------------------------------------
-    Float {
-        id: finderBox
-        order: 3; depth: 0.5
-        width: 460 * d.k; height: 56 * d.k
-        x: d.width - d.mx - width; y: 508 * d.k - (d.height < 1000 * d.k ? 40 * d.k : 0)
-        Pane { anchors.fill: parent; radius: height / 2; density: ft.containsMouse ? 0.72 : 0.5
-            Glyph { id: fg; name: "search"; size: 20 * d.k; color: Theme.inkMute; x: 20 * d.k; anchors.verticalCenter: parent.verticalCenter }
-            Txt { anchors { left: fg.right; leftMargin: 12 * d.k; verticalCenter: parent.verticalCenter } text: Lang.t("Escribe para abrir una aplicación"); size: Type.lead; tone: 2 }
-            Tap { id: ft; anchors.fill: parent; onClicked: Shell.open("launcher") } }
-    }
-
     // --- calendar ------------------------------------------------------------------------
     Float {
         order: 3; depth: 0.55
@@ -110,19 +98,29 @@ FocusScope {
         }
     }
 
-    // --- playing now -----------------------------------------------------------------------------
-    Float {
-        order: 5; depth: 0.95
-        width: 372 * d.k; height: Media.present ? 372 * d.k : 168 * d.k
-        x: col2.x + col2.width + 24 * d.k; y: d.base - height
-        NowCard { anchors.fill: parent }
+    // --- the weather, and what you want to remember under it -------------------------------------------
+    // The sky takes both columns, or one when the agenda has something to say.
+    Loader {
+        active: Config.weather.on
+        x: pad.x; y: d.base - 470 * d.k; height: pad.y - 24 * d.k - y
+        width: texts.busy ? pad.width : Math.min(860 * d.k, side.x + side.width - x)
+        sourceComponent: Float { order: 5; depth: 0.75; Sky { anchors.fill: parent } }
     }
+    Float {
+        id: pad
+        order: 5; depth: 0.95
+        width: 372 * d.k; height: Config.weather.on ? Math.max(texts.foot, 168 * d.k) : 372 * d.k
+        x: col2.x + col2.width + 24 * d.k; y: d.base - height
+        Notepad { id: notes; anchors.fill: parent }
+    }
+    Keys.onTabPressed: e => { if (notes.busy) e.accepted = false; else notes.write() }
 
     // --- right side: agenda, then the machine ----------------------------------------------------------
     Float {
+        id: side
         order: 6; depth: 0.6
-        width: Math.max(300 * d.k, d.width - d.mx - x); x: col2.x + col2.width + 24 * d.k + 372 * d.k + 24 * d.k
-        y: finderBox.y + finderBox.height + 22 * d.k; height: d.base - y
-        Side { anchors.fill: parent }
+        width: Math.max(300 * d.k, d.width - d.mx - x); x: pad.x + pad.width + 24 * d.k
+        y: 586 * d.k - (d.height < 1000 * d.k ? 40 * d.k : 0); height: d.base - y
+        Side { id: texts; anchors.fill: parent }
     }
 }

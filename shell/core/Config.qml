@@ -26,6 +26,7 @@ Singleton {
     readonly property alias quick: data.quick
     readonly property alias network: data.network
     readonly property alias launcher: data.launcher
+    readonly property alias weather: data.weather
     property bool ready: false
     property bool fresh: false            // there was no file: NOCTRA's first time here
     signal loaded()
@@ -179,6 +180,13 @@ Singleton {
         property JsonObject displays: JsonObject { property var monitors: ({}) }
         property JsonObject network: JsonObject { property var dns: ({}) }      // connection uuid, or "*" -> { id, v4, v6 }
         property JsonObject launcher: JsonObject { property var uses: ({}) }    // desktop id -> times opened
+        property JsonObject weather: JsonObject {
+            property bool on: true
+            property var place: ({})                 // { name, region, lat, lon }; nothing is asked without one
+            property string unit: ""                 // c | f, "" as the system measures
+            property string wind: ""                 // kmh | ms | mph, likewise
+            property bool sun: true                  // the light of the dashboard rises and sets with it
+        }
         property JsonObject quick: JsonObject { property list<string> apps: [] }
     }
 }

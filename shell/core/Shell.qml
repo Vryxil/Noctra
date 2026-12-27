@@ -48,6 +48,7 @@ Singleton {
         { id: "letra", text: Lang.t("Letra e iconos"), about: Lang.t("La voz escrita del sistema y el aspecto de tus archivos."), words: Lang.t("fuente tipografía iconos papirus carpeta tamaño escala interfaz") },
         { id: "movimiento", text: Lang.t("Movimiento"), about: Lang.t("Profundidad, transparencia y ritmo."), words: Lang.t("animaciones transparencia efectos cristal 3d reducir ritmo segundos semana lunes") },
         { id: "panel", text: Lang.t("Panel superior"), about: Lang.t("Cuánto se ve, dónde está y cuándo aparece."), words: Lang.t("barra opacidad transparencia transparente arriba abajo ocultar automático panel superior reloj flotante cristal estilo franja") },
+        { id: "clima", text: Lang.t("Clima"), about: Lang.t("El cielo de tu ciudad en el panel principal."), words: Lang.t("tiempo meteorología temperatura lluvia ciudad ubicación pronóstico previsión grados viento sol") },
         { id: "atajos", text: Lang.t("Atajos"), about: Lang.t("Todo lo que se abre sin tocar el ratón."), words: Lang.t("teclado teclas combinaciones super shortcuts recordar") },
         { id: "aplicaciones", text: Lang.t("Aplicaciones"), about: Lang.t("Con qué se abre cada cosa."), words: Lang.t("predeterminadas navegador correo archivos terminal editor texto imágenes fotos vídeo música pdf comprimidos abrir con por defecto") },
         { id: "avisos", text: Lang.t("Avisos"), about: Lang.t("Qué te interrumpe y cómo suena."), words: Lang.t("notificaciones sonidos no molestar silenciar duración pantalla completa") },
