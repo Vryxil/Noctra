@@ -60,8 +60,6 @@ Van al portapapeles y a `Capturas`, dentro de tu carpeta de imágenes. Las dos c
 
 La lista completa, con los tuyos incluidos, está en Ajustes → Atajos. Para cambiarlos, escribe los que quieras en `~/.config/hypr/noctra/binds.lua`: mandan sobre los de serie. Tus propios ajustes de Hyprland van en `user.lua`, al lado.
 
-Las ventanas nuevas se abren siempre en el lado derecho, esté donde esté el ratón. Para volver al reparto de serie de Hyprland, pon `hl.config({ dwindle = { force_split = 0 } })` en `~/.config/hypr/noctra/user.lua`.
-
 Hyprland usa de serie `Super + V` y `Super + P` para ventana flotante y pseudo: pasan a `Super + Mayús + V` y `Super + Mayús + P`.
 
 En el reproductor, las flechas cambian de canción y `Mayús + flechas` de aplicación.

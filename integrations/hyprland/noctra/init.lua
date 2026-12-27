@@ -39,7 +39,6 @@ hl.config({
         key_press_enables_dpms = true, mouse_move_enables_dpms = true,
     },
     animations = { enabled = true },
-    dwindle = { force_split = 2 },                     -- la nueva, a la derecha (o debajo); no donde esté el ratón
 })
 M.recolor()
 
@@ -59,47 +58,6 @@ end
 -- La shell anima sus propias superficies; dos animaciones a la vez se pelean.
 hl.layer_rule({ name = "noctra-quieta", match = { namespace = "^noctra-.*$" }, no_anim = true })
 hl.layer_rule({ name = "noctra-dialogos", match = { namespace = "^noctra-(avisos|nivel)$" }, above_lock = 0 })
-
--- Las ventanas nuevas van siempre al lado derecho. Con force_split no basta:
--- Hyprland divide la ventana activa, que suele ser la que está bajo el ratón.
--- Por eso, mientras coloca la nueva, la activa pasa a ser la última de la
--- derecha; si la nueva no se queda con el foco, vuelve a la que lo tenía.
--- Con dwindle.force_split a 0 o a 1 en user.lua, esto no hace nada.
-local before, lent
-local function point(w)
-    local still = hl.get_config("cursor.no_warps")
-    hl.config({ cursor = { no_warps = true } })        -- el puntero no se mueve
-    pcall(hl.dispatch, hl.dsp.focus({ window = w }))
-    hl.config({ cursor = { no_warps = still } })
-end
-hl.on("window.open_early", function(new)
-    before, lent = nil, nil
-    if not new or new.floating or not new.workspace or new.workspace.tiled_layout ~= "dwindle" or hl.get_config("dwindle.force_split") ~= 2 then return end
-    local here = hl.get_active_window()
-    if here and (here.group or not here.workspace or here.workspace.id ~= new.workspace.id) then return end
-    -- Abrir una ventana quita la pantalla completa, salvo que lo hayas cambiado.
-    -- Se quita ya, para medir el sitio que ocupa cada una de verdad.
-    local full = new.workspace.fullscreen_window
-    if full then
-        if hl.get_config("misc.on_focus_under_fullscreen") ~= 2 then return end
-        pcall(hl.dispatch, hl.dsp.window.fullscreen({ window = full, mode = full.fullscreen == 1 and "maximized" or "fullscreen", action = "unset" }))
-    end
-    local last, x, y
-    for _, w in ipairs(hl.get_windows({ workspace = new.workspace, floating = false, mapped = true })) do
-        if w.address ~= new.address and not w.hidden then
-            local r, b = w.at.x + w.size.x, w.at.y + w.size.y
-            if not last or r > x + 2 or (r > x - 2 and b > y) then last, x, y = w, r, b end
-        end
-    end
-    if not last or last.group or (here and here.address == last.address) then return end
-    before, lent = here, last.address
-    point(last)
-end)
-hl.on("window.open", function()
-    local w, now = before, hl.get_active_window()
-    before = nil
-    if w and now and now.address == lent then point(w) end
-end)
 
 -- Las aplicaciones piden abrir y guardar al escritorio, que responde con el
 -- selector de NOCTRA. Lo que tú hayas definido antes tiene prioridad.
