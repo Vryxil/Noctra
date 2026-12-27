@@ -105,6 +105,8 @@ Singleton {
             property bool online: false
             property string onlineQuery: "minimal architecture"
             property string onlineKind: "111"        // general, anime and people, as Wallhaven writes it
+            property string onlineOrder: "relevance" // relevance | date_added | toplist | hot | random
+            property string onlineRange: "1M"        // how far back the toplist looks: 1d | 1w | 1M | 6M | 1y
             property string downloads: ""            // "" = the first folder of the library
         }
         property JsonObject live: JsonObject {       // Wallpaper Engine, drawn by waywallen

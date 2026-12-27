@@ -70,9 +70,9 @@ En el reproductor, las flechas cambian de canción y `Mayús + flechas` de aplic
 
 ## Fondos
 
-`Super + W` abre la galería. Al elegir uno, los colores de todo el sistema salen de él. Las carpetas, el cambio automático y las dos fuentes opcionales están en Ajustes → Fondos.
+`Super + W` abre la galería. Al elegir uno, los colores de todo el sistema salen de él. La papelera, o `Supr` dos veces, elimina el archivo para siempre, sea tuyo o descargado de Wallhaven. Las carpetas, el cambio automático y las dos fuentes opcionales están en Ajustes → Fondos.
 
-**Wallhaven** añade un estante «En línea»: entra y escribe, también en español. Lo que descargues va a la carpeta que elijas.
+**Wallhaven** añade un estante «En línea»: entra y escribe, también en español, o mira sin escribir nada los últimos, el toplist, los que están en alza o unos al azar. Lo que descargues va a la carpeta que elijas.
 
 **Wallpaper Engine** mueve los fondos que tienes en Steam. Al activarlo se descarga y configura solo (unos 220 MB, 530 MB en disco) y aparece su estante en la galería.
 

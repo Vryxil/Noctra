@@ -289,6 +289,8 @@ QString still(const QString &from, const QString &to) {
 
 QJsonObject preview(const QJsonObject &args) { return compose(args); }
 
+QString backdropOf(const QString &image) { return Paths::cache() + "/backdrop/" + fingerprint(image) + ".jpg"; }
+
 QJsonObject generate(const QJsonObject &args) {
     QImage img;
     QSize full;
@@ -301,8 +303,7 @@ QJsonObject generate(const QJsonObject &args) {
         pal["locked"] = true;
     }
 
-    const QString key = img.isNull() ? "plain" : fingerprint(pal["image"].toString());
-    const QString backdrop = Paths::cache() + "/backdrop/" + key + ".jpg";
+    const QString backdrop = backdropOf(pal["image"].toString());
     if (!img.isNull() && !QFile::exists(backdrop)) {
         QImage b = img.scaled(400, 400, Qt::KeepAspectRatio, Qt::SmoothTransformation);
         blur(b, std::max(3, b.width() / 34));

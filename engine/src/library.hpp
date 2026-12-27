@@ -13,6 +13,9 @@ public:
     explicit Library(QObject *parent = nullptr);
     void scan(const QStringList &dirs, Reply reply);
     static QJsonArray import(const QStringList &files, const QString &dest);
+    // Gone for good, without passing through the trash.
+    static bool erase(const QString &path, const QStringList &roots, const QString &own);
+    const QStringList &dirs() const { return m_dirs; }
 
 private:
     void launch();

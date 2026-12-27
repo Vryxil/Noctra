@@ -90,6 +90,26 @@ Singleton {
     // --- library ------------------------------------------------------------
     function scan() { scanning = true; Engine.call("library.scan", { dirs: [Paths.wallpapers, ...Config.wallpaper.dirs, ...(Config.wallpaper.online || Config.wallpaper.downloads ? [downloads] : [])] }, r => root.dirs = r.dirs) }
     function importFiles(files) { Engine.call("library.import", { files: files, dest: Config.wallpaper.dirs[0] ?? "~/Pictures/Wallpapers" }, l => { root.scan(); if (l.length) root.apply(l[0], "") }) }
+    // For good, the trash is not involved. NOCTRA's own would be back with the next
+    // update, and those from Wallpaper Engine are Steam's to remove.
+    function erasable(i) { return !!i && !!i.folder && !own(i) }
+    signal changing()                     // the library is about to be another list
+    function erase(path) {
+        Engine.call("library.erase", { path: path, own: Paths.wallpapers }, () => { root._forget(path); root.scan() },
+                    e => { const why = Lang.said(e); Notices.post({ summary: Lang.t("No se pudo eliminar el fondo"), body: why[0].toUpperCase() + why.slice(1) + ".", glyph: "alert", transient: true }); root.scan() })
+    }
+    // Nothing may keep pointing at a picture that is no longer there.
+    function _forget(path) {
+        const w = Config.wallpaper, c = {}
+        changing()
+        all = all.filter(i => i.path !== path)
+        if (w.favorites.includes(path)) w.favorites = [...w.favorites].filter(p => p !== path)
+        for (const k in w.collections) c[k] = w.collections[k].filter(p => p !== path)
+        if (JSON.stringify(c) !== JSON.stringify(w.collections)) w.collections = c
+        for (const k in w.perMonitor) if (w.perMonitor[k].path === path) patch(k, { path: null })
+        if (Config.live.before === path) Config.live.before = ""
+        if (w.current === path) { w.current = Paths.wallpapers + "/penumbra.jpg"; retheme() }
+    }
     function isFavorite(p) { return Config.wallpaper.favorites.includes(p) }
     function toggleFavorite(p) { const f = [...Config.wallpaper.favorites]; const i = f.indexOf(p); i < 0 ? f.push(p) : f.splice(i, 1); Config.wallpaper.favorites = f }
     function setCollection(name, path, on) {
@@ -127,6 +147,7 @@ Singleton {
         }
         function onEvent(name, d) {
             if (name !== "library") return
+            root.changing()
             root.all = d.items
             root.total = d.total
             root.scanning = !d.done
@@ -139,7 +160,9 @@ Singleton {
     property string remoteState: ""       // what to tell when there is nothing to look at
     property string trouble: ""           // the last thing that went wrong
     property bool searching: false
-    property string asked: ""             // as it was typed
+    property string typed: ""             // what is in the field
+    property string asked: ""             // what was looked for: that, or the search to start with, or nothing at all
+    property bool begun: false
     property string sought: ""            // the words that found something
     property int remoteTotal: 0
     property string fetching: ""
@@ -155,15 +178,20 @@ Singleton {
     property bool _literal: false
     property var _call: null
 
+    // Only relevance needs words. The other orders have something to show without them.
+    readonly property string order: Config.wallpaper.onlineOrder
+
     function search(text, literal) {
         if (!Config.wallpaper.online) return
-        const t = (text || "").trim() || Config.wallpaper.onlineQuery
-        if (t === asked && !!literal === _literal && (searching || remote.length) && !trouble) return
+        typed = (text || "").trim()
+        const t = typed || (order === "relevance" ? Config.wallpaper.onlineQuery : "")
+        if (begun && t === asked && !!literal === _literal && (searching || remote.length) && !trouble) return
         _stop()
-        asked = t; _literal = !!literal; _ways = Words.ways(t, _literal || Lang.en); _more = false; trouble = ""; lost = null; sought = ""
+        begun = true; asked = t; _literal = !!literal; _ways = Words.ways(t, _literal || Lang.en); _more = false; trouble = ""; lost = null; sought = ""; remoteTotal = 0
         _open(true)
     }
-    function again() { if (lost) { download(lost, fetched); return } const t = asked; asked = ""; search(t, _literal) }
+    function again() { if (lost) { download(lost, fetched); return } begun = false; search(typed, _literal) }
+    function _anew() { lost = null; if (begun) again() }
     // The next page and, past the last one, the next way of asking. "Any word" is a last resort, not a tail.
     function more() { if (searching || (trouble && !lost) || !remote.length) return; if (_more) _ask(false); else if (_ways.length && !_ways[0].includes(" | ")) _open(false) }
     function _open(first) { _way = _ways[0]; _ways = _ways.slice(1); _next = 1; _ask(first) }
@@ -184,25 +212,28 @@ Singleton {
             const l = r.data.filter(w => !ids.has(w.id)).map(w => ({ id: w.id, path: w.path, thumb: w.thumbs.large, w: w.dimension_x, h: w.dimension_y, colors: w.colors }))
             root._more = r.meta.current_page < r.meta.last_page
             root._next = r.meta.current_page + 1
-            if (l.length && !root.sought) { root.sought = root._way; root.remoteTotal = r.meta.total }
+            if (l.length && !root.sought && !root.remoteTotal) { root.sought = root._way; root.remoteTotal = r.meta.total }
             if (first && !l.length && (root._more || root._ways.length)) { root._more ? root._ask(true) : root._open(true); return }
             root.searching = false
             root.remote = have.concat(l)
-            root.remoteState = root.remote.length ? "" : Lang.t("Nada con esas palabras")
+            root.remoteState = root.remote.length ? "" : root.asked ? Lang.t("Nada con esas palabras") : Lang.t("Nada por aquí")
             if (first) root.found()
             if (root.remote.length < 12) root.more()
         }
-        x.open("GET", base + "/api/v1/search?purity=100&categories=" + Config.wallpaper.onlineKind + "&sorting=relevance&atleast=1920x1080&ratios=landscape&page=" + _next + "&q=" + encodeURIComponent(_way))
+        x.open("GET", base + "/api/v1/search?purity=100&categories=" + Config.wallpaper.onlineKind + "&sorting=" + order + (order === "toplist" ? "&topRange=" + Config.wallpaper.onlineRange : "")
+            + "&atleast=1920x1080&ratios=landscape&page=" + _next + (_way ? "&q=" + encodeURIComponent(_way) : ""))
         x.send()
     }
     Timer { id: late; property bool first; interval: 15000; onTriggered: { root._stop(); root._fail(first, Lang.t("Wallhaven tarda demasiado")) } }
     Timer { id: wait; interval: 15000; onTriggered: root.again() }
     Connections {
         target: Config.wallpaper
-        function onOnlineKindChanged() { root.lost = null; if (root.asked) root.again() }
+        function onOnlineKindChanged() { root._anew() }
+        function onOnlineRangeChanged() { if (root.order === "toplist") root._anew() }
         function onDownloadsChanged() { if (Engine.online) root.scan() }
-        function onOnlineChanged() { if (!Config.wallpaper.online) { root._stop(); root.remote = []; root.asked = ""; root.trouble = "" } if (Engine.online) root.scan() }
+        function onOnlineChanged() { if (!Config.wallpaper.online) { root._stop(); root.remote = []; root.begun = false; root.typed = ""; root.asked = ""; root.trouble = "" } if (Engine.online) root.scan() }
     }
+    onOrderChanged: _anew()
     function download(w, screen) {
         if (dl.running) return
         fetching = w.id; fetched = screen || ""; trouble = ""; lost = w

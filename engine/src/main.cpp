@@ -123,6 +123,7 @@ private:
         else if (cmd == "apps.choose") async(id, [r = a["role"].toString(), x = a["app"].toString()] { return apps::choose(r, x); });
         else if (cmd == "library.scan") m_library.scan(list("dirs"), ok);
         else if (cmd == "library.import") async(id, [files = list("files"), dest = a["dest"].toString()] { return Library::import(files, dest); });
+        else if (cmd == "library.erase") async(id, [p = a["path"].toString(), own = a["own"].toString(), dirs = m_library.dirs()] { return Library::erase(p, dirs, own); });
         else if (cmd == "perf.start") { const int ms = a["interval"].toInt(1000); const bool d = a["detail"].toBool();
             QMetaObject::invokeMethod(&m_perf, [this, ms, d] { m_perf.subscribe(ms, d); }); ok(true); }
         else if (cmd == "perf.stop") { QMetaObject::invokeMethod(&m_perf, &Perf::stop); ok(true); }

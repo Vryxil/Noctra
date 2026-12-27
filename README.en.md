@@ -70,9 +70,9 @@ In the player, the arrows change track and `Shift + arrows` change application.
 
 ## Wallpapers
 
-`Super + W` opens the gallery. When you pick one, the colors of the whole system come from it. Folders, automatic changes and the two optional sources are in Settings → Wallpapers.
+`Super + W` opens the gallery. When you pick one, the colors of the whole system come from it. The trash button, or `Delete` twice, deletes the file for good, whether it is yours or a download from Wallhaven. Folders, automatic changes and the two optional sources are in Settings → Wallpapers.
 
-**Wallhaven** adds an online shelf, “Online”: open it and type, in Spanish too. Downloads go to the folder you choose.
+**Wallhaven** adds an online shelf, “Online”: open it and type, in Spanish too, or browse the latest, the toplist, what is hot or a random pick without typing anything. Downloads go to the folder you choose.
 
 **Wallpaper Engine** brings to life the wallpapers you have on Steam. When you turn it on, it downloads and sets itself up (about 220 MB, 530 MB on disk) and its shelf appears in the gallery.
 

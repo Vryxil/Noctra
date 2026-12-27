@@ -36,16 +36,42 @@ FocusScope {
     // Choosing is leaving: the change is meant to be watched on the desktop.
     property bool leaving: false
     function use() { if (!item || Walls.fetching) return; if (online) { leaving = true; Walls.download(item, monitor) } else if (live) { Live.use(item, monitor); Shell.close() } else { Walls.apply(item.path, monitor); Shell.close() } }
-    Connections { target: Walls; function onApplied() { if (g.leaving) Shell.close() } function onTroubleChanged() { if (Walls.trouble) g.leaving = false } function onFound() { g.index = 0; Qt.callLater(front) } }
-    // The views follow what they had in front when the list changes under them.
-    function front() { walk.currentIndex = Qt.binding(() => g.index); walk.positionViewAtIndex(g.index, PathView.Center); idx.positionViewAtBeginning() }
+    Connections { target: Walls; function onApplied() { if (g.leaving) Shell.close() } function onTroubleChanged() { if (Walls.trouble) g.leaving = false } function onFound() { g.fresh = true; g.index = 0; Qt.callLater(front) }
+        function onChanging() { if (!g.owned) return; if (!g.fresh) g.facing = g.item?.path ?? ""; g.fresh = true; Qt.callLater(g.settle) } }
+    // The views follow what they had in front when the list changes under them. Not
+    // with a new answer: until it is in place, nothing they say about where they are counts.
+    property bool fresh: false
+    function front() { fresh = false; walk.currentIndex = Qt.binding(() => g.index); walk.positionViewAtIndex(g.index, PathView.Center); idx.positionViewAtBeginning() }
+    // The folder changed, or something was erased: the same picture stays in front or,
+    // if it is the one that left, the next one takes its place.
+    property string facing: ""
+    function settle() {
+        const i = list.findIndex(x => x.path === facing)
+        if (i >= 0) index = i
+        fresh = false; walk.currentIndex = Qt.binding(() => g.index); walk.positionViewAtIndex(index, PathView.Center); idx.positionViewAtIndex(index, GridView.Contain)
+    }
+    // Erasing is for good, so it is asked twice, and the second time cannot be the
+    // tail of a double click nor a key held down.
+    property string doomed: ""
+    property real since: 0
+    function erase(i) {
+        if (!owned || !Walls.erasable(list[i])) return
+        const path = list[i].path
+        if (doomed !== path) { index = i; doomed = path; since = Date.now(); calm.restart(); return }
+        if (Date.now() - since < 450) return
+        doomed = ""
+        Walls.erase(path)
+    }
+    Timer { id: calm; interval: 3500; onTriggered: g.doomed = "" }
+    component Erase: Button { property var of; property int at; readonly property bool sure: !!of && g.doomed === of.path
+        glyph: "trash"; kind: sure ? "danger" : "soft"; text: sure ? Lang.t("Eliminar para siempre") : ""; onClicked: g.erase(at) }
     onListChanged: if (index >= list.length) index = Math.max(0, list.length - 1)
     onShelfChanged: Qt.callLater(enter)      // once `online` has followed
     function enter() {
         index = Math.max(0, live ? Live.items.findIndex(i => i.dir === Live.of(room.scr)?.dir) : owned ? list.findIndex(i => i.path === Walls.pathFor(room.scr)) : 0); soon.stop()
         if (owned) walk.positionViewAtIndex(index, PathView.Center)      // start at the one in use
         if (live) Live.look()
-        find.text = online ? (Walls.asked === Config.wallpaper.onlineQuery ? "" : Walls.asked) : query
+        find.text = online ? Walls.typed : query
         if (!online) { forceActiveFocus(); return }
         find.input.forceActiveFocus(); find.input.selectAll()
         Walls.search(find.text)
@@ -72,7 +98,7 @@ FocusScope {
         e.accepted = true
     }
     Component.onCompleted: { if (!owned) Qt.callLater(enter); const i = Walls.items.findIndex(x => x.path === Walls.current); index = Math.max(0, i); show.start() }
-    onItemChanged: show.restart()
+    onItemChanged: { if (item?.path !== doomed) doomed = ""; show.restart() }
     Timer { id: show; interval: 130; onTriggered: { g.tone = null; if (!g.item) return; room.go(g.item); if (!g.online) { const it = g.item; Walls.preview(it.path, p => { if (g.item === it) g.tone = p }) } } }
 
     Keys.onLeftPressed: step(-1)
@@ -84,6 +110,7 @@ FocusScope {
         typed(e)
         if (e.accepted) return
         if (e.key === Qt.Key_F && item && owned) { Walls.toggleFavorite(item.path); e.accepted = true }
+        else if (e.key === Qt.Key_Delete && !find.input.activeFocus && !tuning) { if (!e.isAutoRepeat) erase(index); e.accepted = true }
         else if (e.key === Qt.Key_Space) { mode = mode === "paseo" ? "indice" : "paseo"; e.accepted = true }
         else if (e.key === Qt.Key_Slash) { find.input.forceActiveFocus(); e.accepted = true }
         else if (e.key === Qt.Key_Escape && tuning) { tuning = false; e.accepted = true }
@@ -167,12 +194,26 @@ FocusScope {
         }
     }
 
+    // Online: in what order and, for the toplist, since when.
+    readonly property var orders: [{ id: "relevance", text: Lang.t("Relevancia") }, { id: "date_added", text: Lang.t("Últimos") }, { id: "toplist", text: "Toplist" }, { id: "hot", text: Lang.t("En alza") }, { id: "random", text: Lang.t("Al azar") }]
+    readonly property string orderName: orders.find(o => o.id === Walls.order)?.text ?? ""
+    Row {
+        id: sieve
+        z: 4; visible: g.online && !g.tuning
+        x: g.mx - 14 * g.k; y: 106 * g.k; height: 36 * g.k; spacing: 10 * g.k
+        component Sift: Tabs { size: 36 * g.k; anchors.verticalCenter: parent?.verticalCenter }
+        // Chance again is another chance.
+        Sift { options: g.orders; value: Walls.order; onPicked: id => { if (id === Walls.order) { if (id === "random") Walls.again() } else Config.wallpaper.onlineOrder = id; find.input.forceActiveFocus() } }
+        Sift { visible: Walls.order === "toplist"; value: Config.wallpaper.onlineRange; onPicked: id => { Config.wallpaper.onlineRange = id; find.input.forceActiveFocus() }
+            options: [{ id: "1d", text: Lang.t("Día") }, { id: "1w", text: Lang.t("Semana") }, { id: "1M", text: Lang.t("Mes") }, { id: "6M", text: Lang.t("6 meses") }, { id: "1y", text: Lang.t("Año") }] }
+    }
     // What was asked and how it went, under the words themselves.
     Row {
         z: 4; visible: g.online && !g.tuning && (g.list.length > 0 || Walls.searching)
-        anchors { right: parent.right; rightMargin: g.mx } y: 106 * g.k; height: 30 * g.k; spacing: 12 * g.k; layoutDirection: Qt.RightToLeft
-        Txt { anchors.verticalCenter: parent.verticalCenter; tone: Walls.trouble ? 0 : 1
-            text: Walls.trouble || (Walls.fetching ? Lang.t("Descargando en ") + Paths.pretty(Walls.downloads) : Walls.searching && !Walls.sought ? Lang.t("Buscando «") + Walls.asked + Lang.t("»")
+        anchors { right: parent.right; rightMargin: g.mx } y: 109 * g.k; height: 30 * g.k; spacing: 12 * g.k; layoutDirection: Qt.RightToLeft
+        Txt { anchors.verticalCenter: parent.verticalCenter; tone: Walls.trouble ? 0 : 1; width: Math.min(implicitWidth, g.width - 2 * g.mx - sieve.width - 20 * g.k)
+            text: Walls.trouble || (Walls.fetching ? Lang.t("Descargando en ") + Paths.pretty(Walls.downloads) : Walls.searching && !Walls.remoteTotal ? (Walls.asked ? Lang.t("Buscando «") + Walls.asked + Lang.t("»") : Lang.t("Buscando"))
+                : !Walls.asked ? Walls.remoteTotal.toLocaleString(Lang.locale, "f", 0) + (Walls.remoteTotal === 1 ? Lang.t(" fondo") : Lang.t(" fondos"))
                 : Walls.remoteTotal.toLocaleString(Lang.locale, "f", 0) + (Walls.remoteTotal === 1 ? Lang.t(" resultado de «") : Lang.t(" resultados de «")) + (Walls.sought.replace(/ \| /g, Lang.t(" o ")) || Walls.asked) + Lang.t("»")) }
         Button { anchors.verticalCenter: parent.verticalCenter; visible: Walls.translated && !Walls.trouble; kind: "plain"; size: 30 * g.k; text: Lang.t("Buscar «") + Walls.asked + Lang.t("» tal cual"); onClicked: Walls.search(Walls.asked, true) }
         Button { anchors.verticalCenter: parent.verticalCenter; visible: Walls.trouble !== "" && !Walls.fetching; kind: "plain"; size: 30 * g.k; text: Lang.t("Reintentar"); onClicked: Walls.again() }
@@ -186,7 +227,7 @@ FocusScope {
         Column {
             id: info
             width: parent.width; spacing: 16 * g.k
-            Txt { text: { const n = String(g.online ? Walls.asked : g.item?.name ?? "").replace(/[-_]+/g, " "); return n ? n[0].toUpperCase() + n.slice(1) : "" } width: parent.width; size: Math.round((text.length > 22 ? 64 : 116) * g.k); weight: 620; font.letterSpacing: -size * 0.04; lineHeight: 0.9; maximumLineCount: 2; wrapMode: Text.WordWrap }
+            Txt { text: { const n = String(g.online ? Walls.asked || g.orderName : g.item?.name ?? "").replace(/[-_]+/g, " "); return n ? n[0].toUpperCase() + n.slice(1) : "" } width: parent.width; size: Math.round((text.length > 22 ? 64 : 116) * g.k); weight: 620; font.letterSpacing: -size * 0.04; lineHeight: 0.9; maximumLineCount: 2; wrapMode: Text.WordWrap }
             Txt { size: Type.lead; tone: 1; width: parent.width
                 text: !g.item ? "" : g.live ? ({ video: Lang.t("Vídeo"), web: Lang.t("Página web"), scene: Lang.t("Escena") })[g.item.kind] + "   ·   Wallpaper Engine" : g.item.w + " × " + g.item.h + (g.item.folder ? "   ·   " + (g.item.folder.startsWith(Paths.wallpapers) || g.item.folder.includes("/noctra/") ? Lang.t("Original de NOCTRA") : Paths.pretty(g.item.folder)) : "") + (g.item.path === Walls.current ? Lang.t("   ·   En uso") : "") }
             Row {
@@ -208,6 +249,7 @@ FocusScope {
                 Button { visible: g.owned; size: 54 * g.k; glyph: g.item && Walls.isFavorite(g.item.path) ? "heartOn" : "heart"; onClicked: Walls.toggleFavorite(g.item.path) }
                 Button { visible: g.owned; size: 54 * g.k; glyph: "folder"; text: Lang.t("Colección"); onClicked: shelves.open = !shelves.open }
                 Button { visible: g.owned; size: 54 * g.k; glyph: "crop"; text: Lang.t("Encuadre"); onClicked: { if (g.item.path !== Walls.pathFor(room.scr)) Walls.apply(g.item.path, g.monitor); g.tuning = true } }
+                Erase { visible: g.owned && Walls.erasable(g.item); size: 54 * g.k; of: g.item; at: g.index }
             }
             Tabs { visible: Quickshell.screens.length > 1; options: [{ id: "", text: Lang.t("Todas las pantallas") }, ...Quickshell.screens.map(s => ({ id: s.name, text: s.name }))]; value: g.monitor; onPicked: id => g.monitor = id }
         }
@@ -249,12 +291,12 @@ FocusScope {
             anchors.fill: parent
             model: g.online ? farRow : g.road(g.list)
             currentIndex: g.index
-            onCurrentIndexChanged: if (currentIndex >= g.list.length) Qt.callLater(end); else if (currentIndex !== g.index) g.index = currentIndex
+            onCurrentIndexChanged: if (g.fresh) return; else if (currentIndex >= g.list.length) Qt.callLater(end); else if (currentIndex !== g.index) g.index = currentIndex
             onMovementEnded: end()
             // Dragged past the last one or before the first: back to it.
             function end() {
                 const n = g.list.length
-                if (!n || currentIndex < n) return
+                if (g.fresh || !n || currentIndex < n) return
                 g.index = currentIndex - g.index <= g.index + count - currentIndex ? n - 1 : 0
                 currentIndex = Qt.binding(() => g.index)
             }
@@ -296,7 +338,7 @@ FocusScope {
     Float {
         order: 1; depth: 0.3
         visible: g.mode === "indice" && !g.tuning
-        x: g.mx; y: 124 * g.k; width: g.width - 2 * g.mx; height: g.height - y
+        x: g.mx; y: (g.online ? 158 : 124) * g.k; width: g.width - 2 * g.mx; height: g.height - y
         GridView {
             id: idx
             readonly property int columns: Math.max(2, Math.round(width / (420 * g.k)))
@@ -315,6 +357,8 @@ FocusScope {
                     Behavior on dim { NumberAnimation { duration: Motion.base } } Behavior on zoom { NumberAnimation { duration: Motion.slow; easing.type: Easing.OutCubic } } Behavior on anchors.margins { NumberAnimation { duration: Motion.quick; easing.type: Easing.OutCubic } } }
                 Txt { visible: cell.on || ch.containsMouse; text: cell.modelData.name ?? cell.modelData.w + " × " + cell.modelData.h; size: Type.lead; weight: 560; anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 26 * g.k } }
                 Tap { id: ch; anchors.fill: parent; onClicked: { g.index = cell.index; g.mode = "paseo" } onDoubleClicked: { g.index = cell.index; g.use() } }
+                Erase { visible: g.owned && Walls.erasable(cell.modelData) && (cell.on || ch.containsMouse || hot || sure); size: 40 * g.k; of: cell.modelData; at: cell.index; anchors { right: parent.right; top: parent.top; margins: 18 * g.k }
+                    Rectangle { z: -1; anchors.fill: parent; radius: height / 2; color: Theme.alpha(Theme.abyss, 0.6) } }
             }
         }
     }

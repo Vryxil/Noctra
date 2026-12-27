@@ -1,5 +1,6 @@
 #include "library.hpp"
 #include "color.hpp"
+#include "theme.hpp"
 #include <QImageReader>
 #include <cmath>
 
@@ -39,12 +40,16 @@ QJsonObject measure(const QFileInfo &fi, const QString &key) {
             {"hue", std::round(std::fmod(std::atan2(y, x) * 180 / M_PI + 360, 360))}, {"colors", colors}};
 }
 
+const QStringList &kinds() {
+    static const QStringList l{"*.jpg", "*.jpeg", "*.png", "*.webp", "*.avif", "*.jxl", "*.bmp", "*.tiff"};
+    return l;
+}
+
 void walk(const QString &dir, int depth, QFileInfoList &files, QStringList &dirs) {
     if (depth > kMaxDepth || dirs.size() > 256) return;
     dirs << dir;
-    static const QStringList kinds{"*.jpg", "*.jpeg", "*.png", "*.webp", "*.avif", "*.jxl", "*.bmp", "*.tiff"};
     QDir d(dir);
-    files += d.entryInfoList(kinds, QDir::Files | QDir::Readable, QDir::Name);
+    files += d.entryInfoList(kinds(), QDir::Files | QDir::Readable, QDir::Name);
     for (const QFileInfo &s : d.entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks)) walk(s.absoluteFilePath(), depth + 1, files, dirs);
 }
 
@@ -122,6 +127,24 @@ QJsonArray Library::import(const QStringList &files, const QString &destRaw) {
         if (QFile::copy(fi.absoluteFilePath(), target)) done.append(target);
     }
     return done;
+}
+
+// Only what the gallery can show: a picture inside the folders it looks in, and
+// never one of NOCTRA's own, however the path got here. A link goes, not what it points to.
+bool Library::erase(const QString &path, const QStringList &roots, const QString &own) {
+    const QFileInfo fi(path);
+    const auto under = [](const QString &p, const QString &d) { return !d.isEmpty() && (p + '/').startsWith(d + '/'); };
+    const QString folder = QFileInfo(fi.absolutePath()).canonicalFilePath();
+    const bool ours = under(folder, QFileInfo(own).canonicalFilePath());
+    const bool listed = std::any_of(roots.begin(), roots.end(), [&](const QString &r) { return under(folder, QFileInfo(r).canonicalFilePath()); });
+    if (folder.isEmpty() || ours || !listed || !QDir::match(kinds(), fi.fileName()) || (!fi.isFile() && !fi.isSymLink()))
+        throw std::runtime_error("ese fondo ya no está en la biblioteca");
+    // Its small copies go with it.
+    const QStringList copies{Paths::cache() + "/thumbs/" + keyFor(fi) + ".jpg", theme::backdropOf(fi.absoluteFilePath())};
+    if (!QFile::remove(fi.absoluteFilePath()))
+        throw std::runtime_error(QFileInfo(folder).isWritable() ? "no se pudo eliminar el archivo" : "no tienes permiso para eliminar en esa carpeta");
+    for (const QString &c : copies) QFile::remove(c);
+    return true;
 }
 
 } // namespace noctra
