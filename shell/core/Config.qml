@@ -71,7 +71,7 @@ Singleton {
             property real density: 0.62              // how much a pane hides what is behind it
             property string bar: "fija"              // fija | auto | oculta
             property string barSide: "arriba"        // arriba | abajo
-            property real barOpacity: 0.4            // 0 clear, 1 solid; 0.4 is a breath of shade
+            property real barOpacity: 0.4            // 0 clear, 1 solid
             property string fontText: "Mona Sans"
             property string fontMono: "Monaspace Neon Var"
             property bool seconds: false
