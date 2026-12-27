@@ -118,8 +118,8 @@
 "kitty.conf incluye el tema": "kitty.conf includes the theme",
 "kitty.conf ya incluía el tema": "kitty.conf already included the theme",
 "esquema de color y carpetas de NOCTRA": "NOCTRA's color scheme and folders",
-"Diálogos de abrir y guardar": "Open and save dialogs",
-"las aplicaciones usarán el selector de NOCTRA": "applications will use NOCTRA's picker",
+"Diálogos de abrir, guardar y compartir": "Open, save and share dialogs",
+"las aplicaciones usarán los de NOCTRA": "applications will use NOCTRA's",
 "Modo claro y oscuro": "Light and dark mode",
 "navegadores y aplicaciones seguirán el tema de NOCTRA": "browsers and applications will follow NOCTRA's theme",
 "Restos de versiones anteriores": "Leftovers from earlier versions",
@@ -218,5 +218,11 @@
 "Quedan cosas por retirar": "Some things are left to remove",
 "El registro se conserva para poder repetir la desinstalación": "The record is kept so the uninstall can be repeated",
 "NOCTRA se ha ido. Todo está como estaba.": "NOCTRA is gone. Everything is as it was.",
-"Lo que habías editado tú: {}": "What you had edited: {}"
+"Lo que habías editado tú: {}": "What you had edited: {}",
+"Para compartir pantalla usabas {}; vuelve al desinstalar": "You were using {} to share the screen; it returns when you uninstall",
+"Compartir pantalla": "Screen sharing",
+"lo atiende {}": "handled by {}",
+"Contraseña de administrador": "Administrator password",
+"la pide NOCTRA": "asked by NOCTRA",
+"la pide otro programa": "asked by another program"
 }

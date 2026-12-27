@@ -80,6 +80,7 @@ def deploy(L, engine):
     n = L.tree(SRC / "shell", ROOT / "shell") + L.tree(SRC / "engine/templates", ROOT / "templates") + L.tree(SRC / "assets/sounds", ROOT / "sounds")
     n += L.tree(SRC / "assets/wallpapers", ROOT / "wallpapers") + L.tree(SRC / "installer", ROOT / "installer") + L.tree(SRC / "uninstaller", ROOT / "uninstaller")
     n += L.put(ROOT / "bin/noctrad", engine, 0o755) == "new"
+    n += L.put(ROOT / "bin/share-picker", (SRC / "integrations/portal/share-picker").read_bytes(), 0o755) == "new"
     for f in ("VERSION", "LICENSE"): n += L.put(ROOT / f, (SRC / f).read_bytes()) == "new"
     n += L.put(HOME / ".local/bin/noctra", (SRC / "bin/noctra").read_bytes(), 0o755) == "new"
     n += L.put(CONFIG / "systemd/user/noctra.service", (SRC / "integrations/systemd/noctra.service").read_bytes()) == "new"
@@ -126,9 +127,9 @@ def dolphin(L):
     UI.act(T("esquema de color y carpetas de NOCTRA") if n else T("sin cambios"))
 
 def dialogs(L):
-    """Open and save, for every application: NOCTRA answers the desktop portal,
-    and GTK programs that insist on their own dialog get the palette."""
-    UI.title(T("Diálogos de abrir y guardar"))
+    """Open, save and share the screen, for every application: NOCTRA answers the
+    desktop portal, and GTK programs that insist on their own dialog get the palette."""
+    UI.title(T("Diálogos de abrir, guardar y compartir"))
     P = SRC / "integrations/portal"; C = CONFIG / "xdg-desktop-portal"
     L.put(DATA / "xdg-desktop-portal/portals/noctra.portal", (P / "noctra.portal").read_bytes())
     # Not D-Bus activatable on purpose: the portal would wait for the shell while
@@ -140,10 +141,15 @@ def dialogs(L):
     n = L.key(conf, "preferred", "org.freedesktop.impl.portal.FileChooser", "noctra;gtk")
     for v in ("gtk-3.0", "gtk-4.0"):
         runtime(L, CONFIG / v / "noctra.css"); n += L.block(CONFIG / v / "gtk.css", ['@import url("noctra.css");'], "/*", "", top=True)
+    # What to share is asked by Hyprland's portal, with the program written here. The last line wins.
+    share = checks.hypr_dir() / "xdph.conf"; other = checks.picker(share)
+    if other and not other.startswith(f"{ROOT}/"): UI.note(T("Para compartir pantalla usabas {}; vuelve al desinstalar", other))
+    s = L.block(share, [f"screencopy:custom_picker_binary = {ROOT}/bin/share-picker"], "#", ""); n += s
     if not UI.dry:
         succeeds("busctl", "--user", "call", "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "ReloadConfig")
+        if s: succeeds("systemctl", "--user", "try-restart", "xdg-desktop-portal-hyprland.service")
         succeeds("systemctl", "--user", "try-restart", "xdg-desktop-portal.service")
-    UI.act(T("las aplicaciones usarán el selector de NOCTRA") if n else T("sin cambios"))
+    UI.act(T("las aplicaciones usarán los de NOCTRA") if n else T("sin cambios"))
 
 def dark(L):
     """Applications ask the portal whether the system is dark. The shell answers

@@ -21,6 +21,8 @@ La idea que ordena NOCTRA: **una sola luz y lo que no alcanza**. El fondo de pan
 | Rendimiento | Una cifra y su línea del último minuto; las secciones entran por el lado hacia el que te mueves |
 | Energía | Una elección entre pocas, explicada |
 | Archivos | Ventana flotante: lugares, contenido, vista previa |
+| Compartir | Lo que hay, a la vista: cada pantalla y cada ventana con su imagen, y una sola elección |
+| Permiso | Quién lo pide y para qué, un campo y dos salidas; nada más en la pantalla |
 
 ## Superficies y profundidad
 

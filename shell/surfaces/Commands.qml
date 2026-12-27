@@ -50,7 +50,7 @@ Item {
         function profile(id: string): void { if (root.shut) return; id === "next" ? Energy.cycle() : Energy.set(id) }
         function dnd(minutes: int): void { if (root.shut) return; Notices.setDnd(minutes) }
         function status(): string {
-            return JSON.stringify({ active: Shell.active, locked: Shell.locked, secure: Shell.secure, engine: Engine.online, volume: Audio.volume, muted: Audio.muted, brightness: Light.value,
+            return JSON.stringify({ active: Shell.active, locked: Shell.locked, secure: Shell.secure, keeper: Shell.keeper, asked: Shell.asked, engine: Engine.online, volume: Audio.volume, muted: Audio.muted, brightness: Light.value,
                                     profile: Energy.active, profiles: Energy.profiles, wallpaper: Walls.current, palette: Theme.palette.tokens?.accent ?? "", notifications: Notices.history.length,
                                     dnd: Notices.dnd, player: Media.player?.identity ?? "", clips: Clips.items.length, walls: Walls.items.length })
         }

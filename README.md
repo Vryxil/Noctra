@@ -99,6 +99,8 @@ Wallpaper Engine, si lo activaste, se va con lo demás. Tus capturas, los fondos
 ## Conviene saber
 
 - **Diálogos de abrir y guardar.** NOCTRA hace de selector de archivos mediante `xdg-desktop-portal`. Firefox, las aplicaciones GTK 4 y las Qt lo usan sin más. Las que dibujan su propio diálogo GTK reciben la paleta. Una aplicación ya abierta lo nota al reiniciarla.
+- **Compartir pantalla.** Cuando OBS, un navegador o una videollamada quiere ver algo, NOCTRA pregunta qué: una pantalla, una ventana, un escritorio o el sector que dibujes. «No volver a preguntar» deja que esa aplicación recuerde la elección.
+- **Contraseña de administrador.** La pide NOCTRA cuando una aplicación necesita permiso, en lugar del agente de polkit que hubiera. Se apaga en Ajustes → Energía y bloqueo. `sudo` en una terminal sigue preguntando en la terminal.
 - **Modo oscuro.** Navegadores y aplicaciones siguen el modo de Ajustes → Color. Los que estén en «claro» u «oscuro» fijo en sus propias preferencias no hacen caso al sistema.
 - **Pantalla completa y bloqueo.** Los avisos esperan en silencio y al salir uno solo dice qué ha llegado; los críticos sí aparecen a pantalla completa. Con la sesión bloqueada solo se puede desbloquear.
 - **DNS.** El de Ajustes → Red se aplica mientras NOCTRA está en marcha, sin contraseña y sin tocar el perfil guardado de la red.
@@ -110,7 +112,7 @@ Wallpaper Engine, si lo activaste, se va con lo demás. Tus capturas, los fondos
 ## Estructura
 
 ```
-engine/        noctrad: paleta, miniaturas, portapapeles, sensores, brillo, portal de archivos (C++/Qt)
+engine/        noctrad: paleta, miniaturas, portapapeles, sensores, brillo, portales de archivos y pantalla (C++/Qt)
   templates/   lo que se genera para Kitty, Dolphin, GTK, Hyprland y SDDM
 shell/         la interfaz (Quickshell/QML)
   design/      tokens: color, letra, movimiento, iconos
@@ -118,7 +120,7 @@ shell/         la interfaz (Quickshell/QML)
   core/        estado, preferencias, idioma, conexión con el motor
   services/    audio, red, energía, avisos… una sola instancia de cada uno
   modules/     un módulo por carpeta
-  surfaces/    barra, avisos emergentes, capturas, selector de archivos
+  surfaces/    barra, avisos emergentes, capturas, archivos, compartir, permisos
   lock/        bloqueo con PAM
   i18n/        el libro en inglés: el español va escrito en el código
 integrations/  Hyprland, Kitty, SDDM, systemd, portal

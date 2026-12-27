@@ -171,6 +171,7 @@ Singleton {
             property int screenOffMinutes: 15
             property bool beforeSleep: true
             property bool preview: false             // show notification contents while locked
+            property bool agent: true                // ask for the administrator's password (polkit)
         }
         property JsonObject input: JsonObject { property var touchpad: ({}) }
         property JsonObject displays: JsonObject { property var monitors: ({}) }

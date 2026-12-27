@@ -99,6 +99,8 @@ Wallpaper Engine, if you turned it on, goes with the rest. Your screenshots, the
 ## Good to know
 
 - **Open and save dialogs.** NOCTRA acts as the file picker through `xdg-desktop-portal`. Firefox, GTK 4 and Qt applications use it as is. Those that draw their own GTK dialog receive the palette. An application that is already open picks it up when restarted.
+- **Screen sharing.** When OBS, a browser or a video call wants to see something, NOCTRA asks what: a screen, a window, a workspace or an area you draw. “Do not ask again” lets that application remember the choice.
+- **Administrator password.** NOCTRA asks for it when an application needs permission, in place of whichever polkit agent you had. Turn it off in Settings → Power and lock. `sudo` in a terminal still asks in the terminal.
 - **Dark mode.** Browsers and applications follow the mode in Settings → Color. Those set to a fixed light or dark in their own preferences ignore the system.
 - **Fullscreen and lock.** Notifications wait silently, and afterwards a single one tells you what arrived; critical ones do show over fullscreen. While the session is locked, the only thing you can do is unlock it.
 - **DNS.** The one in Settings → Network applies while NOCTRA is running, without a password and without touching the saved network profile.
@@ -110,7 +112,7 @@ Wallpaper Engine, if you turned it on, goes with the rest. Your screenshots, the
 ## Structure
 
 ```
-engine/        noctrad: palette, thumbnails, clipboard, sensors, brightness, file portal (C++/Qt)
+engine/        noctrad: palette, thumbnails, clipboard, sensors, brightness, file and screen portals (C++/Qt)
   templates/   what is generated for Kitty, Dolphin, GTK, Hyprland and SDDM
 shell/         the interface (Quickshell/QML)
   design/      tokens: color, type, motion, icons
@@ -118,7 +120,7 @@ shell/         the interface (Quickshell/QML)
   core/        state, preferences, language, connection to the engine
   services/    audio, network, power, notifications… a single instance of each
   modules/     one module per folder
-  surfaces/    bar, pop-up notifications, screenshots, file picker
+  surfaces/    bar, pop-up notifications, screenshots, files, sharing, permissions
   lock/        lock screen with PAM
   i18n/        the English book: Spanish is written in the code
 integrations/  Hyprland, Kitty, SDDM, systemd, portal

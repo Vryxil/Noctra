@@ -5,7 +5,7 @@
 //   <- {"id": 7, "ok": true, "data": ...}      reply
 //   <- {"ev": "perf", "data": ...}             event
 // It exits when stdin closes, so it can never outlive the shell.
-// `noctrad theme|preview|machine` are one-shot commands for scripts.
+// `noctrad theme|preview|machine|share` are one-shot commands for scripts.
 #include "apps.hpp"
 #include "clipboard.hpp"
 #include "shot.hpp"
@@ -18,6 +18,8 @@
 #include "icons.hpp"
 #include "theme.hpp"
 #include "files.hpp"
+#include "polkit.hpp"
+#include "share.hpp"
 #include <QDir>
 #include <QCoreApplication>
 #include <QSaveFile>
@@ -59,6 +61,7 @@ public:
         m_session.start();
         m_power.start();
         m_agent.start();
+        m_share.start();             // before the name they share is on the bus
         m_files.start();
 
         fcntl(0, F_SETFL, fcntl(0, F_GETFL) | O_NONBLOCK);
@@ -164,6 +167,8 @@ private:
         else if (cmd == "files.check") async(id, [p = a["path"].toString()] { return FilePortal::check(p); });
         else if (cmd == "files.mkdir") async(id, [p = a["path"].toString()] { return FilePortal::mkdir(p); });
         else if (cmd == "files.answer") { m_files.answer(a); ok(true); }
+        else if (cmd == "share.answer") { m_share.answer(a["id"].toString(), a["selection"].toString()); ok(true); }
+        else if (cmd == "polkit.relieve") async(id, [] { return polkit::relieve(); });
         else if (cmd == "calendar.agenda") Session::agenda(a["days"].toInt(14), ok, this);
         else no("orden desconocida: " + cmd);
     }
@@ -179,18 +184,20 @@ private:
     Power m_power;
     PairingAgent m_agent;
     FilePortal m_files;
+    SharePicker m_share;
 };
 
 static int oneShot(const QStringList &args) {
     const QString verb = args.value(1);
     if (verb == "machine") { put(Perf::machine()); return 0; }
     if (verb == "touchpads") { put({{"touchpads", Session::touchpads()}}); return 0; }
+    if (verb == "share") return SharePicker::ask(args.contains("--allow-token"));
     if (verb == "opens" && args.size() > 2) { printf("%s\n", qPrintable(apps::current(args[2]))); return 0; }
     if (verb != "theme" && verb != "preview") {
         fputs("uso: noctrad                      (modo servicio, JSON por stdin)\n"
               "     noctrad theme  --image F [--accent #hex] [--flavor fiel|vibrante|mineral|mono] [--mode dark|light]\n"
               "                    [--targets kitty,dolphin,hyprland,sddm] [--templates DIR]\n"
-              "     noctrad preview --image F [...]\n     noctrad machine | touchpads\n     noctrad opens TIPO | terminal   (qué aplicación lo abre)\n", stderr);
+              "     noctrad preview --image F [...]\n     noctrad machine | touchpads\n     noctrad opens TIPO | terminal   (qué aplicación lo abre)\n     noctrad share [--allow-token]   (selector de pantalla para xdg-desktop-portal-hyprland)\n", stderr);
         return verb == "--help" || verb == "help" ? 0 : 2;
     }
     QJsonObject a;

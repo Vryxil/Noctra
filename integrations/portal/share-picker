@@ -1,0 +1,7 @@
+#!/bin/sh
+# Hyprland llama a esto cuando una aplicación pide ver la pantalla (xdph.conf).
+# Contesta NOCTRA; si no está en marcha, el selector de siempre.
+"${0%/*}/noctrad" share "$@"
+r=$?
+[ $r = 75 ] || [ $r -ge 126 ] || exit $r
+exec hyprland-share-picker "$@"

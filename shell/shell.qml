@@ -22,5 +22,8 @@ ShellRoot {
     Lock {}
     Commands {}
     Files {}
+    Share {}
+    // Apart, and by name: with a Quickshell that lacks polkit only this is missed, not the desktop.
+    LazyLoader { active: Config.ready && Config.lock.agent; source: Quickshell.shellPath("surfaces/Auth.qml") }
     Variants { model: Quickshell.screens; Capture {} }
 }

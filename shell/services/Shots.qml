@@ -23,6 +23,9 @@ Singleton {
 
     property int _n: 0
     property var _then: null
+    property var _give: null
+    property var _fail: null
+    readonly property bool lent: _give !== null      // the area is for someone else: nothing is kept
 
     // Pick by hand. The same key again puts it away.
     function choose(what) {
@@ -44,9 +47,14 @@ Singleton {
             shootWindow(w)
         })
     }
-    function cancel() { open = false; _toss() }
-    function turn(d) { const i = modes.findIndex(m => m.id === mode); setMode(modes[(i + d + modes.length) % modes.length].id) }
-    function setMode(m) { if (modes.some(x => x.id === m)) { mode = m; Config.capture.mode = m } }
+    // Drawing an area for another purpose: then(screen, area), or then() if it was dropped.
+    function borrow(then) {
+        if (open) cancel()
+        _freeze(Quickshell.screens.map(s => s.name), () => { mode = "sector"; _give = then; open = true }, then)
+    }
+    function cancel() { const g = _give; _give = null; open = false; _toss(); g?.() }
+    function turn(d) { if (lent) return; const i = modes.findIndex(m => m.id === mode); setMode(modes[(i + d + modes.length) % modes.length].id) }
+    function setMode(m) { if (!lent && modes.some(x => x.id === m)) { mode = m; Config.capture.mode = m } }
 
     function local(w, s) {                  // a window's place on a screen, clipped to it
         const x = Math.max(0, w.x - s.x), y = Math.max(0, w.y - s.y)
@@ -63,6 +71,7 @@ Singleton {
         const s = Quickshell.screens.find(s => s.name === name), c = Config.capture
         if (!s || !frames[name] || r.width < 1 || r.height < 1) { cancel(); return }
         const files = Object.values(frames)
+        if (lent) { const g = _give; _give = null; open = false; _toss(); g(name, r); return }
         open = false
         taken(name, r, radius)
         Sounds.play("captura")
@@ -84,12 +93,12 @@ Singleton {
     // --- freezing ------------------------------------------------------------------
     readonly property string _dir: Paths.runtime + "/shots"
     property real _power: 2
-    function _freeze(names, then) {
-        if (grab.running || settle.running) return
+    function _freeze(names, then, fail) {
+        if (grab.running || settle.running) { fail?.(); return }
         const ours = Notices.toasts.filter(t => t.category === "captura")
         for (const t of ours) Notices.lapse(t.id)
         _toss()
-        _n++; _then = then; home = Shell.focusedScreen()?.name ?? names[0]
+        _n++; _then = then; _fail = fail ?? null; home = Shell.focusedScreen()?.name ?? names[0]
         grab.names = names
         settle.interval = ours.length ? 90 : 1          // the last shot's notice must not appear in this one
         settle.start()
@@ -107,10 +116,11 @@ for x in $p; do wait "$x" || { echo mal; exit; }; done; echo bien`, "shots", roo
         stdout: StdioCollector { onStreamFinished: {
             const l = text.trim().split("\n"), end = l.pop()
             const then = root._then, f = {}
-            root._then = null
+            const fail = root._fail
+            root._then = null; root._fail = null
             for (const n of grab.names) f[n] = root._dir + "/" + root._n + "-" + n + ".ppm"
             if (end !== "bien") {
-                root._bin(Object.values(f))
+                root._bin(Object.values(f)); fail?.()
                 Notices.post({ summary: Lang.t("No se pudo capturar la pantalla"), body: end === "falta" ? Lang.t("Falta el programa grim. «noctra update» lo instala.") : Lang.t("El compositor no entregó la imagen."), glyph: "crop", category: "captura" })
                 return
             }

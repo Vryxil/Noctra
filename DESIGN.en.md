@@ -21,6 +21,8 @@ The idea that gives NOCTRA its order: **a single light, and what it does not rea
 | Performance | One figure and its line over the last minute; sections enter from the side you are moving towards |
 | Power | One choice among a few, explained |
 | Files | A floating window: places, contents, preview |
+| Sharing | What there is, in plain sight: every screen and window with its picture, and a single choice |
+| Permission | Who asks and what for, one field and two ways out; nothing else on the screen |
 
 ## Surfaces and depth
 

@@ -89,6 +89,13 @@ def sddm_overrides():
         if re.search(r"^\s*Current\s*=", text, re.M) and Path(f).name > "10-noctra.conf" or (f == "/etc/sddm.conf" and re.search(r"^\s*Current\s*=", text, re.M)): hits.append(Path(f))
     return [h for h in hits if h.name != "10-noctra.conf"]
 
+def picker(conf):
+    """The program Hyprland's portal asks what to share with, or "" for its own."""
+    try: text = conf.read_text()
+    except (OSError, UnicodeDecodeError): return ""
+    section = re.findall(r"^\s*(?:screencopy:|)custom_picker_binary\s*=\s*([^#\n]*?)\s*(?:#.*)?$", text, re.M)
+    return section[-1] if section else ""
+
 def doctor(ledger):
     bad = 0
     def line(ok, name, why=""):
@@ -124,8 +131,12 @@ def doctor(ledger):
             if "Current=noctra" not in f.read_text().replace(" ", ""): line(None, "SDDM", T("{} elige otro tema", f))
     if (DATA / "xdg-desktop-portal/portals/noctra.portal").exists() and os.environ.get("WAYLAND_DISPLAY"):
         o = succeeds("busctl", "--user", "status", "org.freedesktop.impl.portal.desktop.noctra"); line(True if o else None, T("Abrir y guardar archivos"), T("lo atiende NOCTRA") if o else T("responderá cuando la shell esté en marcha"))
+    if any(b["file"].endswith("xdph.conf") for b in d["blocks"]):
+        o = picker(hypr_dir() / "xdph.conf"); mine = o == f"{ROOT}/bin/share-picker"; line(True if mine else None, T("Compartir pantalla"), T("lo atiende NOCTRA") if mine else T("lo atiende {}", o or "hyprland-share-picker"))
     if have("systemctl"):
         s = service("power-profiles-daemon.service", verb="is-active"); line(True if s == "active" else None, T("Perfiles de energía"), T("activos") if s == "active" else T("el servicio no está en marcha"))
     r = subprocess.run([str(HOME / ".local/bin/noctra"), "status"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True) if (HOME / ".local/bin/noctra").exists() else None
+    if r and r.returncode == 0 and '"keeper"' in r.stdout:
+        mine = '"keeper":true' in r.stdout.replace(" ", ""); line(True if mine else None, T("Contraseña de administrador"), T("la pide NOCTRA") if mine else T("la pide otro programa"))
     line(True if r and r.returncode == 0 else None, "Shell", T("en marcha") if r and r.returncode == 0 else T("no está en marcha en esta sesión"))
     return bad

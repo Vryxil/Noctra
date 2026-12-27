@@ -27,4 +27,8 @@ Page {
         Line { title: Lang.t("Mostrar el contenido de los avisos"); hint: Lang.t("Apagado, solo se ve cuántos hay"); Switch { checked: p.c.preview; onToggled: v => Config.lock.preview = v } }
         Line { title: Lang.t("Bloquear ahora"); hint: "Super + L"; Button { text: Lang.t("Bloquear"); glyph: "lock"; onClicked: Shell.lock() } }
     }
+    Group {
+        title: Lang.t("Permisos")
+        Line { title: Lang.t("Pedir la contraseña de administrador"); hint: Lang.t("Cuando una aplicación la necesita. Apagado, vuelve el programa de antes al iniciar sesión"); Switch { checked: p.c.agent; onToggled: v => Config.lock.agent = v } }
+    }
 }

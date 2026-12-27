@@ -176,7 +176,7 @@ def uninstall(a):
     for s in d["services"]:
         if service(s["unit"]) == "enabled" and s["was"] != "enabled": sudo("systemctl", "disable", *(["--now"] if s["active"] != "active" and s["unit"] != "sddm.service" else []), s["unit"], check=False)
     if have("systemctl"): UI.dry or succeeds("systemctl", "--user", "daemon-reload")
-    if not UI.dry and any("portal" in p for p in F): succeeds("busctl", "--user", "call", "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "ReloadConfig"); succeeds("systemctl", "--user", "try-restart", "xdg-desktop-portal.service")
+    if not UI.dry and any("portal" in p for p in F): succeeds("busctl", "--user", "call", "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "ReloadConfig"); succeeds("systemctl", "--user", "try-restart", "xdg-desktop-portal-hyprland.service"); succeeds("systemctl", "--user", "try-restart", "xdg-desktop-portal.service")
     for p in data:
         if a.keep_data and p in personal: UI.note(T("{} se conserva", pretty(p))); continue
         if not owned(p): UI.warn(T("{} no parece de NOCTRA; no lo borro", pretty(p))); continue

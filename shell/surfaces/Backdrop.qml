@@ -18,6 +18,10 @@ PanelWindow {
     color: Theme.abyss
     visible: !Live.covers(modelData.name)      // an animated one is playing: nothing to paint underneath
 
+    // Shows nothing. The first capture has to agree on formats with the compositor;
+    // done here, at the start, whoever asks to share the screen does not wait for it.
+    ScreencopyView {}
+
     readonly property string wanted: Walls.pathFor(modelData.name)
     readonly property string fit: Walls.fitFor(modelData.name)
     readonly property point offset: Walls.offsetFor(modelData.name)

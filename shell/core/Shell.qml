@@ -16,6 +16,10 @@ Singleton {
     property ShellScreen screen: Quickshell.screens[0] ?? null
     property bool locked: false
     property bool secure: false
+    property bool sharing: false          // choosing what an application may see
+    property bool signing: false          // the administrator's password is being asked for
+    readonly property bool asked: sharing || signing      // a question stands over everything and has the keyboard
+    property bool keeper: false           // that password is ours to ask for
     property bool shown: false            // the stage is lit; layers key their entrance on this
     property point pointer: Qt.point(0, 0) // eased, -1..1 from the centre; drives parallax
 
@@ -49,7 +53,7 @@ Singleton {
         { id: "avisos", text: Lang.t("Avisos"), about: Lang.t("Qué te interrumpe y cómo suena."), words: Lang.t("notificaciones sonidos no molestar silenciar duración pantalla completa") },
         { id: "portapapeles", text: Lang.t("Portapapeles"), about: Lang.t("Qué se recuerda, cuánto tiempo y qué nunca."), words: Lang.t("historial privacidad contraseñas excluir limpiar") },
         { id: "capturas", text: Lang.t("Capturas"), about: Lang.t("Qué pasa con lo que fotografías de la pantalla."), words: Lang.t("captura de pantalla screenshot sector ventana completa carpeta puntero imprimir recorte") },
-        { id: "energia", text: Lang.t("Energía y bloqueo"), about: Lang.t("Cuándo descansar y cuándo cerrar la puerta."), words: Lang.t("bloquear pantalla suspender apagar perfil batería inactividad") },
+        { id: "energia", text: Lang.t("Energía y bloqueo"), about: Lang.t("Cuándo descansar y cuándo cerrar la puerta."), words: Lang.t("bloquear pantalla suspender apagar perfil batería inactividad administrador contraseña permiso sudo polkit") },
         { id: "idioma", text: Lang.t("Idioma"), about: Lang.t("En qué te habla NOCTRA."), words: Lang.t("idioma language español inglés english spanish traducción lengua") },
         { id: "sistema", text: Lang.t("Sistema"), about: Lang.t("El equipo y la propia NOCTRA."), words: Lang.t("versión kernel acerca restaurar configuración github autor vryxil") }
     ]
@@ -66,7 +70,7 @@ Singleton {
         return screen && Quickshell.screens.includes(screen) ? screen : Quickshell.screens[0]
     }
     function open(name, params) {
-        if (locked || !modules[name]) return
+        if (locked || asked || !modules[name]) return
         screen = focusedScreen()
         intent = params || {}
         previous = active
