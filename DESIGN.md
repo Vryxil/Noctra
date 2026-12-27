@@ -1,3 +1,5 @@
+**Español** · [English](DESIGN.en.md)
+
 # Penumbra
 
 La idea que ordena NOCTRA: **una sola luz y lo que no alcanza**. El fondo de pantalla pone el color, una luz ambiental lo recorre y las superficies existen solo donde hay algo que leer o tocar. Con las animaciones apagadas debe reconocerse igual: por la luz lateral, los títulos grandes y el vacío.

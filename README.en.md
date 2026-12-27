@@ -126,7 +126,7 @@ uninstaller/   restoration from that record
 assets/        original wallpapers and sounds
 ```
 
-The visual rules are in [DESIGN.md](DESIGN.md) (in Spanish).
+The visual rules are in [DESIGN.en.md](DESIGN.en.md).
 
 To work on the code without installing, `tools/dev.sh` builds the engine and starts the shell from this folder, reloading on save. After changing a shader, run `tools/build-shaders.sh`.
 
