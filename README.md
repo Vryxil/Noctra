@@ -1,3 +1,5 @@
+**Español** · [English](README.en.md)
+
 # NOCTRA
 
 Shell de escritorio para Arch Linux y Hyprland. Una sola pieza: barra, avisos, galería de fondos, panel principal, portapapeles, reproductor, ajustes, rendimiento, energía, bloqueo, selector de archivos y pantalla de inicio de sesión, todo con los colores del fondo que tengas puesto.
