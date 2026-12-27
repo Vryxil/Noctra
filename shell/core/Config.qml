@@ -8,6 +8,7 @@ import Quickshell.Io
 Singleton {
     id: root
     readonly property alias ui: data.ui
+    readonly property alias locale: data.locale
     readonly property alias theme: data.theme
     readonly property alias wallpaper: data.wallpaper
     readonly property alias live: data.live
@@ -26,6 +27,7 @@ Singleton {
     readonly property alias network: data.network
     readonly property alias launcher: data.launcher
     property bool ready: false
+    property bool fresh: false            // there was no file: NOCTRA's first time here
     signal loaded()
 
     function save() { write.restart() }
@@ -44,7 +46,7 @@ Singleton {
         onLoaded: { root.ready = true; root.loaded() }
         onLoadFailed: err => {
             root.ready = true
-            if (err === FileViewError.FileNotFound) write.restart()
+            if (err === FileViewError.FileNotFound) { root.fresh = true; write.restart() }
             root.loaded()
         }
 
@@ -59,6 +61,9 @@ Singleton {
     }
 
     component Prefs: JsonAdapter {
+        property JsonObject locale: JsonObject {
+            property string language: "auto"         // auto | es | en
+        }
         property JsonObject ui: JsonObject {
             property real scale: 1.0
             property string effects: "completo"      // completo | equilibrado | reducido

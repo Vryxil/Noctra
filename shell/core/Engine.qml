@@ -20,7 +20,7 @@ Singleton {
     function call(cmd, args, ok, fail) {
         const id = _next++
         if (ok || fail) _waiting[id] = { ok: ok, fail: fail }
-        if (!proc.running) { fail?.("el motor no está en marcha"); delete _waiting[id]; return }
+        if (!proc.running) { fail?.(Lang.t("el motor no está en marcha")); delete _waiting[id]; return }
         proc.write(JSON.stringify({ id: id, cmd: cmd, args: args || {} }) + "\n")
     }
 
@@ -36,7 +36,7 @@ Singleton {
         if (!w) { if (!m.ok) console.warn("noctrad:", m.error); return }
         delete _waiting[m.id]
         if (m.ok) w.ok?.(m.data)
-        else w.fail ? w.fail(m.error) : console.warn("noctrad:", m.error)
+        else w.fail ? w.fail(Lang.said(m.error)) : console.warn("noctrad:", m.error)
     }
 
     Process {
@@ -50,7 +50,7 @@ Singleton {
             root.online = false
             root._waiting = {}
             root._crashes++
-            root.error = "noctrad terminó (código " + code + ")"
+            root.error = Lang.t("noctrad terminó (código ") + code + ")"
             if (root._crashes < 6) respawn.start()
         }
     }

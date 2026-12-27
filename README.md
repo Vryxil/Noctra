@@ -12,6 +12,8 @@ Shell de escritorio para Arch Linux y Hyprland. Una sola pieza: barra, avisos, g
 | **Ajustes** | **Selector de archivos** |
 | ![Ajustes](docs/ajustes.jpg) | ![Selector de archivos](docs/archivos.jpg) |
 
+NOCTRA habla español e inglés. Sigue el idioma de tu sistema; para elegirlo tú, Ajustes → Idioma. La pantalla de acceso, el instalador y la orden `noctra` van detrás.
+
 ## Instalar
 
 Necesitas Arch Linux con Hyprland 0.55 o posterior (configuración en Lua).
@@ -113,11 +115,12 @@ engine/        noctrad: paleta, miniaturas, portapapeles, sensores, brillo, port
 shell/         la interfaz (Quickshell/QML)
   design/      tokens: color, letra, movimiento, iconos
   components/  piezas compartidas
-  core/        estado, preferencias, conexión con el motor
+  core/        estado, preferencias, idioma, conexión con el motor
   services/    audio, red, energía, avisos… una sola instancia de cada uno
   modules/     un módulo por carpeta
   surfaces/    barra, avisos emergentes, capturas, selector de archivos
   lock/        bloqueo con PAM
+  i18n/        el libro en inglés: el español va escrito en el código
 integrations/  Hyprland, Kitty, SDDM, systemd, portal
 installer/     instalación con registro de cambios
 uninstaller/   restauración a partir de ese registro
@@ -126,7 +129,7 @@ assets/        fondos y sonidos originales
 
 Las reglas visuales están en [DESIGN.md](DESIGN.md).
 
-Para trabajar sobre el código sin instalar, `tools/dev.sh` compila el motor y arranca la shell desde esta carpeta, recargando al guardar. Tras cambiar un shader, `tools/build-shaders.sh`.
+Para trabajar sobre el código sin instalar, `tools/dev.sh` compila el motor y arranca la shell desde esta carpeta, recargando al guardar. Tras cambiar un shader, `tools/build-shaders.sh`; tras cambiar un texto, `tools/check-lang.py` dice qué falta por traducir.
 
 ## Créditos
 

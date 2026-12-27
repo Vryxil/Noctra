@@ -68,8 +68,8 @@ PanelWindow {
         function onPick(kind) {
             const back = Shell.active, page = Shell.settingsPage, dir = kind !== "images"
             Shell.close()
-            w.push({ id: "", own: true, mode: dir ? "folder" : "open", multiple: !dir, app: "", title: kind === "captures" ? "Una carpeta para tus capturas" : kind === "downloads" ? "Una carpeta para lo que descargues" : kind === "steam" ? "La carpeta de Steam que contiene «steamapps»" : dir ? "Una carpeta para tus fondos" : "Imágenes para tus fondos", accept: dir ? "Usar esta carpeta" : "Añadir",
-                filters: dir ? [] : [{ name: "Imágenes", globs: [], mimes: ["image/*"] }], filter: 0, choices: [], folder: "", name: "",
+            w.push({ id: "", own: true, mode: dir ? "folder" : "open", multiple: !dir, app: "", title: kind === "captures" ? Lang.t("Una carpeta para tus capturas") : kind === "downloads" ? Lang.t("Una carpeta para lo que descargues") : kind === "steam" ? Lang.t("La carpeta de Steam que contiene «steamapps»") : dir ? Lang.t("Una carpeta para tus fondos") : Lang.t("Imágenes para tus fondos"), accept: dir ? Lang.t("Usar esta carpeta") : Lang.t("Añadir"),
+                filters: dir ? [] : [{ name: Lang.t("Imágenes"), globs: [], mimes: ["image/*"] }], filter: 0, choices: [], folder: "", name: "",
                 done: paths => {
                     if (paths.length && kind === "captures") Config.capture.folder = Paths.pretty(paths[0])
                     else if (paths.length && kind === "downloads") Config.wallpaper.downloads = Paths.pretty(paths[0])
@@ -152,9 +152,9 @@ PanelWindow {
         if (t.startsWith("/") || t.startsWith("~")) return
         query = t; cursor = t && items.length ? 0 : -1
     }
-    function jump(t) { if (t.startsWith("/") || t.startsWith("~")) Engine.call("files.check", { path: t }, r => { if (r.dir) go(r.path); else if (r.exists) { go(r.path.replace(/\/[^/]+$/, "") || "/") } else trouble = "No existe " + t }); else if (items.length) act(Math.max(0, cursor)) }
-    function weigh(b) { return b === undefined ? "" : b < 1000 ? b + " B" : b < 1e6 ? (b / 1e3).toFixed(0) + " kB" : b < 1e9 ? (b / 1e6).toFixed(1).replace(".", ",") + " MB" : (b / 1e9).toFixed(2).replace(".", ",") + " GB" }
-    function when(ms) { const d = new Date(ms), n = new Date(), days = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); return days === 0 ? "Hoy, " + Qt.formatTime(d, "HH:mm") : days === 1 ? "Ayer" : days < 7 ? Qt.locale("es").dayName(d.getDay()) : Qt.locale("es").toString(d, n.getFullYear() === d.getFullYear() ? "d MMM" : "d MMM yyyy") }
+    function jump(t) { if (t.startsWith("/") || t.startsWith("~")) Engine.call("files.check", { path: t }, r => { if (r.dir) go(r.path); else if (r.exists) { go(r.path.replace(/\/[^/]+$/, "") || "/") } else trouble = Lang.t("No existe ") + t }); else if (items.length) act(Math.max(0, cursor)) }
+    function weigh(b) { return b === undefined ? "" : b < 1000 ? b + " B" : b < 1e6 ? (b / 1e3).toFixed(0) + " kB" : b < 1e9 ? Lang.decimal((b / 1e6).toFixed(1)) + " MB" : Lang.decimal((b / 1e9).toFixed(2)) + " GB" }
+    function when(ms) { const d = new Date(ms), n = new Date(), days = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); return days === 0 ? Lang.t("Hoy, ") + Qt.formatTime(d, "HH:mm") : days === 1 ? Lang.t("Ayer") : days < 7 ? Lang.locale.dayName(d.getDay()) : Lang.day(d, n.getFullYear() !== d.getFullYear()) }
 
     // --- the room ---------------------------------------------------------------------------------------
     Rectangle { id: veil; anchors.fill: parent; color: Theme.abyss; opacity: w.lit ? 0.58 : 0; Behavior on opacity { NumberAnimation { duration: w.lit ? Motion.base : Motion.quick } } }
@@ -196,7 +196,7 @@ PanelWindow {
                 id: side
                 x: 34 * w.k; y: 36 * w.k; width: 190 * w.k; height: parent.height - 72 * w.k; spacing: 2 * w.k
                 Repeater {
-                    model: [{ name: "Recientes", path: "", group: "" }, ...w.places]
+                    model: [{ name: Lang.t("Recientes"), path: "", group: "" }, ...w.places]
                     Column {
                         id: pl
                         required property var modelData
@@ -205,9 +205,9 @@ PanelWindow {
                         readonly property bool opens: index > 0 && modelData.group !== "" && w.places[index - 2]?.group !== modelData.group
                         visible: index > 0 || !w.wantsDir && !w.saving
                         width: side.width
-                        Txt { visible: pl.opens; text: pl.modelData.group; size: Type.caption; tone: 2; topPadding: 20 * w.k; bottomPadding: 6 * w.k }
+                        Txt { visible: pl.opens; text: Lang.said(pl.modelData.group); size: Type.caption; tone: 2; topPadding: 20 * w.k; bottomPadding: 6 * w.k }
                         Item { width: parent.width; height: 38 * w.k
-                            Txt { anchors.verticalCenter: parent.verticalCenter; width: parent.width; text: pl.modelData.name; size: Type.lead; weight: pl.on ? 600 : 460; color: pl.on ? Theme.ink : ph.containsMouse ? Theme.inkSoft : Theme.inkMute; Behavior on color { ColorAnimation { duration: Motion.quick } } }
+                            Txt { anchors.verticalCenter: parent.verticalCenter; width: parent.width; text: pl.modelData.path === Paths.home ? Lang.t("Inicio") : pl.modelData.name; size: Type.lead; weight: pl.on ? 600 : 460; color: pl.on ? Theme.ink : ph.containsMouse ? Theme.inkSoft : Theme.inkMute; Behavior on color { ColorAnimation { duration: Motion.quick } } }
                             Tap { id: ph; anchors.fill: parent; onClicked: w.go(pl.modelData.path) } }
                     }
                 }
@@ -222,7 +222,7 @@ PanelWindow {
                     spacing: 14 * w.k; height: 40 * w.k
                     AppIcon { visible: w.app ? true : false; entry: w.app; size: 34 * w.k; anchors.verticalCenter: parent.verticalCenter }
                     Txt { anchors.verticalCenter: parent.verticalCenter; size: Type.title; width: Math.min(implicitWidth, room.width - 60 * w.k)
-                        text: w.ask?.own ? w.ask.title : (w.who || "Una aplicación") + (w.saving ? " quiere guardar un archivo" : w.ask?.mode === "saveMany" ? " quiere guardar " + (w.ask.files.length) + " archivos" : w.ask?.mode === "folder" ? " pide una carpeta" : w.ask?.multiple ? " pide archivos" : " pide un archivo") }
+                        text: w.ask?.own ? w.ask.title : (w.who || Lang.t("Una aplicación")) + (w.saving ? Lang.t(" quiere guardar un archivo") : w.ask?.mode === "saveMany" ? Lang.t(" quiere guardar ") + (w.ask.files.length) + Lang.t(" archivos") : w.ask?.mode === "folder" ? Lang.t(" pide una carpeta") : w.ask?.multiple ? Lang.t(" pide archivos") : Lang.t(" pide un archivo")) }
                 }
                 Item {
                     id: way
@@ -230,7 +230,7 @@ PanelWindow {
                     Row {
                         id: crumbs
                         height: parent.height; x: -8 * w.k
-                        readonly property var parts: { const h = Paths.home, p = w.path; if (!w.settled) return []; if (!p) return [{ t: "Recientes", p: "" }]; const inHome = p === h || p.startsWith(h + "/"), out = [inHome ? { t: "Inicio", p: h } : { t: "Equipo", p: "/" }]; let acc = inHome ? h : ""; for (const s of p.slice(inHome ? h.length : 0).split("/").filter(x => x)) { acc += "/" + s; out.push({ t: s, p: acc }) } return out.length > 5 ? [out[0], { t: "…", p: out[out.length - 4].p }, ...out.slice(-3)] : out }
+                        readonly property var parts: { const h = Paths.home, p = w.path; if (!w.settled) return []; if (!p) return [{ t: Lang.t("Recientes"), p: "" }]; const inHome = p === h || p.startsWith(h + "/"), out = [inHome ? { t: Lang.t("Inicio"), p: h } : { t: Lang.t("Equipo"), p: "/" }]; let acc = inHome ? h : ""; for (const s of p.slice(inHome ? h.length : 0).split("/").filter(x => x)) { acc += "/" + s; out.push({ t: s, p: acc }) } return out.length > 5 ? [out[0], { t: "…", p: out[out.length - 4].p }, ...out.slice(-3)] : out }
                         Repeater { model: crumbs.parts
                             Item { id: cr; required property var modelData; required property int index; readonly property bool last: index === crumbs.parts.length - 1
                                 width: ct.implicitWidth + 16 * w.k + (last ? 0 : 14 * w.k); height: crumbs.height
@@ -240,7 +240,7 @@ PanelWindow {
                     }
                     Row {
                         anchors.right: parent.right; spacing: 6 * w.k; height: parent.height
-                        Field { id: find; width: 220 * w.k; glyph: "search"; placeholder: "Buscar o escribir ruta"; onEdited: t => w.typed(t); onAccepted: t => { w.jump(t); if (t.startsWith("/") || t.startsWith("~")) { text = ""; Qt.callLater(w.rest) } }
+                        Field { id: find; width: 220 * w.k; glyph: "search"; placeholder: Lang.t("Buscar o escribir ruta"); onEdited: t => w.typed(t); onAccepted: t => { w.jump(t); if (t.startsWith("/") || t.startsWith("~")) { text = ""; Qt.callLater(w.rest) } }
                             Keys.onDownPressed: lap.forceActiveFocus()
                             Connections { target: w; function onPathChanged() { find.text = "" } } }
                         Button { glyph: Config.files.view === "lista" ? "apps" : "list"; kind: "plain"; onClicked: Config.files.view = Config.files.view === "lista" ? "mosaico" : "lista" }
@@ -250,8 +250,8 @@ PanelWindow {
                 Row {
                     id: making
                     anchors { top: way.bottom; topMargin: 10 * w.k } height: w.naming ? Theme.control : 0; visible: w.naming; spacing: 8 * w.k
-                    Field { id: fresh; width: 300 * w.k; placeholder: "Nombre de la carpeta"; onAccepted: t => { if (t.trim()) Engine.call("files.mkdir", { path: w.path + "/" + t.trim() }, p => { w.naming = false; fresh.text = ""; w.go(p); lap.forceActiveFocus() }, e => w.trouble = e[0].toUpperCase() + e.slice(1)) } }
-                    Button { text: "Crear"; enabled: fresh.text.trim() !== ""; onClicked: fresh.accepted(fresh.text) }
+                    Field { id: fresh; width: 300 * w.k; placeholder: Lang.t("Nombre de la carpeta"); onAccepted: t => { if (t.trim()) Engine.call("files.mkdir", { path: w.path + "/" + t.trim() }, p => { w.naming = false; fresh.text = ""; w.go(p); lap.forceActiveFocus() }, e => w.trouble = e[0].toUpperCase() + e.slice(1)) } }
+                    Button { text: Lang.t("Crear"); enabled: fresh.text.trim() !== ""; onClicked: fresh.accepted(fresh.text) }
                 }
                 Item {
                     id: hall
@@ -299,8 +299,8 @@ PanelWindow {
                     }
                     Column {
                         visible: w.items.length === 0; anchors.centerIn: parent; spacing: 6 * w.k; width: parent.width * 0.7
-                        Txt { width: parent.width; horizontalAlignment: Text.AlignHCenter; size: Type.lead; text: !w.settled ? "" : w.query ? "Nada se llama así aquí" : w.wantsDir ? "No hay carpetas dentro" : "Está vacía" }
-                        Txt { visible: w.filtered > 0 && !w.wantsDir; width: parent.width; horizontalAlignment: Text.AlignHCenter; tone: 2; wrapMode: Text.Wrap; text: w.filtered === 1 ? "Hay un archivo de otro tipo" : "Hay " + w.filtered + " archivos de otro tipo" }
+                        Txt { width: parent.width; horizontalAlignment: Text.AlignHCenter; size: Type.lead; text: !w.settled ? "" : w.query ? Lang.t("Nada se llama así aquí") : w.wantsDir ? Lang.t("No hay carpetas dentro") : Lang.t("Está vacía") }
+                        Txt { visible: w.filtered > 0 && !w.wantsDir; width: parent.width; horizontalAlignment: Text.AlignHCenter; tone: 2; wrapMode: Text.Wrap; text: w.filtered === 1 ? Lang.t("Hay un archivo de otro tipo") : Lang.t("Hay ") + w.filtered + Lang.t(" archivos de otro tipo") }
                     }
                 }
                 // What you are about to hand over, seen large.
@@ -316,7 +316,7 @@ PanelWindow {
                         Behavior on opacity { NumberAnimation { duration: Motion.quick } }
                         readonly property int n: w.items.filter(i => !i.dir).length
                         Txt { width: parent.width; text: parent.n; size: Type.head; tone: 1 }
-                        Txt { width: parent.width; wrapMode: Text.Wrap; tone: 2; text: (parent.n === 1 ? "archivo" : "archivos") + (w.query ? " con ese nombre" : (w.ask?.filters[w.filter]?.mimes.length || w.ask?.filters[w.filter]?.globs.some(g => g !== "*")) ? " del tipo que pide" : "") }
+                        Txt { width: parent.width; wrapMode: Text.Wrap; tone: 2; text: (parent.n === 1 ? Lang.t("archivo") : Lang.t("archivos")) + (w.query ? Lang.t(" con ese nombre") : (w.ask?.filters[w.filter]?.mimes.length || w.ask?.filters[w.filter]?.globs.some(g => g !== "*")) ? Lang.t(" del tipo que pide") : "") }
                     }
                     Column {
                         opacity: aside.it ? 1 : 0; width: 244 * w.k; spacing: 5 * w.k
@@ -355,20 +355,20 @@ PanelWindow {
                     TextInput { id: nm; anchors { fill: parent; leftMargin: 26 * w.k; rightMargin: 26 * w.k } verticalAlignment: TextInput.AlignVCenter; clip: true; selectByMouse: true; color: Theme.ink; selectionColor: Theme.accent; selectedTextColor: Theme.accentInk; font { family: Type.display; pixelSize: Type.title; weight: 540 }
                         text: w.name; onTextEdited: { w.name = text; w.clash = false } onAccepted: w.accept()
                         Binding { target: nm; property: "text"; value: w.name }
-                        Txt { visible: nm.text === ""; anchors.fill: parent; text: "Ponle nombre"; tone: 2; size: Type.title } }
+                        Txt { visible: nm.text === ""; anchors.fill: parent; text: Lang.t("Ponle nombre"); tone: 2; size: Type.title } }
                 }
                 Item {
                     anchors.bottom: parent.bottom; width: parent.width; height: Theme.control
                     Txt { anchors.verticalCenter: parent.verticalCenter; width: parent.width - acts.width - 20 * w.k; tone: w.trouble || w.clash ? 0 : 2; color: w.trouble || w.clash ? Theme.crit : Theme.inkMute
-                        text: w.trouble ? w.trouble[0].toUpperCase() + w.trouble.slice(1) : w.clash ? "Ya hay un archivo con ese nombre." : w.saving && w.path && !w.writable ? "No tienes permiso para guardar aquí." : w.saving && !w.path ? "Elige dónde guardarlo." : w.saving ? "En " + Paths.pretty(w.path)
-                            : w.chosen.length > 1 ? w.chosen.length + " archivos, " + w.weigh(w.chosen.reduce((s, i) => s + (i.size ?? 0), 0)) : w.wantsDir ? Paths.pretty(w.chosen.find(i => i.dir)?.path ?? w.path) : w.ask?.multiple ? "Ctrl o Mayús para elegir varios" : "" }
+                        text: w.trouble ? w.trouble[0].toUpperCase() + w.trouble.slice(1) : w.clash ? Lang.t("Ya hay un archivo con ese nombre.") : w.saving && w.path && !w.writable ? Lang.t("No tienes permiso para guardar aquí.") : w.saving && !w.path ? Lang.t("Elige dónde guardarlo.") : w.saving ? Lang.t("En ") + Paths.pretty(w.path)
+                            : w.chosen.length > 1 ? w.chosen.length + Lang.t(" archivos, ") + w.weigh(w.chosen.reduce((s, i) => s + (i.size ?? 0), 0)) : w.wantsDir ? Paths.pretty(w.chosen.find(i => i.dir)?.path ?? w.path) : w.ask?.multiple ? Lang.t("Ctrl o Mayús para elegir varios") : "" }
                     Row {
                         id: acts
                         anchors.right: parent.right; spacing: 8 * w.k
                         // Each press moves to the next kind of file.
                         Button { visible: (w.ask?.filters.length ?? 0) > 1 || (w.ask?.filters.length === 1 && !w.ask.own); enabled: (w.ask?.filters.length ?? 0) > 1; kind: "plain"; text: w.ask?.filters[w.filter]?.name ?? ""; glyph: "layers"; onClicked: { w.filter = (w.filter + 1) % w.ask.filters.length; if (!w.saving) w.reload() } }
-                        Button { text: "Cancelar"; onClicked: w.finish([]) }
-                        Button { kind: w.clash ? "danger" : "solid"; enabled: w.ready; text: w.clash ? "Reemplazar" : w.ask?.accept || (w.saving || w.ask?.mode === "saveMany" ? "Guardar" : w.ask?.mode === "folder" ? "Elegir" : "Abrir"); onClicked: w.accept() }
+                        Button { text: Lang.t("Cancelar"); onClicked: w.finish([]) }
+                        Button { kind: w.clash ? "danger" : "solid"; enabled: w.ready; text: w.clash ? Lang.t("Reemplazar") : w.ask?.accept || (w.saving || w.ask?.mode === "saveMany" ? Lang.t("Guardar") : w.ask?.mode === "folder" ? Lang.t("Elegir") : Lang.t("Abrir")); onClicked: w.accept() }
                     }
                 }
             }

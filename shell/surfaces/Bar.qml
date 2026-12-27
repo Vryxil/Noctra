@@ -89,7 +89,7 @@ PanelWindow {
                 width: cl.implicitWidth; height: w.tall
                 Row { id: cl; anchors.centerIn: parent; spacing: 9 * Theme.k
                     Txt { id: hm; text: Clock.time; size: Type.lead; weight: 620; font.letterSpacing: -0.2 }
-                    Txt { anchors.baseline: hm.baseline; text: Clock.es.dayName(Clock.now.getDay(), Locale.ShortFormat).replace(".", "") + " " + Clock.now.getDate(); tone: 1 } }
+                    Txt { anchors.baseline: hm.baseline; text: Lang.locale.dayName(Clock.now.getDay(), Locale.ShortFormat).replace(".", "") + " " + Clock.now.getDate(); tone: 1 } }
                 Tap { anchors.fill: parent; onClicked: Shell.toggle("dashboard") }
             }
             Item {
@@ -139,11 +139,11 @@ PanelWindow {
                     }
                 }
             }
-            Status { visible: Notices.unread > 0 || Notices.dnd; glyph: Notices.dnd ? "bellOff" : "bell"; text: Notices.unread > 0 ? Notices.unread + "" : ""; label: Notices.dnd ? "No molestar" : ""; tint: Notices.dnd ? Theme.inkMute : Theme.accent; onGo: Shell.toggle("notifications") }
+            Status { visible: Notices.unread > 0 || Notices.dnd; glyph: Notices.dnd ? "bellOff" : "bell"; text: Notices.unread > 0 ? Notices.unread + "" : ""; label: Notices.dnd ? Lang.t("No molestar") : ""; tint: Notices.dnd ? Theme.inkMute : Theme.accent; onGo: Shell.toggle("notifications") }
             Status { visible: Net.available; glyph: Net.glyph; label: Net.label; onGo: Shell.open("settings", { page: "red" }) }
             Status { visible: Blue.on; glyph: Blue.linked.length ? "headphones" : "bluetooth"; label: Blue.label; onGo: Shell.open("settings", { page: "bluetooth" }) }
-            Status { visible: Audio.hasSink; glyph: Audio.glyph; label: Audio.muted ? "Silencio" : Math.round(Audio.volume * 100) + " %"; onGo: Audio.toggleMute(); onWheel: d => Audio.bump(d) }
-            Status { visible: Energy.hasBattery; glyph: Energy.charging ? "bolt" : "leaf"; tint: Energy.level < 0.15 && !Energy.charging ? Theme.crit : Theme.inkSoft; text: Math.round(Energy.level * 100) + " %"; label: Energy.remaining; onGo: Shell.toggle("power") }
+            Status { visible: Audio.hasSink; glyph: Audio.glyph; label: Audio.muted ? Lang.t("Silencio") : Math.round(Audio.volume * 100) + Lang.t(" %"); onGo: Audio.toggleMute(); onWheel: d => Audio.bump(d) }
+            Status { visible: Energy.hasBattery; glyph: Energy.charging ? "bolt" : "leaf"; tint: Energy.level < 0.15 && !Energy.charging ? Theme.crit : Theme.inkSoft; text: Math.round(Energy.level * 100) + Lang.t(" %"); label: Energy.remaining; onGo: Shell.toggle("power") }
         }
     }
 }

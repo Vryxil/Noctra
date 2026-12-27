@@ -55,10 +55,10 @@ FocusScope {
                 size: Type.lead; tone: 1; width: 860 * d.k
                 text: {
                     const p = [], today = Clock.now.getFullYear() + "-" + (Clock.now.getMonth() + 1) + "-" + Clock.now.getDate(), n = Agenda.days[today] ?? 0
-                    if (Agenda.source) p.push(n ? n + (n === 1 ? " evento hoy" : " eventos hoy") : "Sin eventos hoy")
-                    p.push(Notices.unread ? Notices.unread + (Notices.unread === 1 ? " aviso sin leer" : " avisos sin leer") : "Nada pendiente")
-                    if (Energy.hasBattery) p.push("Batería al " + Math.round(Energy.level * 100) + " %")
-                    if (Notices.dnd) p.push("No molestar activo")
+                    if (Agenda.source) p.push(n ? n + (n === 1 ? Lang.t(" evento hoy") : Lang.t(" eventos hoy")) : Lang.t("Sin eventos hoy"))
+                    p.push(Notices.unread ? Notices.unread + (Notices.unread === 1 ? Lang.t(" aviso sin leer") : Lang.t(" avisos sin leer")) : Lang.t("Nada pendiente"))
+                    if (Energy.hasBattery) p.push(Lang.t("Batería al ") + Math.round(Energy.level * 100) + Lang.t(" %"))
+                    if (Notices.dnd) p.push(Lang.t("No molestar activo"))
                     return p.join("   ·   ")
                 }
             }
@@ -73,7 +73,7 @@ FocusScope {
         x: d.width - d.mx - width; y: 508 * d.k - (d.height < 1000 * d.k ? 40 * d.k : 0)
         Pane { anchors.fill: parent; radius: height / 2; density: ft.containsMouse ? 0.72 : 0.5
             Glyph { id: fg; name: "search"; size: 20 * d.k; color: Theme.inkMute; x: 20 * d.k; anchors.verticalCenter: parent.verticalCenter }
-            Txt { anchors { left: fg.right; leftMargin: 12 * d.k; verticalCenter: parent.verticalCenter } text: "Escribe para abrir una aplicación"; size: Type.lead; tone: 2 }
+            Txt { anchors { left: fg.right; leftMargin: 12 * d.k; verticalCenter: parent.verticalCenter } text: Lang.t("Escribe para abrir una aplicación"); size: Type.lead; tone: 2 }
             Tap { id: ft; anchors.fill: parent; onClicked: Shell.open("launcher") } }
     }
 
@@ -93,11 +93,11 @@ FocusScope {
         Column {
             id: levels
             width: parent.width; spacing: 12 * d.k
-            Level { width: parent.width; label: Audio.hasSink ? "Volumen" : "Sin salida de audio"; enabled: Audio.hasSink; glyph: Audio.glyph; off: Audio.muted
+            Level { width: parent.width; label: Audio.hasSink ? Lang.t("Volumen") : Lang.t("Sin salida de audio"); enabled: Audio.hasSink; glyph: Audio.glyph; off: Audio.muted
                 value: Audio.volume; max: Audio.ceiling; reading: Audio.muted ? "silencio" : Math.round(Audio.volume * 100) + ""; onMoved: v => Audio.setVolume(v); onGlyphClicked: Audio.toggleMute() }
-            Level { width: parent.width; label: Audio.hasSource ? "Micrófono" : "Sin micrófono"; enabled: Audio.hasSource; glyph: Audio.micGlyph; off: Audio.micMuted
+            Level { width: parent.width; label: Audio.hasSource ? Lang.t("Micrófono") : Lang.t("Sin micrófono"); enabled: Audio.hasSource; glyph: Audio.micGlyph; off: Audio.micMuted
                 value: Audio.micVolume; reading: Audio.micMuted ? "silencio" : Math.round(Audio.micVolume * 100) + ""; onMoved: v => Audio.setMic(v); onGlyphClicked: Audio.toggleMic() }
-            Level { width: parent.width; label: Light.available ? "Brillo" : "Brillo no regulable"; enabled: Light.available; glyph: Config.light.night ? "moon" : "sun"; reading: enabled ? Math.round(Light.value * 100) + "" : ""
+            Level { width: parent.width; label: Light.available ? Lang.t("Brillo") : Lang.t("Brillo no regulable"); enabled: Light.available; glyph: Config.light.night ? "moon" : "sun"; reading: enabled ? Math.round(Light.value * 100) + "" : ""
                 value: Light.value; onMoved: v => Light.set(Light.main, "brillo", v); onGlyphClicked: Config.light.night = !Config.light.night }
         }
         Row {
@@ -105,7 +105,7 @@ FocusScope {
             Linked { width: (col2.width - parent.spacing) / 2; height: 176 * d.k; title: "Wi-Fi"; state_: Net.label; detail: Net.detail; glyph: Net.glyph; on: Net.wifiOn && Net.hasWifi || Net.wired !== null; can: Net.hasWifi && !Net.blocked
                 onFlip: Net.setWifi(!Net.wifiOn); onMore: Shell.open("settings", { page: "red" }) }
             Linked { width: (col2.width - parent.spacing) / 2; height: 176 * d.k; title: "Bluetooth"; state_: Blue.label; glyph: "bluetooth"; on: Blue.on; can: Blue.available && !Blue.blocked
-                detail: Blue.linked.length === 1 && Blue.linked[0].batteryAvailable ? "Batería " + Math.round(Blue.linked[0].battery * 100) + " %" : ""
+                detail: Blue.linked.length === 1 && Blue.linked[0].batteryAvailable ? Lang.t("Batería ") + Math.round(Blue.linked[0].battery * 100) + Lang.t(" %") : ""
                 onFlip: Blue.set(!Blue.on); onMore: Shell.open("settings", { page: "bluetooth" }) }
         }
     }

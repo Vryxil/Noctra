@@ -16,7 +16,7 @@ Item {
     }
     function when(e) {
         const t0 = new Date(Clock.now.getFullYear(), Clock.now.getMonth(), Clock.now.getDate()), n = Math.round((e.when - t0) / 86400000)
-        const day = n <= 0 ? "Hoy" : n === 1 ? "Mañana" : n < 7 ? (d => d[0].toUpperCase() + d.slice(1))(Clock.es.dayName(e.when.getDay(), Locale.LongFormat)) : e.when.getDate() + " " + Clock.es.standaloneMonthName(e.when.getMonth(), Locale.ShortFormat)
+        const day = n <= 0 ? Lang.t("Hoy") : n === 1 ? Lang.t("Mañana") : n < 7 ? (d => d[0].toUpperCase() + d.slice(1))(Lang.locale.dayName(e.when.getDay(), Locale.LongFormat)) : e.when.getDate() + " " + Lang.locale.standaloneMonthName(e.when.getMonth(), Locale.ShortFormat)
         return day + (e.start ? ", " + e.start : "")
     }
 
@@ -51,9 +51,9 @@ Item {
             Txt { text: parent.t; size: Type.caption; tone: 2 }
         }
         readonly property var temp: Perf.now.cpu?.temp
-        Fig { v: Perf.warm ? Math.round((Perf.now.cpu.load ?? 0) * 100) + "" : "–"; u: "%"; t: "Procesador"; load: Perf.now.cpu.load ?? 0 }
-        Fig { v: Perf.warm ? (Perf.now.mem.used / 1073741824).toFixed(1) : "–"; u: "GB"; t: "Memoria"; load: Perf.now.mem.used / Perf.now.mem.total }
-        Fig { v: figs.temp > 0 ? Math.round(figs.temp) + "" : Perf.now.uptime ? Math.floor(Perf.now.uptime / 3600) + "" : "–"; u: figs.temp > 0 ? "°C" : "h"; t: figs.temp > 0 ? "Temperatura" : "Encendido" ; load: figs.temp > 0 ? (figs.temp - 40) / 60 : 0 }
+        Fig { v: Perf.warm ? Math.round((Perf.now.cpu.load ?? 0) * 100) + "" : "–"; u: "%"; t: Lang.t("Procesador"); load: Perf.now.cpu.load ?? 0 }
+        Fig { v: Perf.warm ? (Perf.now.mem.used / 1073741824).toFixed(1) : "–"; u: "GB"; t: Lang.t("Memoria"); load: Perf.now.mem.used / Perf.now.mem.total }
+        Fig { v: figs.temp > 0 ? Math.round(figs.temp) + "" : Perf.now.uptime ? Math.floor(Perf.now.uptime / 3600) + "" : "–"; u: figs.temp > 0 ? "°C" : "h"; t: figs.temp > 0 ? Lang.t("Temperatura") : Lang.en ? "Uptime" : Lang.t("Encendido") ; load: figs.temp > 0 ? (figs.temp - 40) / 60 : 0 }
     }
     Tap { anchors.fill: figs; onClicked: Shell.open("performance") }
 
@@ -61,9 +61,9 @@ Item {
         id: acts
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         spacing: 10 * s.k
-        Button { text: Notices.dnd ? "No molestar" : "Avisos activos"; glyph: Notices.dnd ? "bellOff" : "bell"; active: Notices.dnd; onClicked: Notices.setDnd(Notices.dnd ? 0 : -1); onAlternate: Shell.open("notifications") }
-        Button { text: "Despierto"; glyph: "coffee"; active: Idle.awake; onClicked: Idle.awake = !Idle.awake }
-        Button { text: "Ajustes"; glyph: "sliders"; onClicked: Shell.open("settings") }
+        Button { text: Notices.dnd ? Lang.t("No molestar") : Lang.t("Avisos activos"); glyph: Notices.dnd ? "bellOff" : "bell"; active: Notices.dnd; onClicked: Notices.setDnd(Notices.dnd ? 0 : -1); onAlternate: Shell.open("notifications") }
+        Button { text: Lang.t("Despierto"); glyph: "coffee"; active: Idle.awake; onClicked: Idle.awake = !Idle.awake }
+        Button { text: Lang.t("Ajustes"); glyph: "sliders"; onClicked: Shell.open("settings") }
         Button { glyph: "lock"; onClicked: Shell.lock() }
         Button { glyph: "power"; kind: "danger"; onClicked: Shell.open("power", { page: "sesion" }) }
     }

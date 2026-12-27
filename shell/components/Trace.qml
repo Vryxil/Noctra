@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 import qs.design
+import qs.core
 
 // A quantity over time: one line, a breath of light under it, and the exact
 // value wherever the pointer is.
@@ -14,7 +15,7 @@ Item {
     property color otherColor: Theme.inkSoft
     property real weight: 2
     property bool probe: false            // crosshair and reading
-    property var show: v => Math.round(v * 100) + " %"
+    property var show: v => Math.round(v * 100) + Lang.t(" %")
     property var age: i => ""
     readonly property int at: probe && hover.hovered ? Math.max(0, Math.min(values.length - 1, Math.round(hover.point.position.x / width * (depth - 1)) - (depth - values.length))) : -1
 

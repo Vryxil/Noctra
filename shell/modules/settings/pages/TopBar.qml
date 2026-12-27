@@ -22,12 +22,12 @@ Page {
             Row { anchors { right: parent.right; rightMargin: 20 * Theme.k; verticalCenter: parent.verticalCenter } spacing: 12 * Theme.k
                 Repeater { model: ["wifi", "speaker"]; Glyph { required property string modelData; name: modelData; size: 18 * Theme.k; color: Theme.ink } } }
         }
-        Txt { anchors.centerIn: parent; visible: Config.ui.bar === "oculta"; text: "Sin panel"; tone: 1 }
+        Txt { anchors.centerIn: parent; visible: Config.ui.bar === "oculta"; text: Lang.t("Sin panel"); tone: 1 }
     }
     Group {
-        Line { title: "Presencia"; hint: ({ fija: "Siempre a la vista, reserva su espacio", auto: "Aparece al llevar el puntero al borde", oculta: "Solo atajos de teclado" })[Config.ui.bar]; Tabs { options: [{ id: "fija", text: "Fija" }, { id: "auto", text: "Al acercarme" }, { id: "oculta", text: "Oculta" }]; value: Config.ui.bar; onPicked: v => Config.ui.bar = v } }
-        Line { title: "Lugar"; on: Config.ui.bar !== "oculta"; Tabs { options: [{ id: "arriba", text: "Arriba" }, { id: "abajo", text: "Abajo" }]; value: Config.ui.barSide; onPicked: v => Config.ui.barSide = v } }
-        Range { title: "Opacidad"; on: Config.ui.bar !== "oculta"; hint: value < 0.02 ? "Solo el texto sobre el fondo" : value > 0.98 ? "Un panel sólido" : "Cuánto se oscurece el fondo bajo el panel"; value: Config.ui.barOpacity
+        Line { title: Lang.t("Presencia"); hint: ({ fija: Lang.t("Siempre a la vista, reserva su espacio"), auto: Lang.t("Aparece al llevar el puntero al borde"), oculta: Lang.t("Solo atajos de teclado") })[Config.ui.bar]; Tabs { options: [{ id: "fija", text: Lang.t("Fija") }, { id: "auto", text: Lang.t("Al acercarme") }, { id: "oculta", text: Lang.t("Oculta") }]; value: Config.ui.bar; onPicked: v => Config.ui.bar = v } }
+        Line { title: Lang.t("Lugar"); on: Config.ui.bar !== "oculta"; Tabs { options: [{ id: "arriba", text: Lang.t("Arriba") }, { id: "abajo", text: Lang.t("Abajo") }]; value: Config.ui.barSide; onPicked: v => Config.ui.barSide = v } }
+        Range { title: Lang.t("Opacidad"); on: Config.ui.bar !== "oculta"; hint: value < 0.02 ? Lang.t("Solo el texto sobre el fondo") : value > 0.98 ? Lang.t("Un panel sólido") : Lang.t("Cuánto se oscurece el fondo bajo el panel"); value: Config.ui.barOpacity
             onMoved: v => Config.ui.barOpacity = Math.round(v * 100) / 100 }
     }
 }

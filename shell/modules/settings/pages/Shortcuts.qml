@@ -27,8 +27,8 @@ Page {
             }
         }
     }
-    Field { visible: Binds.list.length > 0; width: 360 * Theme.k; glyph: "search"; placeholder: "Buscar una acción o una tecla"; onEdited: t => p.query = t }
-    Group { visible: !Shell.onHyprland; Line { title: "Hyprland no está en marcha"; hint: "Los atajos los gestiona el compositor; aquí se leen los que tiene activos." } }
+    Field { visible: Binds.list.length > 0; width: 360 * Theme.k; glyph: "search"; placeholder: Lang.t("Buscar una acción o una tecla"); onEdited: t => p.query = t }
+    Group { visible: !Shell.onHyprland; Line { title: Lang.t("Hyprland no está en marcha"); hint: Lang.t("Los atajos los gestiona el compositor; aquí se leen los que tiene activos.") } }
     Repeater {
         model: Binds.order
         Group {
@@ -51,9 +51,9 @@ Page {
             }
         }
     }
-    Txt { visible: p.query !== "" && Binds.order.every(g => p.of(g).length === 0); text: "Ningún atajo coincide"; size: Type.title; tone: 2 }
+    Txt { visible: p.query !== "" && Binds.order.every(g => p.of(g).length === 0); text: Lang.t("Ningún atajo coincide"); size: Type.title; tone: 2 }
     Group {
-        title: "Cambiarlos"; note: "Tus atajos van en " + Paths.pretty(p.file) + " y mandan sobre los de serie. Hyprland los aplica al guardar."
-        Line { title: "Editar mis atajos"; Button { text: "Abrir el archivo"; onClicked: { Shell.run(["xdg-open", p.file]); Shell.close() } } }
+        title: Lang.t("Cambiarlos"); note: Lang.t("Tus atajos van en ") + Paths.pretty(p.file) + Lang.t(" y mandan sobre los de serie. Hyprland los aplica al guardar.")
+        Line { title: Lang.t("Editar mis atajos"); Button { text: Lang.t("Abrir el archivo"); onClicked: { Shell.run(["xdg-open", p.file]); Shell.close() } } }
     }
 }

@@ -45,7 +45,7 @@ Singleton {
         const to = folder + "/fijas/" + Qt.md5(item.dir + item.path) + ".jpg"
         const done = ok => {
             _making = false
-            if (!ok) { fault = "No se pudo leer su imagen"; return }
+            if (!ok) { fault = Lang.t("No se pudo leer su imagen"); return }
             const now = Walls.pathFor(screen || Quickshell.screens[0]?.name)
             if (!now.startsWith(folder)) c.before = now
             const s = screen ? Object.assign({}, c.set) : {}
@@ -107,7 +107,7 @@ Singleton {
             let why = ""
             try { why = JSON.parse(words.text.trim().split("\n").pop()).trouble ?? "" } catch (e) {}
             if (!why && ++root._falls < 3) { root.stage = "starting"; back.restart(); return }
-            root._fail(why || "waywallen se cerró solo")
+            root._fail(why || Lang.t("waywallen se cerró solo"))
         }
     }
     Timer { id: back; interval: 2500; onTriggered: if (root.wanted) player.running = true }
@@ -130,14 +130,14 @@ Singleton {
             if (show.stale || root._restart) { put.restart(); return }
             if (!root.wanted || !player.running) return
             if (r.ok) { root.stage = "playing"; root.fault = ""; root._pause() }
-            else root._fail(r.trouble || "waywallen no respondió")
+            else root._fail(r.trouble || Lang.t("waywallen no respondió"))
         } } }
     function _fail(why) {
         console.warn("fondos animados:", why)
         const gpu = /drm|vulkan|vk_|VK_|gpu|render.?node|pool_create|dmabuf/i.test(why), n = Object.values(c.set).find(x => x)?.name ?? ""
-        fault = gpu ? "La tarjeta gráfica o su controlador no puede dibujarlo" : why.length > 90 || /[_=;]/.test(why) ? "waywallen no pudo mostrarlo" : why
+        fault = gpu ? Lang.t("La tarjeta gráfica o su controlador no puede dibujarlo") : why.length > 90 || /[_=;]/.test(why) ? Lang.t("waywallen no pudo mostrarlo") : Lang.said(why)
         stage = "failed"
-        Notices.post({ summary: n ? "«" + n + "» se queda quieto" : "El fondo no se mueve", body: fault + ".", glyph: "image", transient: true })
+        Notices.post({ summary: n ? Lang.t("«") + n + Lang.t("» se queda quieto") : Lang.t("El fondo no se mueve"), body: fault + ".", glyph: "image", transient: true })
         player.running = false
     }
     function retry() { if (stage !== "failed") return; stage = "starting"; fault = ""; _falls = 0; player.running ? _show() : player.running = true }
@@ -202,21 +202,21 @@ Singleton {
             if (next) { const n = next; next = ""; root._do(n, n); return }
             if (stopped) { if (!root.installed) root.c.on = false; return }
             if (what === "update" && r.ok) Notices.settle("live")
-            if (r.ok !== true) root.trouble = r.trouble ?? "No se pudo completar"
+            if (r.ok !== true) root.trouble = r.trouble ? Lang.said(r.trouble) : Lang.t("No se pudo completar")
             if (what === "update" && root.c.notify)
-                Notices.post(r.ok ? { summary: "Fondos animados al día", body: "waywallen " + root.app + ", complemento " + root.plugin + ".", glyph: "check", transient: true }
-                                  : { summary: "Los fondos animados no se actualizaron", body: root.trouble + ".", glyph: "alert", task: "live", hasDefault: true })
+                Notices.post(r.ok ? { summary: Lang.t("Fondos animados al día"), body: "waywallen " + root.app + Lang.t(", complemento ") + root.plugin + ".", glyph: "check", transient: true }
+                                  : { summary: Lang.t("Los fondos animados no se actualizaron"), body: root.trouble + ".", glyph: "alert", task: "live", hasDefault: true })
             if (what !== "check" || !root.newer) return
             if (root.c.auto && quiet) root.update()
             else if (root.c.notify && quiet && root.latestApp + root.latestPlugin !== root._told) {
                 root._told = root.latestApp + root.latestPlugin
-                Notices.post({ summary: "Hay una versión nueva para los fondos animados", body: root.news, glyph: "download", task: "live", hasDefault: true,
-                               actions: [{ id: "actualizar", text: "Actualizar" }, { id: "ajustes", text: "Ajustes" }] })
+                Notices.post({ summary: Lang.t("Hay una versión nueva para los fondos animados"), body: root.news, glyph: "download", task: "live", hasDefault: true,
+                               actions: [{ id: "actualizar", text: Lang.t("Actualizar") }, { id: "ajustes", text: Lang.t("Ajustes") }] })
             }
         }
     }
     property string _told: ""
-    readonly property string news: [latestApp !== app && latestApp ? "waywallen " + latestApp : "", latestPlugin !== plugin && latestPlugin ? "complemento " + latestPlugin : ""].filter(x => x).join(" y ")
+    readonly property string news: [latestApp !== app && latestApp ? "waywallen " + latestApp : "", latestPlugin !== plugin && latestPlugin ? Lang.t("complemento ") + latestPlugin : ""].filter(x => x).join(Lang.t(" y "))
     // Asked at start only by those who use it; for everyone else, when its settings are looked at.
     property bool curious: false
     function peek() { curious = true }

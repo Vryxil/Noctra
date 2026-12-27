@@ -31,8 +31,8 @@ Singleton {
             if (!m.length || root.dnd || root.unread === 0) return
             const per = {}
             for (const a of m) per[a] = (per[a] ?? 0) + 1
-            root.post({ summary: m.length === 1 ? "Tienes un aviso sin ver" : "Tienes " + m.length + " avisos sin ver", glyph: "bell", transient: true, silent: locked, timeout: 9000,
-                        body: Object.keys(per).slice(0, 4).map(a => per[a] > 1 ? a + " (" + per[a] + ")" : a).join(", "), actions: [{ id: "ver", text: "Ver" }], goes: "notifications", counts: false })
+            root.post({ summary: m.length === 1 ? Lang.t("Tienes un aviso sin ver") : Lang.t("Tienes ") + m.length + Lang.t(" avisos sin ver"), glyph: "bell", transient: true, silent: locked, timeout: 9000,
+                        body: Object.keys(per).slice(0, 4).map(a => per[a] > 1 ? a + " (" + per[a] + ")" : a).join(", "), actions: [{ id: "ver", text: Lang.t("Ver") }], goes: "notifications", counts: false })
         }
     }
 
@@ -74,13 +74,13 @@ Singleton {
         const old = history.find(h => h.nid === n.id && _live[h.id]) ?? (sync ? history.find(h => h.sync === sync) : null)
         const id = old?.id ?? (Date.now() + "-" + (_seq++))
         const e = {
-            id: id, nid: n.id, sync: sync, time: Date.now(), app: n.appName || "Aplicación", desktop: n.desktopEntry,
+            id: id, nid: n.id, sync: sync, time: Date.now(), app: n.appName || Lang.t("Aplicación"), desktop: n.desktopEntry,
             summary: clean(n.summary), body: clean(n.body), icon: _iconPath(n), image: n.image,
             urgency: n.urgency === NotificationUrgency.Critical ? 2 : n.urgency === NotificationUrgency.Low ? 0 : 1,
             category: categoryOf(n), transient: n.transient, resident: n.resident, progress: n.hints?.value ?? -1,
             actions: n.actions.map(a => ({ id: a.identifier, text: a.text })).filter(a => a.id !== "default"),
             hasDefault: n.actions.some(a => a.identifier === "default"),
-            reply: n.hasInlineReply, replyHint: n.inlineReplyPlaceholder || "Responder", timeout: n.expireTimeout, silent: n.hints?.["suppress-sound"] === true
+            reply: n.hasInlineReply, replyHint: n.inlineReplyPlaceholder || Lang.t("Responder"), timeout: n.expireTimeout, silent: n.hints?.["suppress-sound"] === true
         }
         _live[id] = n
         n.closed.connect(() => { delete root._live[id]; root._drop(id); root._strip(id) })

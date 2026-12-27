@@ -18,29 +18,30 @@ FocusScope {
     onPageChanged: { Shell.settingsPage = page; body.contentY = 0 }
 
     readonly property var notes: ({
-        pantallas: Hypr.monitors.length ? Hypr.monitors.length + (Hypr.monitors.length === 1 ? " conectada" : " conectadas") : "Modos, color y brillo",
-        sonido: Audio.hasSink ? Audio.nameOf(Audio.sink) : "Sin salida",
+        pantallas: Hypr.monitors.length ? Hypr.monitors.length + (Hypr.monitors.length === 1 ? Lang.t(" conectada") : Lang.t(" conectadas")) : Lang.t("Modos, color y brillo"),
+        sonido: Audio.hasSink ? Audio.nameOf(Audio.sink) : Lang.t("Sin salida"),
         red: Net.label,
         bluetooth: Blue.label,
-        touchpad: Engine.touchpads.length ? "Desplazamiento y gestos" : "No detectado",
-        color: Config.theme.locked ? "Paleta " + Config.theme.locked : "Sigue al fondo",
-        fondos: Walls.items.length + " en la biblioteca",
+        touchpad: Engine.touchpads.length ? Lang.t("Desplazamiento y gestos") : Lang.t("No detectado"),
+        color: Config.theme.locked ? Lang.t("Paleta ") + Config.theme.locked : Lang.t("Sigue al fondo"),
+        fondos: Walls.items.length + Lang.t(" en la biblioteca"),
         letra: Type.text,
-        panel: ({ fija: "Opacidad al " + Math.round(Config.ui.barOpacity * 100) + " %", auto: "Aparece en el borde", oculta: "Oculto" })[Config.ui.bar],
-        movimiento: ({ completo: "Efectos completos", equilibrado: "Equilibrado", reducido: "Efectos reducidos" })[Config.ui.effects],
-        aplicaciones: "Navegador, correo, vídeo…",
-        atajos: Binds.list.length ? Binds.list.length + " en uso" : "Teclas y qué hacen",
-        avisos: Notices.dnd ? "No molestar" : "Activos",
-        portapapeles: Config.clipboard.enabled ? "Guarda historial" : "Apagado",
-        capturas: Config.capture.save ? "En " + Paths.pretty(Shots.folder).split("/").pop() : "Solo al portapapeles",
+        panel: ({ fija: Lang.t("Opacidad al ") + Math.round(Config.ui.barOpacity * 100) + Lang.t(" %"), auto: Lang.t("Aparece en el borde"), oculta: Lang.t("Oculto") })[Config.ui.bar],
+        movimiento: ({ completo: Lang.t("Efectos completos"), equilibrado: Lang.t("Equilibrado"), reducido: Lang.t("Efectos reducidos") })[Config.ui.effects],
+        aplicaciones: Lang.t("Navegador, correo, vídeo…"),
+        atajos: Binds.list.length ? Binds.list.length + Lang.t(" en uso") : Lang.t("Teclas y qué hacen"),
+        avisos: Notices.dnd ? Lang.t("No molestar") : Lang.t("Activos"),
+        portapapeles: Config.clipboard.enabled ? Lang.t("Guarda historial") : Lang.t("Apagado"),
+        capturas: Config.capture.save ? Lang.t("En ") + Paths.pretty(Shots.folder).split("/").pop() : Lang.t("Solo al portapapeles"),
         energia: Energy.supported ? Energy.info[Energy.active]?.name ?? Energy.active : "",
+        idioma: Lang.en ? "English" : "Español",
         sistema: Engine.machine.kernel ?? ""
     })
     readonly property var index: Shell.pages.map(p => Object.assign({ note: notes[p.id] ?? "" }, p))
     function norm(t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") }
     readonly property var shown: query ? index.filter(p => norm(p.text + " " + p.words).includes(norm(query))) : index
     readonly property var entry: index.find(p => p.id === page) ?? index[0]
-    readonly property var pages: ({ pantallas: cDisplays, sonido: cSound, red: cNetwork, bluetooth: cBlue, touchpad: cTouch, color: cColor, fondos: cWalls, letra: cType, movimiento: cMotion, avisos: cNotices, atajos: cKeys, panel: cBar, aplicaciones: cDefaults, portapapeles: cClips, capturas: cShots, energia: cEnergy, sistema: cSystem })
+    readonly property var pages: ({ pantallas: cDisplays, sonido: cSound, red: cNetwork, bluetooth: cBlue, touchpad: cTouch, color: cColor, fondos: cWalls, letra: cType, movimiento: cMotion, avisos: cNotices, atajos: cKeys, panel: cBar, aplicaciones: cDefaults, portapapeles: cClips, capturas: cShots, idioma: cLang, energia: cEnergy, sistema: cSystem })
     Component { id: cDisplays; Displays {} }
     Component { id: cShots; Captures {} }
     Component { id: cSound; Sound {} }
@@ -57,6 +58,7 @@ FocusScope {
     Component { id: cDefaults; Defaults {} }
     Component { id: cClips; Memory {} }
     Component { id: cEnergy; Rest {} }
+    Component { id: cLang; Language {} }
     Component { id: cSystem; Machine {} }
 
     function go(d) { const i = shown.findIndex(p => p.id === page); const n = shown[Math.max(0, Math.min(shown.length - 1, i + d))]; if (n) page = n.id }
@@ -68,7 +70,7 @@ FocusScope {
     Float {
         order: 0; depth: 0.25
         x: s.mx; y: 72 * s.k; width: 330 * s.k; height: s.height - y - 40 * s.k
-        Field { id: seek; width: parent.width - 30 * s.k; glyph: "search"; placeholder: "Buscar un ajuste"; onEdited: t => { s.query = t; if (s.shown.length && !s.shown.some(p => p.id === s.page)) s.page = s.shown[0].id }
+        Field { id: seek; width: parent.width - 30 * s.k; glyph: "search"; placeholder: Lang.t("Buscar un ajuste"); onEdited: t => { s.query = t; if (s.shown.length && !s.shown.some(p => p.id === s.page)) s.page = s.shown[0].id }
             input.Keys.onDownPressed: s.go(1); input.Keys.onUpPressed: s.go(-1); onAccepted: s.forceActiveFocus() }
         Column {
             y: 84 * s.k; width: parent.width
@@ -91,7 +93,7 @@ FocusScope {
                     Tap { id: nh; anchors.fill: parent; onClicked: { Sounds.play("interfaz"); s.page = nav.modelData.id } }
                 }
             }
-            Txt { visible: s.shown.length === 0; text: "Ningún ajuste coincide"; tone: 2 }
+            Txt { visible: s.shown.length === 0; text: Lang.t("Ningún ajuste coincide"); tone: 2 }
         }
     }
 

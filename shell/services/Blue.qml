@@ -23,7 +23,7 @@ Singleton {
     readonly property bool blocked: hardLock && !on
     readonly property var devices: present ? [...adapter.devices.values].filter(d => d.name || d.paired).sort((a, b) => (b.connected - a.connected) || (b.paired - a.paired) || a.name.localeCompare(b.name)) : []
     readonly property var linked: devices.filter(d => d.connected)
-    readonly property string label: !available ? "Sin adaptador" : blocked ? "Bloqueado" : turning ? "Encendiendo" : !on ? "Apagado" : linked.length === 1 ? linked[0].name : linked.length ? linked.length + " dispositivos" : "Encendido"
+    readonly property string label: !available ? Lang.t("Sin adaptador") : blocked ? Lang.t("Bloqueado") : turning ? Lang.t("Encendiendo") : !on ? Lang.t("Apagado") : linked.length === 1 ? linked[0].name : linked.length ? linked.length + Lang.t(" dispositivos") : Lang.t("Encendido")
     property int watchers: 0
     property var request: null            // { kind, name, code, entered }
 
@@ -42,8 +42,8 @@ Singleton {
     Component.onCompleted: look()
     // A switch moved by hand is not always announced: look again when it could matter.
     Connections { target: Shell; function onActiveChanged() { if (Shell.active !== "" && (root.held || root.softLock || root.hardLock)) root.look() } }
-    Timer { id: late; interval: 6000; onTriggered: { root.turning = false; root.trouble = root.present ? "El adaptador no ha querido encenderse" : "El adaptador no ha vuelto a aparecer"; root.look() } }
-    Process { id: lift; command: ["rfkill", "unblock", "bluetooth"]; onExited: code => { if (code !== 0) { root.turning = false; late.stop(); root.trouble = "El sistema no deja quitar el bloqueo" } root.look(); root._finish() } }
+    Timer { id: late; interval: 6000; onTriggered: { root.turning = false; root.trouble = root.present ? Lang.t("El adaptador no ha querido encenderse") : Lang.t("El adaptador no ha vuelto a aparecer"); root.look() } }
+    Process { id: lift; command: ["rfkill", "unblock", "bluetooth"]; onExited: code => { if (code !== 0) { root.turning = false; late.stop(); root.trouble = Lang.t("El sistema no deja quitar el bloqueo") } root.look(); root._finish() } }
     Process {
         id: locks
         command: ["rfkill", "-n", "-r", "-o", "TYPE,SOFT,HARD"]
@@ -69,7 +69,7 @@ Singleton {
             if (name !== "bluetooth.pair") return
             if (data.kind === "cancel") { root.request = null; return }
             const d = Bluetooth.devices.values.find(x => x.dbusPath === data.device)
-            root.request = { kind: data.kind, code: data.code, entered: data.entered ?? 0, name: d?.name ?? "Dispositivo" }
+            root.request = { kind: data.kind, code: data.code, entered: data.entered ?? 0, name: d?.name ?? Lang.t("Dispositivo") }
             if (Shell.active !== "settings") Shell.open("settings", { page: "bluetooth" })
         }
     }

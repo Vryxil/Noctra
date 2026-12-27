@@ -2,7 +2,7 @@
 
 # Penumbra
 
-The idea that gives NOCTRA its order: **a single light, and what it does not reach**. The wallpaper sets the colour, an ambient light travels across it, and surfaces exist only where there is something to read or touch. With animations off it should be just as recognisable: by the side light, the large titles and the emptiness.
+The idea that gives NOCTRA its order: **a single light, and what it does not reach**. The wallpaper sets the color, an ambient light travels across it, and surfaces exist only where there is something to read or touch. With animations off it should be just as recognisable: by the side light, the large titles and the emptiness.
 
 ## Composition
 
@@ -13,7 +13,7 @@ The idea that gives NOCTRA its order: **a single light, and what it does not rea
 | Module | Layout |
 |---|---|
 | Dashboard | Time and celestial body; cards of different heights resting at the bottom |
-| Player | Cover in perspective facing the title; the scene takes the colour of the record |
+| Player | Cover in perspective facing the title; the scene takes the color of the record |
 | Gallery | The wallpaper fills the screen; a reel with depth at the foot |
 | Settings | An index of words, a reading page and a context panel |
 | Notifications | A written summary on the left, stacks by application on the right |
@@ -35,12 +35,13 @@ The idea that gives NOCTRA its order: **a single light, and what it does not rea
 - Sentences are written the way you would say them: "Four are urgent", not "URGENT: 4".
 - One stroke for every icon. An icon stands alone only if its meaning is universal; otherwise it carries a word.
 
-## Colour
+## Color
 
 - Everything comes from the wallpaper. The palette is computed in OKLCH and corrected until it meets contrast; text is checked against each surface.
 - The accent marks what is active and little else. The main action is light, almost white.
 - Red, amber and green are reserved for states and always come with text.
-- No component writes a colour by hand: it uses a token from `shell/design/Theme.qml`.
+- No component writes a color by hand: it uses a token from `shell/design/Theme.qml`.
+- Every visible text goes through `Lang.t("…")`: it is written in Spanish and its English goes in `shell/i18n/en.json`.
 
 ## Motion
 

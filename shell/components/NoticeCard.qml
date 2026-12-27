@@ -17,7 +17,7 @@ Item {
     signal gone()
     signal spread()
     implicitHeight: Math.max(body.implicitHeight + 40 * Theme.k, 84 * Theme.k)
-    function when(t) { const s = (Clock.now.getTime() - t) / 1000; return s < 60 ? "ahora" : s < 3600 ? Math.floor(s / 60) + " min" : Qt.formatTime(new Date(t), "HH:mm") }
+    function when(t) { const s = (Clock.now.getTime() - t) / 1000; return s < 60 ? Lang.t("ahora") : s < 3600 ? Math.floor(s / 60) + " min" : Qt.formatTime(new Date(t), "HH:mm") }
 
     HoverHandler { id: hv }
     transform: Translate { x: drag.offset }
@@ -69,7 +69,7 @@ Item {
                 Row { id: head; spacing: 8 * Theme.k
                     Txt { visible: c.named; text: c.e.app ?? ""; size: Type.caption; tone: 1; width: Math.min(implicitWidth, 260 * Theme.k) }
                     Txt { text: c.when(c.e.time); size: Type.caption; tone: 2 }
-                    Txt { visible: c.critical; text: "Urgente"; size: Type.caption; weight: 600; color: Theme.crit } }
+                    Txt { visible: c.critical; text: Lang.t("Urgente"); size: Type.caption; weight: 600; color: Theme.crit } }
                 Button { anchors { right: parent.right; rightMargin: -6 * Theme.k; verticalCenter: parent.verticalCenter } visible: c.hot; glyph: "close"; kind: "plain"; size: 32 * Theme.k; onClicked: c.leave(1) }
             }
             Txt { text: c.e.summary ?? ""; size: Type.lead; weight: 580; width: parent.width; wrapMode: Text.WordWrap; maximumLineCount: 2 }
@@ -80,7 +80,7 @@ Item {
                 visible: c.e.actions?.length > 0 && !c.compact; width: parent.width; spacing: 8 * Theme.k; topPadding: 6 * Theme.k
                 Repeater { model: c.e.actions ?? []; Button { required property var modelData; text: modelData.text; size: 38 * Theme.k; onClicked: Notices.invoke(c.e.id, modelData.id) } }
             }
-            Field { id: reply; visible: !!c.e.reply && !c.compact; width: parent.width; placeholder: c.e.replyHint ?? "Responder"; onAccepted: t => { if (t.trim()) Notices.reply(c.e.id, t) } }
+            Field { id: reply; visible: !!c.e.reply && !c.compact; width: parent.width; placeholder: c.e.replyHint ?? Lang.t("Responder"); onAccepted: t => { if (t.trim()) Notices.reply(c.e.id, t) } }
         }
     }
 }

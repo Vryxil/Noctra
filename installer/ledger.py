@@ -18,7 +18,7 @@ class Ledger:
                   "packages": {"requested": [], "new": [], "before": []}, "services": []}
         if self.path.exists():
             try: self.d.update(json.loads(self.path.read_text()))
-            except ValueError: raise Abort(f"el registro {self.path} está dañado; no sigo para no perder el rastro de los cambios")
+            except ValueError: raise Abort(T("el registro {} está dañado; no sigo para no perder el rastro de los cambios", self.path))
         self.existed = self.path.exists()
         self.seen = set()                     # files this run put or confirmed
 
@@ -49,9 +49,9 @@ class Ledger:
     def put(self, dest, data, mode=0o644, root=False, keep=False):
         """keep: the file belongs to the user once they change it; from then on it is never overwritten."""
         dest = Path(dest); key = str(dest); old = read(dest); e = self.d["files"].get(key); self.seen.add(key)
-        if old is None and dest.exists(): raise Abort(f"no puedo leer {dest}")
+        if old is None and dest.exists(): raise Abort(T("no puedo leer {}", dest))
         if old is not None and keep and not (e and digest(old) == e.get("sha")):
-            if not e: UI.note(f"{pretty(dest)} ya existe: se respeta")
+            if not e: UI.note(T("{} ya existe: se respeta", pretty(dest)))
             return "kept"
         if old == data and e and (dest.stat().st_mode & 0o777) == mode: return "same"
         if e is None:
@@ -60,7 +60,7 @@ class Ledger:
         elif old is not None and digest(old) not in (e.get("sha"), digest(data)):
             # edited since we wrote it: keep that version before moving on
             e.setdefault("edits", []).append(self._backup(Path(f"{dest}.editado-{time.strftime('%Y%m%d%H%M%S')}"), old))
-            UI.warn(f"{pretty(dest)} tenía cambios tuyos; copia en {pretty(e['edits'][-1])}")
+            UI.warn(T("{} tenía cambios tuyos; copia en {}", pretty(dest), pretty(e['edits'][-1])))
         e["sha"] = digest(data); self.d["files"][key] = e
         self.mkdir(dest.parent, root); self.save()
         if UI.dry:
@@ -136,7 +136,7 @@ class Ledger:
 
     def block(self, path, lines, c="#", seed=None, top=False):
         path = Path(path); raw = read(path); text = (raw or b"").decode()
-        if raw is None and path.is_symlink(): raise Abort(f"{path} es un enlace roto")
+        if raw is None and path.is_symlink(): raise Abort(T("{} es un enlace roto", path))
         if raw is None and seed is not None: text = seed
         clean = self.strip(text, c, top)
         a, b = self.marks(c); body = "\n".join([a, *lines, b]) + "\n"

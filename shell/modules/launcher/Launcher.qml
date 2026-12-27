@@ -24,7 +24,7 @@ FocusScope {
     readonly property var library: [
         ...DesktopEntries.applications.values.filter(a => !a.noDisplay).map(a => ({ app: a, name: a.name, hint: a.comment || a.genericName, words: norm(a.genericName + " " + a.keywords.join(" ") + " " + a.comment), uses: Config.launcher.uses[a.id] ?? 0 })),
         ...Object.keys(Shell.modules).filter(m => m !== "launcher").map(m => ({ module: m, name: Shell.modules[m].title, hint: "NOCTRA", glyph: Shell.modules[m].glyph, words: "", uses: 0 })),
-        ...Shell.pages.map(p => ({ page: p.id, name: p.text, hint: "Ajustes", glyph: "sliders", words: norm(p.words), uses: 0 }))
+        ...Shell.pages.map(p => ({ page: p.id, name: p.text, hint: Lang.t("Ajustes"), glyph: "sliders", words: norm(p.words), uses: 0 }))
     ].map(x => Object.assign(x, { key: norm(x.name) }))
     readonly property var hits: {
         const q = norm(ask.text).trim(), by = (a, b) => b.uses - a.uses || a.name.localeCompare(b.name)
@@ -53,7 +53,7 @@ FocusScope {
             font.family: Type.text; font.pixelSize: Type.display1; font.weight: 600; font.letterSpacing: -Type.display1 * 0.035
             color: Theme.ink; selectionColor: Theme.alpha(Theme.accent, 0.4); selectedTextColor: Theme.ink
             cursorDelegate: Rectangle { width: Math.max(2, 3 * l.k); radius: width / 2; color: Theme.accent; }
-            Txt { visible: ask.text === "" && !ask.preeditText; anchors.verticalCenter: parent.verticalCenter; x: 14 * l.k; text: "Qué quieres abrir"; size: Type.display1; weight: 600; color: Theme.alpha(Theme.ink, 0.22) }
+            Txt { visible: ask.text === "" && !ask.preeditText; anchors.verticalCenter: parent.verticalCenter; x: 14 * l.k; text: Lang.t("Qué quieres abrir"); size: Type.display1; weight: 600; color: Theme.alpha(Theme.ink, 0.22) }
             Keys.onDownPressed: l.step(1)
             Keys.onUpPressed: l.step(-1)
             Keys.onTabPressed: l.deed = l.deed + 1 >= l.deeds.length ? -1 : l.deed + 1
@@ -69,7 +69,7 @@ FocusScope {
         id: answers
         order: 1; depth: 0.5
         x: l.mx - 18 * l.k; y: l.top_ + 132 * l.k; width: Math.min(720 * l.k, l.width * 0.42); height: l.height - y - 56 * l.k
-        Txt { visible: ask.text !== "" && l.hits.length === 0; x: 18 * l.k; y: 12 * l.k; text: "Nada se llama así"; size: Type.title; tone: 2 }
+        Txt { visible: ask.text !== "" && l.hits.length === 0; x: 18 * l.k; y: 12 * l.k; text: Lang.t("Nada se llama así"); size: Type.title; tone: 2 }
         ListView {
             id: list
             anchors.fill: parent; clip: true; model: l.hits.length; currentIndex: l.index; boundsBehavior: Flickable.StopAtBounds
@@ -109,10 +109,10 @@ FocusScope {
             Txt { text: l.pick?.hint ?? ""; visible: text !== ""; size: Type.lead; tone: 1; width: parent.width; wrapMode: Text.WordWrap; maximumLineCount: 3; elide: Text.ElideRight }
             Flow {
                 width: parent.width; spacing: 10 * l.k
-                Button { text: "Abrir"; kind: l.deed < 0 ? "solid" : "soft"; onClicked: l.go(l.pick, -1) }
+                Button { text: Lang.t("Abrir"); kind: l.deed < 0 ? "solid" : "soft"; onClicked: l.go(l.pick, -1) }
                 Repeater { model: l.deeds.length; Button { required property int index; text: l.deeds[index]?.name ?? ""; kind: l.deed === index ? "solid" : "soft"; onClicked: l.go(l.pick, index) } }
             }
-            Txt { visible: l.deeds.length > 0; text: "Tab recorre sus acciones"; size: Type.caption; tone: 2 }
+            Txt { visible: l.deeds.length > 0; text: Lang.t("Tab recorre sus acciones"); size: Type.caption; tone: 2 }
         }
         QtObject { id: swap; property real r: 1 }
         NumberAnimation { id: arrive; target: swap; property: "r"; from: 0; to: 1; duration: Motion.base; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.settle }

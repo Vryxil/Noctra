@@ -88,11 +88,11 @@ Singleton {
     }
     readonly property string kind: {
         const s = _port + " " + (sink?.name ?? "").toLowerCase() + " " + (sink?.description ?? "").toLowerCase()
-        if (/headphone|headset|hands-?free|earpiece|earbud|auricular|buds|airpods|wh-|wf-/.test(s)) return "Auriculares"
-        if (/hdmi|displayport|\biec958|\bspdif|monitor|\btv\b/.test(_port || s)) return /iec958|spdif/.test(s) ? "Salida digital" : "Monitor"
-        if (/speaker|altavo|line-?out|lineout/.test(s)) return "Altavoces"
+        if (/headphone|headset|hands-?free|earpiece|earbud|auricular|buds|airpods|wh-|wf-/.test(s)) return Lang.t("Auriculares")
+        if (/hdmi|displayport|\biec958|\bspdif|monitor|\btv\b/.test(_port || s)) return /iec958|spdif/.test(s) ? Lang.t("Salida digital") : "Monitor"
+        if (/speaker|altavo|line-?out|lineout/.test(s)) return Lang.t("Altavoces")
         if (/bluetooth|bluez/.test(s)) return "Bluetooth"
-        return "Volumen"
+        return Lang.t("Volumen")
     }
     function setMic(v) { if (hasSource) { source.audio.muted = false; source.audio.volume = Math.max(0, Math.min(1, v)) } }
     function bump(d) { setVolume(Math.round((volume + d * Config.audio.step / 100) * 100) / 100); root.volumeTouched() }

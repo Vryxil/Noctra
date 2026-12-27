@@ -17,12 +17,13 @@ FocusScope {
     property string sel: ""
     function codeish(t) { return /[{};]\s*$|^\s*(import|from|def|fn|let|const|var|class|#include|function|export|sudo|git|cd|<\w+)\b|=>|\)\s*\{|^\s*[$#] /m.test(t) }
     function kindOf(i) { return i.kind === "text" && codeish(i.preview) ? "code" : i.kind }
-    readonly property var names: ({ text: "Texto", link: "Enlace", color: "Color", image: "Imagen", code: "Código" })
+    readonly property var names: ({ text: Lang.t("Texto"), link: Lang.t("Enlace"), color: "Color", image: Lang.t("Imagen"), code: Lang.t("Código") })
+    function from(app) { return app === "Captura" ? Lang.t("Captura") : app }      // what the engine calls its own screenshots
     readonly property var found: { const q = input.text.trim().toLowerCase(); return Clips.items.filter(i => (kind === "todo" || (kind === "fijado" ? i.pinned : kindOf(i) === kind)) && (!q || (i.preview ?? "").toLowerCase().includes(q) || (i.app ?? "").toLowerCase().includes(q) || names[kindOf(i)].toLowerCase().includes(q))) }
     readonly property var it: found.find(i => i.id === sel) ?? found[0] ?? null
     function use(i) { if (!i) return; Clips.copy(i.id); Shell.close() }
     function move(n) { const i = found.findIndex(x => x.id === it?.id); if (found.length) { sel = found[Math.max(0, Math.min(found.length - 1, i + n))].id; wall.reveal(sel) } }
-    function when(t) { const s = (Clock.now.getTime() - t) / 1000; return s < 60 ? "ahora mismo" : s < 3600 ? "hace " + Math.floor(s / 60) + " min" : s < 86400 ? "hace " + Math.floor(s / 3600) + " h" : Qt.formatDate(new Date(t), "d MMM") }
+    function when(t) { const s = (Clock.now.getTime() - t) / 1000; return s < 60 ? Lang.t("ahora mismo") : s < 3600 ? Lang.t("hace %1 min", Math.floor(s / 60)) : s < 86400 ? Lang.t("hace %1 h", Math.floor(s / 3600)) : Lang.day(new Date(t)) }
 
     // --- the question ---------------------------------------------------------------------------------
     Float {
@@ -46,17 +47,17 @@ FocusScope {
                 else if (c && (e.key === Qt.Key_D || e.key === Qt.Key_F) && p.it) Clips.pin(p.it.id, !p.it.pinned)
                 else e.accepted = false
             }
-            Txt { visible: input.text === ""; text: "Lo que copiaste"; size: Type.display1; weight: 560; font.letterSpacing: input.font.letterSpacing; color: Theme.alpha(Theme.ink, 0.26); renderType: Text.CurveRendering; anchors.verticalCenter: parent.verticalCenter; x: 3 * p.k }
+            Txt { visible: input.text === ""; text: Lang.t("Lo que copiaste"); size: Type.display1; weight: 560; font.letterSpacing: input.font.letterSpacing; color: Theme.alpha(Theme.ink, 0.26); renderType: Text.CurveRendering; anchors.verticalCenter: parent.verticalCenter; x: 3 * p.k }
         }
     }
     Float {
         order: 1; depth: 0.3; x: p.mx; y: 176 * p.k; width: p.width - 2 * p.mx; height: Theme.control
-        readonly property var has: { const s = new Set(Clips.items.map(p.kindOf)); return [{ id: "todo", text: "Todo" }, ...["text", "link", "code", "color", "image"].filter(k => s.has(k)).map(k => ({ id: k, text: ({ text: "Textos", link: "Enlaces", code: "Código", color: "Colores", image: "Imágenes" })[k] })), ...(Clips.pinned.length ? [{ id: "fijado", text: "Fijados" }] : [])] }
+        readonly property var has: { const s = new Set(Clips.items.map(p.kindOf)); return [{ id: "todo", text: Lang.t("Todo") }, ...["text", "link", "code", "color", "image"].filter(k => s.has(k)).map(k => ({ id: k, text: ({ text: Lang.t("Textos"), link: Lang.t("Enlaces"), code: Lang.t("Código"), color: Lang.t("Colores"), image: Lang.t("Imágenes") })[k] })), ...(Clips.pinned.length ? [{ id: "fijado", text: Lang.t("Fijados") }] : [])] }
         Tabs { visible: Clips.items.length > 0; options: parent.has; value: p.kind; onPicked: v => { p.kind = v; input.forceActiveFocus() } }
         Row { anchors.right: parent.right; spacing: 6 * p.k
             Txt { anchors.verticalCenter: parent.verticalCenter; rightPadding: 14 * p.k; tone: 2; size: Type.caption
-                text: Clips.skipped && Clock.now.getTime() - Clips.skipped.at < 120000 ? "Algo no se guardó: " + ({ secret: "venía de un gestor de contraseñas", pattern: "parecía una clave", app: "su aplicación está excluida" })[Clips.skipped.reason] : Config.clipboard.persist ? "Se conserva entre sesiones" : "Solo en memoria" }
-            Button { visible: Clips.items.length > 0; text: "Vaciar"; kind: "plain"; onClicked: Clips.clear(false) }
+                text: Clips.skipped && Clock.now.getTime() - Clips.skipped.at < 120000 ? Lang.t("Algo no se guardó: ") + ({ secret: Lang.t("venía de un gestor de contraseñas"), pattern: Lang.t("parecía una clave"), app: Lang.t("su aplicación está excluida") })[Clips.skipped.reason] : Config.clipboard.persist ? Lang.t("Se conserva entre sesiones") : Lang.t("Solo en memoria") }
+            Button { visible: Clips.items.length > 0; text: Lang.t("Vaciar"); kind: "plain"; onClicked: Clips.clear(false) }
             Button { glyph: "sliders"; kind: "plain"; onClicked: Shell.open("settings", { page: "portapapeles" }) } }
     }
 
@@ -116,7 +117,7 @@ FocusScope {
                     readonly property var u: card.kd === "link" ? card.q.preview.trim().match(/^(?:\w+:\/\/)?(?:www\.)?([^\/?#]+)(.*)$/) : null
                     Txt { text: parent.u?.[1] ?? ""; size: Type.title; width: parent.width }
                     Txt { text: decodeURIComponent((parent.u?.[2] ?? "").replace(/%(?![0-9a-f]{2})/gi, "%25")); tone: 1; width: parent.width; wrapMode: Text.WrapAnywhere; maximumLineCount: 2 } }
-                Txt { visible: card.kd !== "image" && card.kd !== "color"; x: 20 * p.k; anchors { bottom: parent.bottom; bottomMargin: 14 * p.k } width: parent.width - 60 * p.k; text: (card.q.app ? card.q.app + ", " : "") + p.when(card.q.time); size: Type.caption; tone: 2 }
+                Txt { visible: card.kd !== "image" && card.kd !== "color"; x: 20 * p.k; anchors { bottom: parent.bottom; bottomMargin: 14 * p.k } width: parent.width - 60 * p.k; text: (card.q.app ? p.from(card.q.app) + ", " : "") + p.when(card.q.time); size: Type.caption; tone: 2 }
                 Glyph { visible: !!card.q.pinned; name: "pin"; size: 18 * p.k; color: card.kd === "color" ? "#101012" : Theme.accentSoft; anchors { right: parent.right; bottom: parent.bottom; margins: 14 * p.k } }
                 Tap { id: ct; anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: e => { if (e.button === Qt.RightButton) Clips.pin(card.modelData, !card.q.pinned); else if (card.on) p.use(card.q); else p.sel = card.modelData } onDoubleClicked: p.use(card.q) }
             }
@@ -142,10 +143,10 @@ FocusScope {
             }
             Column { x: 26 * p.k; width: parent.width - 52 * p.k; anchors { bottom: parent.bottom; bottomMargin: 22 * p.k } spacing: 14 * p.k
                 Txt { size: Type.caption; tone: 1; width: parent.width
-                    text: { const i = p.it; if (!i) return ""; const kd = p.kindOf(i); return p.names[kd] + (i.app ? " de " + i.app : "") + ", " + p.when(i.time) + (kd === "image" ? ", " + i.w + " × " + i.h : kd === "color" ? "" : i.bytes > 4000 ? ", " + Perf.bytes(i.bytes) : "") } }
+                    text: { const i = p.it; if (!i) return ""; const kd = p.kindOf(i); return p.names[kd] + (i.app ? Lang.t(" de %1", p.from(i.app)) : "") + ", " + p.when(i.time) + (kd === "image" ? ", " + i.w + " × " + i.h : kd === "color" ? "" : i.bytes > 4000 ? ", " + Perf.bytes(i.bytes) : "") } }
                 Row { spacing: 8 * p.k
-                    Button { text: "Copiar"; kind: "solid"; onClicked: p.use(p.it) }
-                    Button { visible: stage.kd === "link"; text: "Abrir"; onClicked: { Qt.openUrlExternally(p.it.preview.trim()); Shell.close() } }
+                    Button { text: Lang.t("Copiar"); kind: "solid"; onClicked: p.use(p.it) }
+                    Button { visible: stage.kd === "link"; text: Lang.t("Abrir"); onClicked: { Qt.openUrlExternally(p.it.preview.trim()); Shell.close() } }
                     Button { glyph: "pin"; active: !!p.it?.pinned; onClicked: Clips.pin(p.it.id, !p.it.pinned) }
                     Button { glyph: "trash"; kind: "plain"; onClicked: Clips.remove(p.it.id) } } }
         }
@@ -153,7 +154,7 @@ FocusScope {
     Float {
         visible: p.found.length === 0; order: 2; depth: 0.3; x: p.mx; y: p.height * 0.42; width: 700 * p.k; height: 90 * p.k
         Column { spacing: 8 * p.k
-            Txt { size: Type.head; text: !Config.clipboard.enabled ? "El historial está apagado" : Clips.items.length ? "Nada coincide" : "Aún no has copiado nada" }
-            Txt { size: Type.lead; tone: 1; text: !Clips.available ? "Este compositor no da acceso al portapapeles." : Clips.items.length ? "Prueba con otra palabra o con el nombre de la aplicación." : "Textos, enlaces, colores e imágenes. Nunca contraseñas." } }
+            Txt { size: Type.head; text: !Config.clipboard.enabled ? Lang.t("El historial está apagado") : Clips.items.length ? Lang.t("Nada coincide") : Lang.t("Aún no has copiado nada") }
+            Txt { size: Type.lead; tone: 1; text: !Clips.available ? Lang.t("Este compositor no da acceso al portapapeles.") : Clips.items.length ? Lang.t("Prueba con otra palabra o con el nombre de la aplicación.") : Lang.t("Textos, enlaces, colores e imágenes. Nunca contraseñas.") } }
     }
 }

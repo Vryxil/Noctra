@@ -150,7 +150,7 @@ FocusScope {
                 onReleased: { Media.seek(line.hold); Qt.callLater(() => line.hold = -1) } }
         }
         Txt { anchors { left: parent.left; top: line.bottom; topMargin: -2 * p.k } text: Media.clock(line.frac * Media.length); tone: 1; visible: Media.length > 0 }
-        Txt { anchors { right: parent.right; top: line.bottom; topMargin: -2 * p.k } text: Media.length > 0 ? "−" + Media.clock((1 - line.frac) * Media.length) : "En directo"; tone: 2 }
+        Txt { anchors { right: parent.right; top: line.bottom; topMargin: -2 * p.k } text: Media.length > 0 ? "−" + Media.clock((1 - line.frac) * Media.length) : Lang.t("En directo"); tone: 2 }
         Row {
             anchors { left: parent.left; bottom: parent.bottom; leftMargin: -14 * p.k } spacing: 6 * p.k
             Button { anchors.verticalCenter: parent.verticalCenter; glyph: "prev"; kind: "plain"; size: 60 * p.k; enabled: Media.player?.canGoPrevious ?? false; onClicked: Media.prev() }
@@ -159,9 +159,9 @@ FocusScope {
         }
         Row {
             anchors { right: parent.right; bottom: parent.bottom; bottomMargin: 16 * p.k } spacing: 10 * p.k
-            Button { visible: Media.player?.shuffleSupported ?? false; glyph: "shuffle"; text: "Aleatorio"; kind: active ? "soft" : "plain"; active: Media.player?.shuffle ?? false; onClicked: Media.player.shuffle = !Media.player.shuffle }
+            Button { visible: Media.player?.shuffleSupported ?? false; glyph: "shuffle"; text: Lang.t("Aleatorio"); kind: active ? "soft" : "plain"; active: Media.player?.shuffle ?? false; onClicked: Media.player.shuffle = !Media.player.shuffle }
             Button { visible: Media.player?.loopSupported ?? false; readonly property int st: Media.player?.loopState ?? 0
-                glyph: st === MprisLoopState.Track ? "repeatOne" : "repeat"; text: st === MprisLoopState.Track ? "Repetir una" : "Repetir"; kind: active ? "soft" : "plain"; active: st !== MprisLoopState.None; onClicked: Media.cycleLoop() }
+                glyph: st === MprisLoopState.Track ? "repeatOne" : "repeat"; text: st === MprisLoopState.Track ? Lang.t("Repetir una") : Lang.t("Repetir"); kind: active ? "soft" : "plain"; active: st !== MprisLoopState.None; onClicked: Media.cycleLoop() }
         }
     }
 
@@ -176,16 +176,16 @@ FocusScope {
             options: Media.players.map(x => ({ id: x.dbusName, text: x.identity })); value: Media.player?.dbusName
             onPicked: id => Media.pinned = Media.players.find(x => x.dbusName === id)
         }
-        Txt { visible: from.visible; anchors { left: from.right; leftMargin: 14 * p.k; verticalCenter: parent.verticalCenter } text: "Mayús + flechas"; size: Type.caption; tone: 2 }
-        Txt { visible: !from.visible; anchors.verticalCenter: parent.verticalCenter; text: "Desde " + (Media.player?.identity ?? ""); tone: 2 }
+        Txt { visible: from.visible; anchors { left: from.right; leftMargin: 14 * p.k; verticalCenter: parent.verticalCenter } text: Lang.t("Mayús + flechas"); size: Type.caption; tone: 2 }
+        Txt { visible: !from.visible; anchors.verticalCenter: parent.verticalCenter; text: Lang.t("Desde ") + (Media.player?.identity ?? ""); tone: 2 }
         Row {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter } spacing: 16 * p.k
             // The application's own volume when it offers one; the system's otherwise.
             readonly property bool own: (Media.player?.volumeSupported ?? false) && (Media.player?.canControl ?? false)
-            Txt { anchors.verticalCenter: parent.verticalCenter; text: parent.own ? "Volumen de " + Media.player.identity : "Volumen"; tone: 2 }
+            Txt { anchors.verticalCenter: parent.verticalCenter; text: parent.own ? Lang.t("Volumen de ") + Media.player.identity : Lang.t("Volumen"); tone: 2 }
             Slider { anchors.verticalCenter: parent.verticalCenter; width: 220 * p.k; value: parent.own ? Media.player.volume : Audio.volume; onMoved: v => { if (parent.own) Media.player.volume = v; else Audio.setVolume(v) } }
             Txt { anchors.verticalCenter: parent.verticalCenter; width: 34 * p.k; horizontalAlignment: Text.AlignRight; text: Math.round((parent.own ? Media.player.volume : Audio.volume) * 100); tone: 1 }
-            Button { visible: Media.player?.canRaise ?? false; glyph: "arrow"; text: "Abrir " + (Media.player?.identity ?? ""); kind: "plain"; onClicked: { Media.player.raise(); Shell.close() } }
+            Button { visible: Media.player?.canRaise ?? false; glyph: "arrow"; text: Lang.t("Abrir ") + (Media.player?.identity ?? ""); kind: "plain"; onClicked: { Media.player.raise(); Shell.close() } }
         }
     }
 
@@ -196,8 +196,8 @@ FocusScope {
         x: p.mx; y: p.height * 0.34; width: p.width - 2 * p.mx; height: 320 * p.k
         Column {
             spacing: 18 * p.k
-            Txt { text: "Silencio."; size: Math.round(132 * p.k); weight: 600 }
-            Txt { text: "Pon algo en cualquier reproductor y aparecerá aquí con su portada y sus controles."; size: Type.lead; tone: 1 }
+            Txt { text: Lang.t("Silencio."); size: Math.round(132 * p.k); weight: 600 }
+            Txt { text: Lang.t("Pon algo en cualquier reproductor y aparecerá aquí con su portada y sus controles."); size: Type.lead; tone: 1 }
             Row {
                 spacing: 12 * p.k; topPadding: 16 * p.k
                 Repeater {

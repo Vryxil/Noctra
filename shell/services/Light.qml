@@ -8,7 +8,7 @@ import qs.core
 Singleton {
     id: root
     property var displays: []
-    property string ddc: "sin comprobar"
+    property string ddc: Lang.t("sin comprobar")
     readonly property bool available: displays.some(d => feature(d, "brillo"))
     readonly property var main: displays.find(d => d.kind === "backlight") ?? displays.find(d => feature(d, "brillo")) ?? null
     readonly property real value: main ? feature(main, "brillo")?.ratio ?? 0 : 0

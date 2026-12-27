@@ -1,0 +1,2 @@
+-- Your Hyprland settings on top of NOCTRA. Loaded last and never overwritten.
+-- Example: hl.config({ general = { gaps_out = 24 } })

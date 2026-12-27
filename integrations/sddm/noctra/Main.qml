@@ -10,7 +10,10 @@ Rectangle {
     readonly property real k: Math.max(0.6, Math.min(width / 1920, height / 1080))
     readonly property real mx: Math.max(56 * k, width * 0.055)
     readonly property bool main: typeof primaryScreen === "undefined" || primaryScreen
-    readonly property var es: Qt.locale()
+    // The language chosen in NOCTRA or, following the system, the one it greets in.
+    readonly property bool en: config.lang ? config.lang === "en" : !/^(C|POSIX|es|ca|gl|eu|ast)/.test(Qt.locale().name)
+    readonly property var here: Qt.locale().name.startsWith(en ? "en" : "es") ? Qt.locale() : Qt.locale(en ? "en_US" : "es_ES")
+    function t(es, english) { return en ? english : es }
     property date now: new Date()
     property bool awake: false
     property string note: ""
@@ -26,7 +29,7 @@ Rectangle {
     function submit() { if (busy || user === "") return; busy = true; bad = false; note = ""; sddm.login(user, pass.text, session) }
     Connections {
         target: sddm
-        function onLoginFailed() { root.busy = false; root.bad = true; root.note = "No es correcta"; pass.text = ""; no.restart(); pass.forceActiveFocus() }
+        function onLoginFailed() { root.busy = false; root.bad = true; root.note = root.t("No es correcta", "Wrong password"); pass.text = ""; no.restart(); pass.forceActiveFocus() }
         function onLoginSucceeded() { root.note = ""; leave.start() }
         function onInformationMessage(message) { root.note = message }
     }
@@ -69,7 +72,7 @@ Rectangle {
     }
     Column {
         x: root.mx; anchors { bottom: parent.bottom; bottomMargin: 52 * root.k } spacing: 2 * root.k
-        T { size: 26; weight: 540; text: { const s = root.es.toString(root.now, root.es.name.startsWith("es") ? "dddd, d 'de' MMMM" : "dddd, d MMMM"); return s.charAt(0).toUpperCase() + s.slice(1) } }
+        T { size: 26; weight: 540; text: { const s = root.here.toString(root.now, root.en ? "dddd, MMMM d" : "dddd, d 'de' MMMM"); return s.charAt(0).toUpperCase() + s.slice(1) } }
         T { size: 18; color: config.cInkSoft; text: sddm.hostName }
     }
 
@@ -79,7 +82,7 @@ Rectangle {
         MouseArea { anchors.fill: parent; onClicked: { root.awake = true; pass.forceActiveFocus() } }
         Column {
             anchors.horizontalCenter: parent.horizontalCenter; y: root.height * 0.38 + (1 - root.o) * 50 * root.k; width: 460 * root.k; spacing: 22 * root.k; opacity: root.o
-            T { visible: users.count <= 1 || root.user !== ""; anchors.horizontalCenter: parent.horizontalCenter; size: 44; text: root.user ? "Hola, " + (users.real[root.user] || root.user) : "Hola" }
+            T { visible: users.count <= 1 || root.user !== ""; anchors.horizontalCenter: parent.horizontalCenter; size: 44; text: root.t("Hola", "Hello") + (root.user ? ", " + (users.real[root.user] || root.user) : "") }
             // More than one person: their names, side by side.
             Row {
                 visible: users.count > 1 && users.count <= 6; anchors.horizontalCenter: parent.horizontalCenter; spacing: 8 * root.k
@@ -88,7 +91,7 @@ Rectangle {
             Rectangle {
                 visible: users.count === 0 || users.count > 6; width: parent.width; height: 60 * root.k; radius: height / 2; color: Qt.alpha(config.cSurface, 0.7)
                 TextInput { id: who; anchors { fill: parent; leftMargin: 28 * root.k; rightMargin: 28 * root.k } verticalAlignment: TextInput.AlignVCenter; color: config.cInk; font { family: config.fontText; pixelSize: 18 * root.k } text: root.user; onTextEdited: root.user = text; onAccepted: pass.forceActiveFocus(); KeyNavigation.tab: pass }
-                T { visible: who.text === ""; anchors.centerIn: parent; text: "Usuario"; size: 18; color: config.cInkMute }
+                T { visible: who.text === ""; anchors.centerIn: parent; text: root.t("Usuario", "User"); size: 18; color: config.cInkMute }
             }
             Rectangle {
                 id: cap
@@ -112,7 +115,7 @@ Rectangle {
                         else if (enter && (e.isAutoRepeat || text === "" && root.o < 1)) e.accepted = true      // still the same press
                     }
                 }
-                T { visible: pass.text === ""; anchors.centerIn: parent; text: root.busy ? "Entrando" : "Contraseña"; size: 18; color: config.cInkMute }
+                T { visible: pass.text === ""; anchors.centerIn: parent; text: root.busy ? root.t("Entrando", "Signing in") : root.t("Contraseña", "Password"); size: 18; color: config.cInkMute }
                 // A long password makes its marks close up; they never leave the field.
                 Row { id: marks; anchors.centerIn: parent; spacing: pitch - dot; opacity: root.busy ? 0.4 : 1
                     readonly property real pitch: Math.min(24 * root.k, (cap.width - 152 * root.k) / Math.max(1, count.count))
@@ -121,16 +124,16 @@ Rectangle {
                 Rectangle { visible: pass.text !== "" && !root.busy; anchors { right: parent.right; rightMargin: 10 * root.k; verticalCenter: parent.verticalCenter } width: 52 * root.k; height: width; radius: width / 2; color: config.cInk
                     Canvas { anchors.centerIn: parent; width: 22 * root.k; height: width; onPaint: { const c = getContext("2d"), u = width / 24; c.strokeStyle = config.cVoid; c.lineWidth = 2 * u; c.lineCap = c.lineJoin = "round"; c.beginPath(); c.moveTo(9 * u, 5.5 * u); c.lineTo(15.5 * u, 12 * u); c.lineTo(9 * u, 18.5 * u); c.stroke() } } MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.submit() } }
             }
-            T { anchors.horizontalCenter: parent.horizontalCenter; weight: 540; text: root.note || (keyboard.capsLock ? "Bloq Mayús está activado" : ""); color: root.bad ? config.cCrit : config.cInkSoft }
+            T { anchors.horizontalCenter: parent.horizontalCenter; weight: 540; text: root.note || (keyboard.capsLock ? root.t("Bloq Mayús está activado", "Caps Lock is on") : ""); color: root.bad ? config.cCrit : config.cInkSoft }
         }
         // --- the rest of the room ---------------------------------------------------------------
         Row {
             anchors { right: parent.right; rightMargin: root.mx; bottom: parent.bottom; bottomMargin: 48 * root.k } spacing: 8 * root.k
-            Act { visible: sessions.count > 0; text: sessions.names[root.session] || "Sesión"; onGo: root.session = (root.session + 1) % sessions.count }
+            Act { visible: sessions.count > 0; text: sessions.names[root.session] || root.t("Sesión", "Session"); onGo: root.session = (root.session + 1) % sessions.count }
             Act { visible: keyboard.layouts.length > 1; text: keyboard.layouts.length > 1 ? keyboard.layouts[keyboard.currentLayout].shortName.toUpperCase() : ""; onGo: keyboard.currentLayout = (keyboard.currentLayout + 1) % keyboard.layouts.length }
-            Act { visible: sddm.canSuspend; text: "Suspender"; onGo: sddm.suspend() }
-            Act { visible: sddm.canReboot; text: "Reiniciar"; onGo: sddm.reboot() }
-            Act { visible: sddm.canPowerOff; text: "Apagar"; onGo: sddm.powerOff() }
+            Act { visible: sddm.canSuspend; text: root.t("Suspender", "Suspend"); onGo: sddm.suspend() }
+            Act { visible: sddm.canReboot; text: root.t("Reiniciar", "Restart"); onGo: sddm.reboot() }
+            Act { visible: sddm.canPowerOff; text: root.t("Apagar", "Shut down"); onGo: sddm.powerOff() }
         }
     }
     // SDDM's models expose their names only to delegates.

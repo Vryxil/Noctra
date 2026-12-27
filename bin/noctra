@@ -8,9 +8,18 @@ shell=$NOCTRA_ROOT/shell
 # Arch no mira en ~/.local/bin: lo que se abra desde aquí, terminal incluida, sí.
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$PATH:$HOME/.local/bin" ;; esac
 unit=noctra.service
+given=${LC_ALL:-}
 case ${LC_ALL:-${LC_CTYPE:-${LANG:-}}} in *UTF-8|*utf8|*utf-8) ;; *) export LC_ALL=C.UTF-8 ;; esac
 
-qsbin() { command -v quickshell || command -v qs || { echo "Quickshell no está instalado" >&2; exit 127; }; }
+# En español o en inglés: lo elegido en Ajustes o, si no, lo que diga el sistema.
+english() {
+    local l=${NOCTRA_LANG:-} v
+    [ -n "$l" ] || l=$(sed -n 's/^ *"language": *"\(es\|en\)".*/\1/p' "${XDG_CONFIG_HOME:-$HOME/.config}/noctra/config.json" 2>/dev/null | head -n1 || true)
+    [ -n "$l" ] || for v in "$given" "${LC_MESSAGES:-}" "${LANG:-}"; do case $v in ''|C|C.*|POSIX*) ;; *) l=$v; break ;; esac; done
+    case ${l:-es} in es*|ca*|gl*|eu*|ast*) return 1 ;; esac
+}
+say() { if english; then echo "$2"; else echo "$1"; fi; }
+qsbin() { command -v quickshell || command -v qs || { say "Quickshell no está instalado" "Quickshell is not installed" >&2; exit 127; }; }
 ipc() { "$(qsbin)" -p "$shell" ipc call noctra "$@"; }
 alive() { ipc status >/dev/null 2>&1; }
 managed() { systemctl --user cat "$unit" >/dev/null 2>&1; }
@@ -41,7 +50,7 @@ log)      shift; journalctl --user -u "$unit" "${@:--f}" ;;
 page) [ $# = 2 ] && set -- page settings "$2"; shift; ipc page "$@" ;;
 shot)     ipc shot "${2:-}" ;;
 open|toggle|close|lock|session|mute|mic|status) c=$1; shift; ipc "$c" "$@" ;;
-volume|brightness|media|wallpaper|profile|dnd) c=$1; shift; ipc "$c" "${@:?falta el valor}" ;;
+volume|brightness|media|wallpaper|profile|dnd) c=$1; shift; ipc "$c" "${@:?$(say "falta el valor" "a value is missing")}" ;;
 terminal)
     shift; app=$("$NOCTRA_ENGINE" opens terminal 2>/dev/null)
     case $app in ''|kitty.desktop) exec kitty "$@" ;; *) exec gtk-launch "$app" "$@" ;; esac ;;
@@ -59,14 +68,28 @@ files)
     exec xdg-open "${1:-$HOME}" ;;
 doctor)   exec python3 -B "$NOCTRA_ROOT/installer/noctra_setup.py" doctor ;;
 update)
-    shift; t=$(mktemp) && curl -fsSL --retry 3 https://raw.githubusercontent.com/Vryxil/Noctra/main/get.sh -o "$t" || { echo "No se pudo descargar la actualización" >&2; exit 1; }
+    shift; t=$(mktemp) && curl -fsSL --retry 3 https://raw.githubusercontent.com/Vryxil/Noctra/main/get.sh -o "$t" || { say "No se pudo descargar la actualización" "The update could not be downloaded" >&2; exit 1; }
     bash "$t" "$@"; r=$?; rm -f -- "$t"; exit $r ;;
 uninstall) shift; exec python3 -B "$NOCTRA_ROOT/installer/noctra_setup.py" uninstall "$@" ;;
 version)  cat "$NOCTRA_ROOT/VERSION" ;;
-*) cat <<'H'
+*) if english; then cat <<'H'
+noctra start | stop | restart | log | status | doctor | version
+noctra open MODULE        dashboard, launcher, notifications, player, clipboard, wallpapers, performance, power, settings
+noctra page settings PAGE pantallas (displays), sonido (sound), red (network), bluetooth, touchpad, color, fondos (wallpapers), letra (type), movimiento (motion), panel, atajos (shortcuts), aplicaciones (applications), avisos (notifications), portapapeles (clipboard), capturas (screenshots), energia (power), idioma (language), sistema (system)
+noctra shot [sector|ventana|pantalla]   an area, a window or the screen
+noctra lock | session | close
+noctra wallpaper PATH | next | random
+noctra volume ±N | mute | mic | brightness ±N | media play|next|prev
+noctra profile next | performance | balanced | power-saver
+noctra dnd MINUTES        0 turns it off, -1 until further notice
+noctra files | terminal
+noctra update             brings the latest version and removes what is no longer used
+noctra uninstall [--dry-run] [--keep-data] [--keep-packages]
+H
+else cat <<'H'
 noctra start | stop | restart | log | status | doctor | version
 noctra open MÓDULO        dashboard, launcher, notifications, player, clipboard, wallpapers, performance, power, settings
-noctra page settings PÁG  pantallas, sonido, red, bluetooth, touchpad, color, fondos, letra, movimiento, panel, atajos, aplicaciones, avisos, portapapeles, capturas, energia, sistema
+noctra page settings PÁG  pantallas, sonido, red, bluetooth, touchpad, color, fondos, letra, movimiento, panel, atajos, aplicaciones, avisos, portapapeles, capturas, energia, idioma, sistema
 noctra shot [sector|ventana|pantalla]
 noctra lock | session | close
 noctra wallpaper RUTA | next | random
@@ -77,4 +100,5 @@ noctra files | terminal
 noctra update             trae la última versión y retira lo que ya no se usa
 noctra uninstall [--dry-run] [--keep-data] [--keep-packages]
 H
+fi ;;
 esac

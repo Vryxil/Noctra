@@ -11,12 +11,14 @@ Singleton {
     id: root
     readonly property string folder: Config.capture.folder ? Config.capture.folder.replace(/^~(?=\/|$)/, Paths.home)
         : decodeURIComponent(String(StandardPaths.writableLocation(StandardPaths.PicturesLocation)).replace(/^file:\/\//, "")) + "/Capturas"
+    // Someone new, in English, gets a folder they can read. Nobody's folder moves later.
+    function english() { if (!Config.capture.folder) Config.capture.folder = folder.replace(/Capturas$/, "Screenshots") }
     property bool open: false              // choosing, over the frozen screens
     property string mode: "sector"         // sector | ventana | pantalla
     property string home: ""               // screen that has the keyboard and the bar
     property var frames: ({})              // screen name -> file
     property var windows: []               // in sight, topmost first, in global coordinates
-    readonly property var modes: [{ id: "sector", text: "Sector" }, ...(Shell.onHyprland ? [{ id: "ventana", text: "Ventana" }] : []), { id: "pantalla", text: "Pantalla" }]
+    readonly property var modes: [{ id: "sector", text: Lang.t("Sector") }, ...(Shell.onHyprland ? [{ id: "ventana", text: Lang.t("Ventana") }] : []), { id: "pantalla", text: Lang.t("Pantalla") }]
     signal taken(string screen, rect area, real radius)
 
     property int _n: 0
@@ -38,7 +40,7 @@ Singleton {
         _freeze([s.name], () => {
             if (what === "pantalla") { shoot(s.name, Qt.rect(0, 0, s.width, s.height), 0); return }
             const w = windows.find(w => w.active)
-            if (!w) { _toss(); Notices.post({ summary: "No hay ninguna ventana activa", body: "Super + Mayús + C permite elegir otra cosa que capturar.", glyph: "crop", category: "captura", transient: true }); return }
+            if (!w) { _toss(); Notices.post({ summary: Lang.t("No hay ninguna ventana activa"), body: Lang.t("Super + Mayús + C permite elegir otra cosa que capturar."), glyph: "crop", category: "captura", transient: true }); return }
             shootWindow(w)
         })
     }
@@ -67,14 +69,14 @@ Singleton {
         Engine.call("shot.save", { frame: frames[name], area: [r.x, r.y, r.width, r.height], stage: [s.width, s.height], radius: radius * _power / 2, power: _power,      // Hyprland widens the corner by its own exponent
                                    dir: c.save ? folder : "", copy: c.copy || !c.save },
             d => { _bin(files); _tell(d) },
-            e => { _bin(files); Notices.post({ summary: "La captura no salió", body: e, glyph: "crop", category: "captura" }) })
+            e => { _bin(files); Notices.post({ summary: Lang.t("La captura no salió"), body: e, glyph: "crop", category: "captura" }) })
     }
     function _tell(d) {
         const size = d.w + " × " + d.h, where = Paths.pretty(folder)
-        const o = { summary: d.path ? (d.copied ? "Captura guardada y copiada" : "Captura guardada") : d.copied ? "Captura copiada" : "La captura no salió",
-                    body: d.trouble ? "No está en disco: " + d.trouble : d.path ? size + " en " + where : d.copied ? size + ", lista para pegar" : "El compositor no da acceso al portapapeles.",
+        const o = { summary: d.path ? (d.copied ? Lang.t("Captura guardada y copiada") : Lang.t("Captura guardada")) : d.copied ? Lang.t("Captura copiada") : Lang.t("La captura no salió"),
+                    body: d.trouble ? Lang.t("No está en disco: ") + Lang.said(d.trouble) : d.path ? size + Lang.t(" en ") + where : d.copied ? size + Lang.t(", lista para pegar") : Lang.t("El compositor no da acceso al portapapeles."),
                     glyph: "crop", category: "captura", silent: true, counts: false, image: Paths.url(d.path || d.kept) }
-        if (d.path) Object.assign(o, { file: d.path, hasDefault: true, actions: [{ id: "abrir", text: "Abrir" }, { id: "carpeta", text: "Ver en la carpeta" }, { id: "borrar", text: "Borrar" }] })
+        if (d.path) Object.assign(o, { file: d.path, hasDefault: true, actions: [{ id: "abrir", text: Lang.t("Abrir") }, { id: "carpeta", text: Lang.t("Ver en la carpeta") }, { id: "borrar", text: Lang.t("Borrar") }] })
         else o.transient = true
         Notices.post(o)
     }
@@ -109,7 +111,7 @@ for x in $p; do wait "$x" || { echo mal; exit; }; done; echo bien`, "shots", roo
             for (const n of grab.names) f[n] = root._dir + "/" + root._n + "-" + n + ".ppm"
             if (end !== "bien") {
                 root._bin(Object.values(f))
-                Notices.post({ summary: "No se pudo capturar la pantalla", body: end === "falta" ? "Falta el programa grim. «noctra update» lo instala." : "El compositor no entregó la imagen.", glyph: "crop", category: "captura" })
+                Notices.post({ summary: Lang.t("No se pudo capturar la pantalla"), body: end === "falta" ? Lang.t("Falta el programa grim. «noctra update» lo instala.") : Lang.t("El compositor no entregó la imagen."), glyph: "crop", category: "captura" })
                 return
             }
             root.windows = Shell.onHyprland ? root._sight(l) : []

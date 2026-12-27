@@ -23,11 +23,11 @@ Pane {
     WheelHandler { onWheel: e => m.shift += e.angleDelta.y < 0 ? 1 : -1 }
 
     Txt { id: name; x: Theme.pad + 6 * m.k; y: 24 * m.k; size: Math.round(34 * m.k); weight: 560
-        text: { const s = Clock.es.standaloneMonthName(m.first.getMonth(), Locale.LongFormat); return s[0].toUpperCase() + s.slice(1) } }
+        text: { const s = Lang.locale.standaloneMonthName(m.first.getMonth(), Locale.LongFormat); return s[0].toUpperCase() + s.slice(1) } }
     Txt { anchors { left: name.right; leftMargin: 10 * m.k; baseline: name.baseline } text: m.first.getFullYear(); size: Type.lead; tone: 2; visible: m.first.getFullYear() !== Clock.now.getFullYear() }
     Row {
         anchors { right: parent.right; rightMargin: Theme.pad - 6 * m.k; verticalCenter: name.verticalCenter }
-        Button { visible: m.shift !== 0; text: "Hoy"; kind: "plain"; size: 36 * m.k; onClicked: m.shift = 0 }
+        Button { visible: m.shift !== 0; text: Lang.t("Hoy"); kind: "plain"; size: 36 * m.k; onClicked: m.shift = 0 }
         Button { glyph: "left"; kind: "plain"; size: 36 * m.k; onClicked: m.shift-- }
         Button { glyph: "right"; kind: "plain"; size: 36 * m.k; onClicked: m.shift++ }
     }
@@ -37,7 +37,7 @@ Pane {
             required property int index
             readonly property int day: (index + (Config.ui.monday ? 1 : 0)) % 7
             x: Theme.pad + index * m.cw; y: 80 * m.k; width: m.cw; horizontalAlignment: Text.AlignHCenter
-            text: Clock.es.dayName(day, Locale.LongFormat).slice(0, 2); size: Type.caption; tone: 2
+            text: Lang.locale.dayName(day, Locale.LongFormat).slice(0, 2); size: Type.caption; tone: 2
         }
     }
     Rectangle {
@@ -73,7 +73,7 @@ Pane {
             const n = Clock.now, y0 = new Date(n.getFullYear(), 0, 1), doy = Math.floor((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - y0) / 86400000 + 0.5) + 1
             const t = new Date(n); t.setDate(t.getDate() + 3 - (t.getDay() + 6) % 7)
             const w = 1 + Math.round((t - new Date(t.getFullYear(), 0, 4)) / 604800000)
-            return "Semana " + w + ", día " + doy + " del año"
+            return Lang.t("Semana ") + w + Lang.t(", día ") + doy + Lang.t(" del año")
         }
     }
 }

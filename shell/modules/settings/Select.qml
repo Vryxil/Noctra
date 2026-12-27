@@ -1,6 +1,7 @@
 import QtQuick
 import qs.design
 import qs.components
+import qs.core
 
 // A value that unfolds in place into its alternatives. No floating menus.
 Item {
@@ -24,7 +25,7 @@ Item {
     Line {
         id: head; title: s.title; hint: s.hint; on: s.options.length > 0
         AppIcon { visible: (s.current?.icon ?? "") !== ""; anchors.verticalCenter: parent.verticalCenter; name: s.current?.icon ?? ""; size: 24 * Theme.k }
-        Txt { anchors.verticalCenter: parent.verticalCenter; text: s.current?.text ?? (s.value ? String(s.value) : s.choice ? "Elegir" : "–"); tone: 1; width: Math.min(implicitWidth, 320 * Theme.k); font.family: s.current?.font ?? Type.text }
+        Txt { anchors.verticalCenter: parent.verticalCenter; text: s.current?.text ?? (s.value ? String(s.value) : s.choice ? Lang.t("Elegir") : "–"); tone: 1; width: Math.min(implicitWidth, 320 * Theme.k); font.family: s.current?.font ?? Type.text }
         Glyph { anchors.verticalCenter: parent.verticalCenter; name: "down"; size: 18 * Theme.k; color: Theme.inkMute; rotation: s.open ? 180 : 0; visible: s.choice; Behavior on rotation { NumberAnimation { duration: Motion.base } } }
     }
     Tap { width: parent.width; height: head.height; enabled: s.choice; onClicked: s.open = !s.open }

@@ -13,6 +13,28 @@ RUNTIME = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}")
 SDDM_VAR = Path("/var/lib/noctra/sddm")
 SDDM_THEME = Path("/usr/share/sddm/themes/noctra")
 
+# --- language -----------------------------------------------------------------------------
+def language():
+    """What NOCTRA_LANG says, what was chosen in Settings, or the system's own."""
+    v = os.environ.get("NOCTRA_LANG", "")
+    if not v:
+        try: v = json.loads((CONFIG / "noctra/config.json").read_text())["locale"]["language"]
+        except (OSError, ValueError, KeyError, TypeError): v = ""
+    if v in ("es", "en"): return v
+    said = next((x for k in ("LC_ALL", "LC_MESSAGES", "LANG") if (x := os.environ.get(k, "")) and not re.match(r"(C|POSIX)\b", x)), "es")
+    return "es" if re.match("es|ca|gl|eu|ast", said) else "en"
+
+LANGUAGE = language()
+_book = {}
+if LANGUAGE == "en":
+    try: _book = json.loads((Path(__file__).resolve().parent / "en.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError): pass
+
+def T(text, *values):
+    """The text in the user's language, with its {} filled in. Spanish when nobody translated it."""
+    text = _book.get(text, text)
+    return text.format(*values) if values else text
+
 class Abort(Exception):
     """A stop with an explanation, not a crash."""
 
@@ -33,11 +55,11 @@ class UI:
     @classmethod
     def ok(cls, s): cls._w("  " + s)
     @classmethod
-    def act(cls, s): cls._w("  " + (cls._c("2", "simulado  ") if cls.dry else "") + s, ("simulado: " if cls.dry else "") + s)
+    def act(cls, s): cls._w("  " + (cls._c("2", T("simulado  ")) if cls.dry else "") + s, ("simulado: " if cls.dry else "") + s)
     @classmethod
     def note(cls, s): cls._w("  " + cls._c("2", s), s)
     @classmethod
-    def warn(cls, s): cls._w("  " + cls._c("33", "Atención: ") + s, "AVISO: " + s)
+    def warn(cls, s): cls._w("  " + cls._c("33", T("Atención: ")) + s, "AVISO: " + s)
     @classmethod
     def bad(cls, s): cls._w("  " + cls._c("31", "Error: ") + s, "ERROR: " + s)
 
@@ -46,7 +68,7 @@ class UI:
         if cls.yes or cls.dry: return default
         if not sys.stdin.isatty(): return False
         while True:
-            a = input(f"  {question} [{'S/n' if default else 's/N'}] ").strip().lower()
+            a = input(f"  {question} [{T('S/n') if default else T('s/N')}] ").strip().lower()
             if cls.log: cls.log.write(f"pregunta: {question} -> {a or 'por defecto'}\n")
             if not a: return default
             if a[0] in "sy": return True
@@ -83,7 +105,7 @@ def run(*cmd, quiet=False, check=True, cwd=None):
     if quiet and UI.log and r.stdout: UI.log.write(r.stdout)
     if r.returncode and check:
         if quiet and r.stdout: print("\n".join(r.stdout.splitlines()[-15:]))
-        raise Abort(f"falló: {shlex.join(cmd)}")
+        raise Abort(T("falló: {}", shlex.join(cmd)))
     return r.returncode == 0
 
 _granted = False
@@ -94,8 +116,8 @@ def sudo(*cmd, quiet=False, check=True):
     if UI.dry: UI.act("sudo " + line); return True
     if os.geteuid() == 0: return run(*cmd, quiet=quiet, check=check)
     if not _granted:
-        UI.note("Hacen falta permisos de administrador. Cada orden se muestra antes de ejecutarse.")
-        if not UI.ask("¿Continuar con sudo?"): raise Abort("se necesitan permisos para: " + line)
+        UI.note(T("Hacen falta permisos de administrador. Cada orden se muestra antes de ejecutarse."))
+        if not UI.ask(T("¿Continuar con sudo?")): raise Abort(T("se necesitan permisos para: ") + line)
         _granted = True
     UI._w("  " + UI._c("2", "sudo " + line), "sudo " + line)
     return run("sudo", *cmd, quiet=quiet, check=check)

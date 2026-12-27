@@ -4,18 +4,18 @@ from pathlib import Path
 from common import *
 
 # name -> why. All of them live in the official repositories.
-CORE = {"quickshell": "el marco de la shell", "qt6-base": "motor", "qt6-declarative": "interfaces", "qt6-quick3d": "escenas 3D", "qt6-svg": "iconos",
-        "qt6-imageformats": "WebP y AVIF", "qt6-wayland": "Wayland", "wayland": "portapapeles", "python": "instalador", "pipewire": "audio", "wireplumber": "audio",
-        "upower": "batería", "ttf-mona-sans": "tipografía", "ttf-monaspace-variable": "tipografía de terminal", "libnotify": "avisos desde la terminal",
-        "xdg-desktop-portal": "diálogos de abrir y guardar", "xdg-desktop-portal-hyprland": "compartir pantalla", "xdg-desktop-portal-gtk": "modo oscuro en navegadores y aplicaciones", "grim": "capturas de pantalla", "libpulse": "tipo de salida de audio"}
-APPS = {"hyprland": "compositor", "kitty": "terminal", "dolphin": "archivos", "breeze": "estilo de Dolphin", "breeze-icons": "iconos de reserva", "papirus-icon-theme": "iconos de archivos"}
-OPTIONAL = {"power-profiles-daemon": "perfiles de energía", "networkmanager": "panel de red", "bluez": "panel de Bluetooth", "ddcutil": "brillo y color de monitores externos",
-            "hyprsunset": "temperatura de color", "khal": "próximos eventos del calendario"}
-SDDM = {"sddm": "pantalla de acceso"}
+CORE = {"quickshell": T("el marco de la shell"), "qt6-base": T("motor"), "qt6-declarative": "interfaces", "qt6-quick3d": T("escenas 3D"), "qt6-svg": T("iconos"),
+        "qt6-imageformats": T("WebP y AVIF"), "qt6-wayland": "Wayland", "wayland": T("portapapeles"), "python": T("instalador"), "pipewire": "audio", "wireplumber": "audio",
+        "upower": T("batería"), "ttf-mona-sans": T("tipografía"), "ttf-monaspace-variable": T("tipografía de terminal"), "libnotify": T("avisos desde la terminal"),
+        "xdg-desktop-portal": T("diálogos de abrir y guardar"), "xdg-desktop-portal-hyprland": T("compartir pantalla"), "xdg-desktop-portal-gtk": T("modo oscuro en navegadores y aplicaciones"), "grim": T("capturas de pantalla"), "libpulse": T("tipo de salida de audio")}
+APPS = {"hyprland": T("compositor"), "kitty": "terminal", "dolphin": T("archivos"), "breeze": T("estilo de Dolphin"), "breeze-icons": T("iconos de reserva"), "papirus-icon-theme": T("iconos de archivos")}
+OPTIONAL = {"power-profiles-daemon": T("perfiles de energía"), "networkmanager": T("panel de red"), "bluez": T("panel de Bluetooth"), "ddcutil": T("brillo y color de monitores externos"),
+            "hyprsunset": T("temperatura de color"), "khal": T("próximos eventos del calendario")}
+SDDM = {"sddm": T("pantalla de acceso")}
 BUILD = {"cmake": "", "gcc": "", "make": "", "pkgconf": "", "wayland-protocols": ""}
 # Programs the user may well be living in by now: named apart before removing them.
-LIVED_IN = {"hyprland": "el escritorio", "sddm": "la pantalla de acceso", "networkmanager": "la conexión a la red", "bluez": "Bluetooth", "pipewire": "el sonido", "wireplumber": "el sonido",
-            "kitty": "la terminal", "dolphin": "el gestor de archivos", "khal": "el calendario", "python": "Python", "gcc": "el compilador"}
+LIVED_IN = {"hyprland": T("el escritorio"), "sddm": T("la pantalla de acceso"), "networkmanager": T("la conexión a la red"), "bluez": "Bluetooth", "pipewire": T("el sonido"), "wireplumber": T("el sonido"),
+            "kitty": T("la terminal"), "dolphin": T("el gestor de archivos"), "khal": T("el calendario"), "python": "Python", "gcc": T("el compilador")}
 # What each program leaves in the home folder by just running. It only goes when
 # NOCTRA brought the program and the program goes too; nothing here is anyone's work.
 TRACES = {"quickshell": [CACHE / "quickshell", STATE / "quickshell", DATA / "quickshell", RUNTIME / "quickshell"], "kitty": [CACHE / "kitty"], "ddcutil": [CACHE / "ddcutil"], "khal": [CACHE / "khal"],
@@ -23,10 +23,10 @@ TRACES = {"quickshell": [CACHE / "quickshell", STATE / "quickshell", DATA / "qui
           "baloo": [DATA / "baloo"], "kio": [DATA / f"user-places.xbel{x}" for x in ("", ".bak", ".tbcache")]}     # with KIO gone no KDE program is left to read them
 # Settings files NOCTRA started for a program it brought: they leave with it.
 STARTED = {"dolphin": [CONFIG / "dolphinrc", CONFIG / "kdeglobals"], "kitty": [CONFIG / "kitty/kitty.conf"]}
-SHORTCUTS = {"SUPER+N": "Avisos", "SUPER+W": "Fondos", "SUPER+A": "Dashboard", "SUPER+Q": "Terminal", "SUPER+E": "Dolphin", "SUPER+V": "Portapapeles", "SUPER+R": "Reproductor",
-             "SUPER+COMMA": "Ajustes", "SUPER+P": "Rendimiento", "SUPER+K": "Energía", "SUPER+L": "Bloquear", "SUPER+SPACE": "Aplicaciones", "SUPER+ESCAPE": "Suspender, reiniciar o apagar", "SUPER+F": "Pantalla completa",
-             "SUPER+SHIFT+V": "Ventana flotante", "SUPER+SHIFT+P": "Ventana pseudo", "PRINT": "Capturar la pantalla", "ALT+PRINT": "Capturar la ventana",
-             "SHIFT+PRINT": "Capturar un sector", "SUPER+SHIFT+C": "Elegir qué capturar"}
+SHORTCUTS = {"SUPER+N": T("Avisos"), "SUPER+W": T("Fondos"), "SUPER+A": "Dashboard", "SUPER+Q": "Terminal", "SUPER+E": "Dolphin", "SUPER+V": T("Portapapeles"), "SUPER+R": T("Reproductor"),
+             "SUPER+COMMA": T("Ajustes"), "SUPER+P": T("Rendimiento"), "SUPER+K": T("Energía"), "SUPER+L": T("Bloquear"), "SUPER+SPACE": T("Aplicaciones"), "SUPER+ESCAPE": T("Suspender, reiniciar o apagar"), "SUPER+F": T("Pantalla completa"),
+             "SUPER+SHIFT+V": T("Ventana flotante"), "SUPER+SHIFT+P": T("Ventana pseudo"), "PRINT": T("Capturar la pantalla"), "ALT+PRINT": T("Capturar la ventana"),
+             "SHIFT+PRINT": T("Capturar un sector"), "SUPER+SHIFT+C": T("Elegir qué capturar")}
 
 # Hyprland ships these two doing the same thing: nothing to warn about.
 SAME = {"SUPER+Q": r"terminal|kitty|foot|alacritty|ghostty|wezterm", "SUPER+E": r"fileManager|dolphin"}
@@ -75,7 +75,7 @@ class Engine:
             if m.get("id") == self.n:
                 if not m["ok"]: raise Abort(m["error"])
                 return m["data"]
-        raise Abort("el motor se cerró sin responder")
+        raise Abort(T("el motor se cerró sin responder"))
     def close(self):
         try: self.p.stdin.close(); self.p.wait(5)
         except (OSError, subprocess.TimeoutExpired): self.p.kill()
@@ -96,36 +96,36 @@ def doctor(ledger):
         if ok is False: bad += 1; UI.bad(name + (": " + why if why else ""))
         elif ok is None: UI.warn(name + (": " + why if why else ""))
         else: UI.ok(name + (UI._c("2", "  " + why) if why else ""))
-    UI.title("Sistema")
+    UI.title(T("Sistema"))
     line(is_arch(), "Arch Linux", os_release().get("PRETTY_NAME", ""))
-    k = os.uname().release; line(True, "Kernel", k + ("" if "zen" in k else "  (NOCTRA está pensado para linux-zen: sudo pacman -S linux-zen)"))
-    v = version("hyprland"); line(v >= (0, 55) if v else False, "Hyprland", ".".join(map(str, v)) if v else "no instalado")
-    m = missing(list(CORE)); line(not m, "Dependencias", "faltan " + ", ".join(m) if m else "completas")
+    k = os.uname().release; line(True, "Kernel", k + ("" if "zen" in k else T("  (NOCTRA está pensado para linux-zen: sudo pacman -S linux-zen)")))
+    v = version("hyprland"); line(v >= (0, 55) if v else False, "Hyprland", ".".join(map(str, v)) if v else T("no instalado"))
+    m = missing(list(CORE)); line(not m, T("Dependencias"), T("faltan ") + ", ".join(m) if m else T("completas"))
     for p, why in OPTIONAL.items():
-        if missing([p]): line(None, why[0].upper() + why[1:], f"no disponible sin {p}")
+        if missing([p]): line(None, why[0].upper() + why[1:], T("no disponible sin {}", p))
     UI.title("NOCTRA")
     d = ledger.d
-    if not ledger.existed: line(False, "Instalación", "no hay registro"); return bad
+    if not ledger.existed: line(False, T("Instalación"), T("no hay registro")); return bad
     lost = [f for f in d["files"] if not Path(f).exists()]
-    line(not lost, "Archivos", f"{len(d['files'])} en su sitio" if not lost else "faltan " + ", ".join(pretty(x) for x in lost[:4]))
+    line(not lost, T("Archivos"), T("{} en su sitio", len(d['files'])) if not lost else T("faltan ") + ", ".join(pretty(x) for x in lost[:4]))
     try:
-        e = Engine(ROOT / "bin/noctrad"); e.call("input.touchpads"); e.close(); line(True, "Motor", "responde")
-    except (OSError, Abort, ValueError) as x: line(False, "Motor", str(x))
+        e = Engine(ROOT / "bin/noctrad"); e.call("input.touchpads"); e.close(); line(True, T("Motor"), T("responde"))
+    except (OSError, Abort, ValueError) as x: line(False, T("Motor"), str(x))
     cfg = hypr_dir() / "hyprland.lua"
     if have("Hyprland") and cfg.exists():
         r = subprocess.run(["Hyprland", "--verify-config", "--config", str(cfg)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env={**os.environ, "XDG_RUNTIME_DIR": os.environ.get("XDG_RUNTIME_DIR", "/tmp")})
         tail = re.split(r"Config parsing result:", r.stdout)[-1].strip()
-        line("config ok" in tail, "Configuración de Hyprland", "válida" if "config ok" in tail else tail[:400])
-    line(any(b["file"].endswith("hyprland.lua") for b in d["blocks"]) and "noctra" in cfg.read_text() if cfg.exists() else False, "Integración con Hyprland")
-    fonts = out("fc-list", ":", "family"); line("Mona Sans" in fonts, "Tipografía")
+        line("config ok" in tail, T("Configuración de Hyprland"), T("válida") if "config ok" in tail else tail[:400])
+    line(any(b["file"].endswith("hyprland.lua") for b in d["blocks"]) and "noctra" in cfg.read_text() if cfg.exists() else False, T("Integración con Hyprland"))
+    fonts = out("fc-list", ":", "family"); line("Mona Sans" in fonts, T("Tipografía"))
     if any(k.startswith("/usr/share/sddm") for k in d["files"]):
-        o = sddm_overrides(); line(SDDM_VAR.is_dir() and os.access(SDDM_VAR, os.W_OK), "Tema de SDDM", "recibe la paleta" )
+        o = sddm_overrides(); line(SDDM_VAR.is_dir() and os.access(SDDM_VAR, os.W_OK), T("Tema de SDDM"), T("recibe la paleta") )
         for f in o:
-            if "Current=noctra" not in f.read_text().replace(" ", ""): line(None, "SDDM", f"{f} elige otro tema")
+            if "Current=noctra" not in f.read_text().replace(" ", ""): line(None, "SDDM", T("{} elige otro tema", f))
     if (DATA / "xdg-desktop-portal/portals/noctra.portal").exists() and os.environ.get("WAYLAND_DISPLAY"):
-        o = succeeds("busctl", "--user", "status", "org.freedesktop.impl.portal.desktop.noctra"); line(True if o else None, "Abrir y guardar archivos", "lo atiende NOCTRA" if o else "responderá cuando la shell esté en marcha")
+        o = succeeds("busctl", "--user", "status", "org.freedesktop.impl.portal.desktop.noctra"); line(True if o else None, T("Abrir y guardar archivos"), T("lo atiende NOCTRA") if o else T("responderá cuando la shell esté en marcha"))
     if have("systemctl"):
-        s = service("power-profiles-daemon.service", verb="is-active"); line(True if s == "active" else None, "Perfiles de energía", "activos" if s == "active" else "el servicio no está en marcha")
+        s = service("power-profiles-daemon.service", verb="is-active"); line(True if s == "active" else None, T("Perfiles de energía"), T("activos") if s == "active" else T("el servicio no está en marcha"))
     r = subprocess.run([str(HOME / ".local/bin/noctra"), "status"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True) if (HOME / ".local/bin/noctra").exists() else None
-    line(True if r and r.returncode == 0 else None, "Shell", "en marcha" if r and r.returncode == 0 else "no está en marcha en esta sesión")
+    line(True if r and r.returncode == 0 else None, "Shell", T("en marcha") if r and r.returncode == 0 else T("no está en marcha en esta sesión"))
     return bad

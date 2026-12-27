@@ -1,6 +1,7 @@
 import QtQuick
 import qs.design
 import qs.components
+import qs.core
 
 // A slider row with its reading.
 Line {
@@ -9,7 +10,7 @@ Line {
     property real from: 0
     property real to: 1
     property real step: 0.02
-    property var show: v => Math.round(v * 100) + " %"
+    property var show: v => Math.round(v * 100) + Lang.t(" %")
     property real wide: 260 * Theme.k
     signal moved(real v)
     signal released(real v)

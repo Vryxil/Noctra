@@ -156,7 +156,7 @@ PanelWindow {
             Tabs { anchors.verticalCenter: parent.verticalCenter; options: Shots.modes; value: Shots.mode; onPicked: id => { Shots.setMode(id); keys.forceActiveFocus() } }
             Txt {
                 anchors.verticalCenter: parent.verticalCenter; tone: 1; width: 250 * w.k; elide: Text.ElideRight
-                text: w.mode === "sector" ? "Arrastra para elegir" : w.mode === "pantalla" ? "Pulsa en la pantalla que quieras" : !Shots.windows.length ? "No hay ventanas a la vista" : w.under ? w.under.name : "Pulsa en una ventana"
+                text: w.mode === "sector" ? Lang.t("Arrastra para elegir") : w.mode === "pantalla" ? Lang.t("Pulsa en la pantalla que quieras") : !Shots.windows.length ? Lang.t("No hay ventanas a la vista") : w.under ? w.under.name : Lang.t("Pulsa en una ventana")
             }
             Button { anchors.verticalCenter: parent.verticalCenter; glyph: "close"; kind: "plain"; size: 44 * w.k; onClicked: Shots.cancel() }
         }

@@ -2,17 +2,17 @@
 
 # NOCTRA
 
-A desktop shell for Arch Linux and Hyprland. One single piece: bar, notifications, wallpaper gallery, dashboard, clipboard, player, settings, performance, power, lock screen, file picker and login screen, all in the colours of whatever wallpaper you have on.
+A desktop shell for Arch Linux and Hyprland. One single piece: bar, notifications, wallpaper gallery, dashboard, clipboard, player, settings, performance, power, lock screen, file picker and login screen, all in the colors of whatever wallpaper you have on.
 
-![Dashboard](docs/panel.jpg)
+![Dashboard](docs/en/dashboard.jpg)
 
 | Player | Gallery |
 |---|---|
-| ![Player](docs/reproductor.jpg) | ![Gallery](docs/galeria.jpg) |
+| ![Player](docs/en/player.jpg) | ![Gallery](docs/en/gallery.jpg) |
 | **Settings** | **File picker** |
-| ![Settings](docs/ajustes.jpg) | ![File picker](docs/archivos.jpg) |
+| ![Settings](docs/en/settings.jpg) | ![File picker](docs/en/files.jpg) |
 
-The interface and the installer are in Spanish only for now. This page gives menu names as they appear on screen, with a translation.
+NOCTRA speaks English and Spanish. It follows the language of your system; to choose it yourself, go to Settings → Language. The login screen, the installer and the `noctra` command follow along.
 
 ## Install
 
@@ -60,9 +60,9 @@ If the terminal says it cannot find `noctra`, open another one with `Super + Q`:
 | `Shift + Print` | The area you draw |
 | `Super + Shift + C` | Choose between the three; useful on keyboards without `Print` |
 
-They go to the clipboard and to `Capturas`, inside your pictures folder. Both can be changed in Ajustes → Capturas (Settings → Screenshots).
+They go to the clipboard and to `Screenshots`, inside your pictures folder (`Capturas` if NOCTRA started out in Spanish). Both can be changed in Settings → Screenshots.
 
-The full list, including your own, is in Ajustes → Atajos (Settings → Shortcuts). To change them, write the ones you want in `~/.config/hypr/noctra/binds.lua`: they take priority over the defaults. Your own Hyprland settings go in `user.lua`, next to it.
+The full list, including your own, is in Settings → Shortcuts. To change them, write the ones you want in `~/.config/hypr/noctra/binds.lua`: they take priority over the defaults. Your own Hyprland settings go in `user.lua`, next to it.
 
 Hyprland uses `Super + V` and `Super + P` by default for floating and pseudo windows: they move to `Super + Shift + V` and `Super + Shift + P`.
 
@@ -70,9 +70,9 @@ In the player, the arrows change track and `Shift + arrows` change application.
 
 ## Wallpapers
 
-`Super + W` opens the gallery. When you pick one, the colours of the whole system come from it. Folders, automatic changes and the two optional sources are in Ajustes → Fondos (Settings → Wallpapers).
+`Super + W` opens the gallery. When you pick one, the colors of the whole system come from it. Folders, automatic changes and the two optional sources are in Settings → Wallpapers.
 
-**Wallhaven** adds an online shelf, «En línea»: open it and type, in Spanish too. Downloads go to the folder you choose.
+**Wallhaven** adds an online shelf, “Online”: open it and type, in Spanish too. Downloads go to the folder you choose.
 
 **Wallpaper Engine** brings to life the wallpapers you have on Steam. When you turn it on, it downloads and sets itself up (about 220 MB, 530 MB on disk) and its shelf appears in the gallery.
 
@@ -99,13 +99,13 @@ Wallpaper Engine, if you turned it on, goes with the rest. Your screenshots, the
 ## Good to know
 
 - **Open and save dialogs.** NOCTRA acts as the file picker through `xdg-desktop-portal`. Firefox, GTK 4 and Qt applications use it as is. Those that draw their own GTK dialog receive the palette. An application that is already open picks it up when restarted.
-- **Dark mode.** Browsers and applications follow the mode in Ajustes → Color (Settings → Colour). Those set to a fixed light or dark in their own preferences ignore the system.
+- **Dark mode.** Browsers and applications follow the mode in Settings → Color. Those set to a fixed light or dark in their own preferences ignore the system.
 - **Fullscreen and lock.** Notifications wait silently, and afterwards a single one tells you what arrived; critical ones do show over fullscreen. While the session is locked, the only thing you can do is unlock it.
-- **DNS.** The one in Ajustes → Red (Settings → Network) applies while NOCTRA is running, without a password and without touching the saved network profile.
-- **Dolphin** takes the new colours in the next window you open. Kitty and Hyprland, right away.
+- **DNS.** The one in Settings → Network applies while NOCTRA is running, without a password and without touching the saved network profile.
+- **Dolphin** takes the new colors in the next window you open. Kitty and Hyprland, right away.
 - **Clipboard.** The history lives in memory. Anything password managers mark as secret, or that looks like a key, is discarded.
-- **External monitors.** Brightness and colour over DDC/CI need `ddcutil` and permission on `/dev/i2c-*`. Only the controls the monitor declares are shown.
-- **Modest hardware.** Ajustes → Movimiento → Efectos → Reducidos (Settings → Motion → Effects → Reduced): opaque surfaces, no 3D and much shorter animations.
+- **External monitors.** Brightness and color over DDC/CI need `ddcutil` and permission on `/dev/i2c-*`. Only the controls the monitor declares are shown.
+- **Modest hardware.** Settings → Motion → Effects → Reduced: opaque surfaces, no 3D and much shorter animations.
 
 ## Structure
 
@@ -113,13 +113,14 @@ Wallpaper Engine, if you turned it on, goes with the rest. Your screenshots, the
 engine/        noctrad: palette, thumbnails, clipboard, sensors, brightness, file portal (C++/Qt)
   templates/   what is generated for Kitty, Dolphin, GTK, Hyprland and SDDM
 shell/         the interface (Quickshell/QML)
-  design/      tokens: colour, type, motion, icons
+  design/      tokens: color, type, motion, icons
   components/  shared pieces
-  core/        state, preferences, connection to the engine
+  core/        state, preferences, language, connection to the engine
   services/    audio, network, power, notifications… a single instance of each
   modules/     one module per folder
   surfaces/    bar, pop-up notifications, screenshots, file picker
   lock/        lock screen with PAM
+  i18n/        the English book: Spanish is written in the code
 integrations/  Hyprland, Kitty, SDDM, systemd, portal
 installer/     installation with a record of changes
 uninstaller/   restoration from that record
@@ -128,14 +129,14 @@ assets/        original wallpapers and sounds
 
 The visual rules are in [DESIGN.en.md](DESIGN.en.md).
 
-To work on the code without installing, `tools/dev.sh` builds the engine and starts the shell from this folder, reloading on save. After changing a shader, run `tools/build-shaders.sh`.
+To work on the code without installing, `tools/dev.sh` builds the engine and starts the shell from this folder, reloading on save. After changing a shader, run `tools/build-shaders.sh`; after changing a text, `tools/check-lang.py` tells you what is left to translate.
 
 ## Credits
 
 Designed and developed by [Vryxil](https://github.com/Vryxil).
 
-Animated wallpapers are the work of [waywallen](https://github.com/waywallen/waywallen), with its image, video and glTF plugins (MIT licence), and of [Open Wallpaper Engine](https://github.com/waywallen/open-wallpaper-engine), the plugin that understands Wallpaper Engine scenes and pages (GPL 2). Both are by [hypengw](https://github.com/hypengw). NOCTRA does not include them: it downloads them from their pages if you turn the feature on.
+Animated wallpapers are the work of [waywallen](https://github.com/waywallen/waywallen), with its image, video and glTF plugins (MIT license), and of [Open Wallpaper Engine](https://github.com/waywallen/open-wallpaper-engine), the plugin that understands Wallpaper Engine scenes and pages (GPL 2). Both are by [hypengw](https://github.com/hypengw). NOCTRA does not include them: it downloads them from their pages if you turn the feature on.
 
-## Licence
+## License
 
-Copyright 2026 Vryxil. NOCTRA is free software under the [GPL 3 licence](LICENSE): you can use it, change it and share it under those same terms. The icons, sounds and wallpapers are original and carry the same licence.
+Copyright 2026 Vryxil. NOCTRA is free software under the [GPL 3 license](LICENSE): you can use it, change it and share it under those same terms. The icons, sounds and wallpapers are original and carry the same license.

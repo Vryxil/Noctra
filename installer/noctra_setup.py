@@ -23,8 +23,8 @@ def packages(L, a):
     want = {**checks.CORE, **checks.APPS, **({} if a.no_sddm else checks.SDDM), **({} if a.no_optional else checks.OPTIONAL)}
     if a.no_dolphin: [want.pop(p) for p in ("dolphin", "breeze", "breeze-icons")]
     if a.no_kitty: want.pop("kitty")
-    if a.engine and not Path(a.engine).is_file(): raise Abort(f"no encuentro el motor en {a.engine}")
-    if not a.engine: want.update({p: "compilar el motor" for p in checks.BUILD})
+    if a.engine and not Path(a.engine).is_file(): raise Abort(T("no encuentro el motor en {}", a.engine))
+    if not a.engine: want.update({p: T("compilar el motor") for p in checks.BUILD})
     return want, missing(list(want))
 
 def aur(pkgs):
@@ -32,37 +32,37 @@ def aur(pkgs):
     helper = next((h for h in ("paru", "yay") if have(h)), None)
     for p in pkgs:
         if helper:
-            UI.note(f"{p} no está en los repositorios; {helper} lo buscará en AUR y te enseñará su PKGBUILD.")
-            if UI.ask(f"¿Usar {helper} para {p}?", False): run(helper, "-S", "--needed", p)
+            UI.note(T("{} no está en los repositorios; {} lo buscará en AUR y te enseñará su PKGBUILD.", p, helper))
+            if UI.ask(T("¿Usar {} para {}?", helper, p), False): run(helper, "-S", "--needed", p)
             continue
-        if not (have("git") and have("makepkg")): raise Abort(f"para compilar {p} hacen falta git y base-devel")
+        if not (have("git") and have("makepkg")): raise Abort(T("para compilar {} hacen falta git y base-devel", p))
         with tempfile.TemporaryDirectory(prefix="noctra-aur-") as t:
             run("git", "clone", "--depth=1", f"https://aur.archlinux.org/{p}.git", f"{t}/{p}", quiet=True)
             if UI.dry: continue
             print((Path(t) / p / "PKGBUILD").read_text())
-            if UI.ask("Este es el PKGBUILD. ¿Compilarlo e instalarlo?", False): run("makepkg", "-si", "--needed", cwd=f"{t}/{p}")
+            if UI.ask(T("Este es el PKGBUILD. ¿Compilarlo e instalarlo?"), False): run("makepkg", "-si", "--needed", cwd=f"{t}/{p}")
 
 def do_packages(L, a, want, need):
-    UI.title("Paquetes")
-    if not need: UI.ok("Todo lo necesario ya estaba instalado"); return
+    UI.title(T("Paquetes"))
+    if not need: UI.ok(T("Todo lo necesario ya estaba instalado")); return
     foreign = [p for p in need if not in_repos(p)]
-    if foreign and not a.aur: raise Abort("no están en tus repositorios: " + ", ".join(foreign) + ". Sincroniza con «sudo pacman -Syu» o repite con --aur")
+    if foreign and not a.aur: raise Abort(T("no están en tus repositorios: ") + ", ".join(foreign) + T(". Sincroniza con «sudo pacman -Syu» o repite con --aur"))
     P = L.d["packages"]; before = installed()
     P["before"] = P["before"] or sorted(before)
     P["requested"] = sorted(set(P["requested"]) | set(need)); L.save()
     repo = [p for p in need if p not in foreign]
     if repo and not sudo("pacman", "-S", "--needed", "--noconfirm", *repo, check=False):
-        raise Abort("pacman no pudo instalar los paquetes. Si dice que no encuentra archivos (404), actualiza antes con «sudo pacman -Syu»")
+        raise Abort(T("pacman no pudo instalar los paquetes. Si dice que no encuentra archivos (404), actualiza antes con «sudo pacman -Syu»"))
     if foreign: aur(foreign)
     if UI.dry: return
     P["new"] = sorted(set(P["new"]) | (installed() - before)); L.save()
-    UI.ok(f"{len(installed() - before)} paquetes nuevos, anotados para poder retirarlos")
+    UI.ok(T("{} paquetes nuevos, anotados para poder retirarlos", len(installed() - before)))
 
 def build(a):
-    UI.title("Motor")
+    UI.title(T("Motor"))
     if a.engine: return Path(a.engine).read_bytes()
     b = CACHE / "noctra/build"
-    if UI.dry: UI.act("compilar noctrad con cmake"); return b""
+    if UI.dry: UI.act(T("compilar noctrad con cmake")); return b""
     # CMake ties a build folder to its sources, and every download has its own. The
     # same goes for one left behind by an older compiler or Qt: it is ours, start over.
     src = (SRC / "engine").resolve()
@@ -73,7 +73,7 @@ def build(a):
     if old and b.is_dir() and not all(run(*s, quiet=True, check=False) for s in steps): shutil.rmtree(b)
     if not b.is_dir():
         for s in steps: run(*s, quiet=True)
-    UI.ok("noctrad compilado"); return (b / "noctrad").read_bytes()
+    UI.ok(T("noctrad compilado")); return (b / "noctrad").read_bytes()
 
 def deploy(L, engine):
     UI.title("Shell")
@@ -83,7 +83,7 @@ def deploy(L, engine):
     for f in ("VERSION", "LICENSE"): n += L.put(ROOT / f, (SRC / f).read_bytes()) == "new"
     n += L.put(HOME / ".local/bin/noctra", (SRC / "bin/noctra").read_bytes(), 0o755) == "new"
     n += L.put(CONFIG / "systemd/user/noctra.service", (SRC / "integrations/systemd/noctra.service").read_bytes()) == "new"
-    UI.act(f"{n} archivos en {pretty(ROOT)}" if n else "sin cambios")
+    UI.act(T("{} archivos en {}", n, pretty(ROOT)) if n else T("sin cambios"))
     if have("systemctl"): UI.dry or succeeds("systemctl", "--user", "daemon-reload")
 
 def runtime(L, *paths):
@@ -95,23 +95,24 @@ def runtime(L, *paths):
 def hyprland(L, a):
     UI.title("Hyprland")
     H = checks.hypr_dir(); I = SRC / "integrations/hyprland/noctra"
-    for combo, name, f, n, _ in checks.conflicts(): UI.warn(f"{combo} ya estaba en {pretty(f)}:{n}; con NOCTRA abrirá {name}")
+    for combo, name, f, n, _ in checks.conflicts(): UI.warn(T("{} ya estaba en {}:{}; con NOCTRA abrirá {}", combo, pretty(f), n, name))
     L.put(H / "noctra/init.lua", (I / "init.lua").read_bytes())
     L.put(H / "noctra/defaults.lua", (I / "defaults.lua").read_bytes())
-    L.put(H / "noctra/binds.lua", (I / "binds.lua").read_bytes(), keep=True)
-    L.put(H / "noctra/user.lua", (I / "user.lua").read_bytes(), keep=True)
+    mine = ".en.lua" if LANGUAGE == "en" else ".lua"          # these two are read by a person
+    L.put(H / "noctra/binds.lua", (I / f"binds{mine}").read_bytes(), keep=True)
+    L.put(H / "noctra/user.lua", (I / f"user{mine}").read_bytes(), keep=True)
     runtime(L, H / "noctra/colors.lua", H / "noctra/settings.lua")
     if (H / "hyprland.conf").exists() and not (H / "hyprland.lua").exists():
-        UI.warn("Tienes hyprland.conf, pero Hyprland 0.55 y posteriores solo leen hyprland.lua. Tu archivo no se toca; pasa lo que quieras conservar a hypr/noctra/user.lua")
+        UI.warn(T("Tienes hyprland.conf, pero Hyprland 0.55 y posteriores solo leen hyprland.lua. Tu archivo no se toca; pasa lo que quieras conservar a hypr/noctra/user.lua"))
     new = L.block(H / "hyprland.lua", ['local ok, err = pcall(require, "noctra")', 'if not ok then print("noctra: " .. tostring(err)) end'], "--", seed_config())
-    UI.act("hyprland.lua carga NOCTRA al final" if new else "hyprland.lua ya cargaba NOCTRA")
-    UI.note(f"Los atajos se ven en Ajustes; los tuyos van en {pretty(H / 'noctra/binds.lua')}")
+    UI.act(T("hyprland.lua carga NOCTRA al final") if new else T("hyprland.lua ya cargaba NOCTRA"))
+    UI.note(T("Los atajos se ven en Ajustes; los tuyos van en {}", pretty(H / 'noctra/binds.lua')))
 
 def kitty(L):
     UI.title("Kitty")
     K = CONFIG / "kitty"
     L.put(K / "noctra/noctra.conf", (SRC / "integrations/kitty/noctra.conf").read_bytes()); runtime(L, K / "noctra/colors.conf")
-    UI.act("kitty.conf incluye el tema" if L.block(K / "kitty.conf", ["include noctra/noctra.conf"], "#", "") else "kitty.conf ya incluía el tema")
+    UI.act(T("kitty.conf incluye el tema") if L.block(K / "kitty.conf", ["include noctra/noctra.conf"], "#", "") else T("kitty.conf ya incluía el tema"))
 
 def dolphin(L):
     UI.title("Dolphin")
@@ -122,12 +123,12 @@ def dolphin(L):
     places = [*CONFIG.glob("*mimeapps.list"), Path("/etc/xdg/mimeapps.list"), DATA / "applications/mimeapps.list", *Path("/usr/share/applications").glob("*mimeapps.list")]
     if not any(re.search(r"^\s*inode/directory\s*=\s*\S", p.read_text(errors="replace"), re.M) for p in places if p.is_file()):
         n += L.key(CONFIG / "mimeapps.list", "Default Applications", "inode/directory", "org.kde.dolphin.desktop")
-    UI.act("esquema de color y carpetas de NOCTRA" if n else "sin cambios")
+    UI.act(T("esquema de color y carpetas de NOCTRA") if n else T("sin cambios"))
 
 def dialogs(L):
     """Open and save, for every application: NOCTRA answers the desktop portal,
     and GTK programs that insist on their own dialog get the palette."""
-    UI.title("Diálogos de abrir y guardar")
+    UI.title(T("Diálogos de abrir y guardar"))
     P = SRC / "integrations/portal"; C = CONFIG / "xdg-desktop-portal"
     L.put(DATA / "xdg-desktop-portal/portals/noctra.portal", (P / "noctra.portal").read_bytes())
     # Not D-Bus activatable on purpose: the portal would wait for the shell while
@@ -142,28 +143,28 @@ def dialogs(L):
     if not UI.dry:
         succeeds("busctl", "--user", "call", "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "ReloadConfig")
         succeeds("systemctl", "--user", "try-restart", "xdg-desktop-portal.service")
-    UI.act("las aplicaciones usarán el selector de NOCTRA" if n else "sin cambios")
+    UI.act(T("las aplicaciones usarán el selector de NOCTRA") if n else T("sin cambios"))
 
 def dark(L):
     """Applications ask the portal whether the system is dark. The shell answers
     from now on, through the preference the portal reads."""
-    UI.title("Modo claro y oscuro")
+    UI.title(T("Modo claro y oscuro"))
     L.setting("org.gnome.desktop.interface", "color-scheme", ["prefer-dark", "prefer-light"]); L.setting("org.gnome.desktop.interface", "gtk-theme", ["Adwaita-dark", "Adwaita"])
     C = CONFIG / "xdg-desktop-portal"; conf = next((C / n for n in ("hyprland-portals.conf", "portals.conf") if (C / n).exists()), None)
     if conf:
         rules = dict(re.findall(r"^\s*([\w.]+)\s*=\s*(.*)$", conf.read_text(), re.M))
         answer = rules.get("org.freedesktop.impl.portal.Settings", rules.get("default", ""))
         if not re.search(r"gtk|\*", answer): L.key(conf, "preferred", "org.freedesktop.impl.portal.Settings", "gtk")
-    UI.act("navegadores y aplicaciones seguirán el tema de NOCTRA")
+    UI.act(T("navegadores y aplicaciones seguirán el tema de NOCTRA"))
 
 def tidy(L, a):
     """An update replaces the old version, it does not pile up on it."""
     spare = [p for no, ps in ((a.no_kitty, [CONFIG / "kitty"]), (a.no_dialogs, [DATA / "xdg-desktop-portal"]), (a.no_sddm, [SDDM_THEME, "/etc/sddm"])) if no for p in ps]
     n = L.prune(spare, [ROOT / d for d in ("shell", "templates", "sounds", "installer", "uninstaller", "bin")])
-    if n: UI.title("Restos de versiones anteriores"); UI.act(f"{n} archivos que ya no se usan, fuera")
+    if n: UI.title(T("Restos de versiones anteriores")); UI.act(T("{} archivos que ya no se usan, fuera", n))
 
 def sddm(L, a):
-    UI.title("Pantalla de acceso")
+    UI.title(T("Pantalla de acceso"))
     L.tree(SRC / "integrations/sddm/noctra", SDDM_THEME, root=True)
     if not SDDM_VAR.is_dir():
         L.mkdir(SDDM_VAR, root=True); sudo("chown", f"{os.getuid()}:{os.getgid()}", SDDM_VAR)
@@ -173,29 +174,29 @@ def sddm(L, a):
         L.save(); sudo("ln", "-sn", SDDM_VAR / "theme.conf.user", link)
     for n in ("theme.conf.user", "background.jpg", "backdrop.jpg"): runtime(L, SDDM_VAR / n)
     L.put("/etc/sddm.conf.d/10-noctra.conf", b"# NOCTRA\n[Theme]\nCurrent=noctra\n", root=True)
-    for f in checks.sddm_overrides(): L.key(f, "Theme", "Current", "noctra", root=True); UI.note(f"{f} mandaba sobre el tema: ajustado, con copia")
+    for f in checks.sddm_overrides(): L.key(f, "Theme", "Current", "noctra", root=True); UI.note(T("{} mandaba sobre el tema: ajustado, con copia", f))
     dm = Path("/etc/systemd/system/display-manager.service")
     if dm.is_symlink():
         now = Path(os.readlink(dm)).name
-        UI.ok("SDDM ya es la pantalla de acceso") if now == "sddm.service" else UI.note(f"Tu pantalla de acceso es {now}: no se cambia. Para usar SDDM: sudo systemctl disable {now} && sudo systemctl enable sddm")
-    elif have("systemctl") and UI.ask("No hay pantalla de acceso activa. ¿Activar SDDM en el próximo arranque?"): enable(L, "sddm.service", now=False)
+        UI.ok(T("SDDM ya es la pantalla de acceso")) if now == "sddm.service" else UI.note(T("Tu pantalla de acceso es {}: no se cambia. Para usar SDDM: sudo systemctl disable {} && sudo systemctl enable sddm", now, now))
+    elif have("systemctl") and UI.ask(T("No hay pantalla de acceso activa. ¿Activar SDDM en el próximo arranque?")): enable(L, "sddm.service", now=False)
 
 def enable(L, unit, now=True):
     if not any(s["unit"] == unit for s in L.d["services"]): L.d["services"].append({"unit": unit, "was": service(unit) or "disabled", "active": service(unit, verb="is-active")})
     L.save(); return sudo("systemctl", "enable", *(["--now"] if now else []), unit, check=False)
 
 def services(L):
-    UI.title("Servicios")
-    if not Path("/run/systemd/system").exists(): UI.note("systemd no está en marcha aquí: nada que activar"); return
+    UI.title(T("Servicios"))
+    if not Path("/run/systemd/system").exists(): UI.note(T("systemd no está en marcha aquí: nada que activar")); return
     rivals = {"power-profiles-daemon.service": ("tlp.service", "tuned.service", "auto-cpufreq.service"), "NetworkManager.service": ("systemd-networkd.service", "iwd.service", "dhcpcd.service", "connman.service"), "bluetooth.service": ()}
-    names = {"power-profiles-daemon.service": "perfiles de energía", "NetworkManager.service": "red", "bluetooth.service": "Bluetooth"}
+    names = {"power-profiles-daemon.service": T("perfiles de energía"), "NetworkManager.service": T("red"), "bluetooth.service": "Bluetooth"}
     for u, others in rivals.items():
         st = service(u)
-        if st in ("enabled", "static", "alias"): UI.ok(f"{u} ya estaba activo"); continue
+        if st in ("enabled", "static", "alias"): UI.ok(T("{} ya estaba activo", u)); continue
         if not st or st == "not-found": continue
         busy = [o for o in others if service(o) == "enabled" or service(o, verb="is-active") == "active"]
-        if busy: UI.note(f"{u} se queda como está: ya usas {busy[0]} y chocarían"); continue
-        if UI.ask(f"¿Activar {u} ({names[u]})?"): enable(L, u)
+        if busy: UI.note(T("{} se queda como está: ya usas {} y chocarían", u, busy[0])); continue
+        if UI.ask(T("¿Activar {} ({})?", u, names[u])): enable(L, u)
 
 def first_theme(L):
     """Kitty, Dolphin and SDDM wear the palette before the shell first runs."""
@@ -204,36 +205,36 @@ def first_theme(L):
     e = checks.Engine(ROOT / "bin/noctrad")
     try:
         r = e.call("theme.generate", {"image": str(ROOT / "wallpapers/penumbra.jpg"), "mode": "dark", "flavor": "fiel", "accent": "", "highContrast": False, "targets": t, "templates": str(ROOT / "templates"), "palette": {},
-            "vars": {"kittyOpacity": 0.9, "fontMono": "Monaspace Neon Var", "fontText": "Mona Sans", "iconBase": "Papirus-Dark"}})
+            "vars": {"kittyOpacity": 0.9, "fontMono": "Monaspace Neon Var", "fontText": "Mona Sans", "iconBase": "Papirus-Dark", "lang": ""}})
         for p in r.get("problems", []): UI.warn(p)
-        UI.ok("Paleta inicial generada a partir del fondo")
+        UI.ok(T("Paleta inicial generada a partir del fondo"))
     finally: e.close()
 
 def install(a):
-    if os.geteuid() == 0 and not a.as_root: raise Abort("ejecútalo con tu usuario, no como root: pedirá permisos cuando hagan falta")
-    if not source_ok(): raise Abort("ejecuta install.sh desde la copia del repositorio")
-    if not checks.is_arch(): raise Abort("NOCTRA solo se instala en Arch Linux y derivadas con pacman")
+    if os.geteuid() == 0 and not a.as_root: raise Abort(T("ejecútalo con tu usuario, no como root: pedirá permisos cuando hagan falta"))
+    if not source_ok(): raise Abort(T("ejecuta install.sh desde la copia del repositorio"))
+    if not checks.is_arch(): raise Abort(T("NOCTRA solo se instala en Arch Linux y derivadas con pacman"))
     L = Ledger(); fresh = not (STATE / "noctra").exists()
     L.mkdir(STATE / "noctra"); UI.open_log("instalacion.log")
     want, need = packages(L, a); v = version("hyprland")
-    UI.title("NOCTRA " + (SRC / "VERSION").read_text().strip() + ("  ·  simulación, no se cambia nada" if UI.dry else ""))
-    UI.ok(f"{checks.os_release().get('PRETTY_NAME', 'Arch')}  ·  kernel {os.uname().release}  ·  " + (f"Hyprland {'.'.join(map(str, v))}" if v else "sin Hyprland"))
-    if v and v < (0, 55): raise Abort("hace falta Hyprland 0.55 o posterior (configuración en Lua). Actualiza con «sudo pacman -Syu»")
-    UI.ok("Actualiza la instalación existente" if L.existed else "Instalación nueva")
+    UI.title("NOCTRA " + (SRC / "VERSION").read_text().strip() + (T("  ·  simulación, no se cambia nada") if UI.dry else ""))
+    UI.ok(f"{checks.os_release().get('PRETTY_NAME', 'Arch')}  ·  kernel {os.uname().release}  ·  " + (f"Hyprland {'.'.join(map(str, v))}" if v else T("sin Hyprland")))
+    if v and v < (0, 55): raise Abort(T("hace falta Hyprland 0.55 o posterior (configuración en Lua). Actualiza con «sudo pacman -Syu»"))
+    UI.ok(T("Actualiza la instalación existente") if L.existed else T("Instalación nueva"))
     if need:
-        UI.ok(f"Paquetes por instalar ({len(need)}):")
+        UI.ok(T("Paquetes por instalar ({}):", len(need)))
         for p in need: UI.note(f"  {p}  {want[p]}")
-    UI.ok("Escribe en ~/.local, ~/.config/{hypr,kitty,systemd}/…" + ("" if a.no_dolphin else ", dolphinrc y kdeglobals"))
-    if not a.no_sddm: UI.ok(f"Con permisos: {SDDM_THEME}, /etc/sddm.conf.d/10-noctra.conf y {SDDM_VAR}")
-    UI.ok(f"Copia de todo lo que se modifique en {pretty(LEDGER / 'backups')}")
-    if not UI.dry and not UI.ask("¿Empezar?"): UI.ok("Nada cambiado"); return 0
+    UI.ok(T("Escribe en ~/.local, ~/.config/{hypr,kitty,systemd}/…") + ("" if a.no_dolphin else T(", dolphinrc y kdeglobals")))
+    if not a.no_sddm: UI.ok(T("Con permisos: {}, /etc/sddm.conf.d/10-noctra.conf y {}", SDDM_THEME, SDDM_VAR))
+    UI.ok(T("Copia de todo lo que se modifique en {}", pretty(LEDGER / 'backups')))
+    if not UI.dry and not UI.ask(T("¿Empezar?")): UI.ok(T("Nada cambiado")); return 0
     L.d["version"] = (SRC / "VERSION").read_text().strip(); L.d["source"] = str(SRC)
     # our own private directories; only claimed when they did not exist
     runtime(L, CONFIG / "noctra", CACHE / "noctra")
     if fresh and str(STATE / "noctra") not in L.d["runtime"]: L.d["runtime"].append(str(STATE / "noctra"))
     L.mkdir(CACHE / "noctra")
     if not a.no_packages: do_packages(L, a, want, need)
-    elif need: UI.warn("sin instalar: " + ", ".join(need))
+    elif need: UI.warn(T("sin instalar: ") + ", ".join(need))
     engine = build(a); deploy(L, engine); hyprland(L, a)
     if not a.no_kitty: kitty(L)
     if not a.no_dolphin: dolphin(L)
@@ -241,31 +242,31 @@ def install(a):
     dark(L)
     if not a.no_sddm: sddm(L, a)
     services(L); first_theme(L); tidy(L, a); L.save()
-    if UI.dry: UI.title("Fin de la simulación: no se ha cambiado nada"); return 0
-    UI.title("Comprobación"); L.existed = True
+    if UI.dry: UI.title(T("Fin de la simulación: no se ha cambiado nada")); return 0
+    UI.title(T("Comprobación")); L.existed = True
     bad = checks.doctor(L)
     if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE") and not bad:
-        succeeds("hyprctl", "reload"); run(HOME / ".local/bin/noctra", "start", check=False); UI.title("NOCTRA está en marcha. Prueba Super + A.")
-    else: UI.title("Instalado. Entra en Hyprland y pulsa Super + A." if not bad else f"Instalado con {bad} problemas; mira arriba.")
-    if not shutil.which("noctra"): UI.note("La orden «noctra» ya funciona en las terminales que abras desde ahora, no en esta")
-    UI.note(f"Registro: {pretty(STATE / 'noctra/instalacion.log')}   Quitarlo: noctra uninstall"); return 1 if bad else 0
+        succeeds("hyprctl", "reload"); run(HOME / ".local/bin/noctra", "start", check=False); UI.title(T("NOCTRA está en marcha. Prueba Super + A."))
+    else: UI.title(T("Instalado. Entra en Hyprland y pulsa Super + A.") if not bad else T("Instalado con {} problemas; mira arriba.", bad))
+    if not shutil.which("noctra"): UI.note(T("La orden «noctra» ya funciona en las terminales que abras desde ahora, no en esta"))
+    UI.note(T("Registro: {}   Quitarlo: noctra uninstall", pretty(STATE / 'noctra/instalacion.log'))); return 1 if bad else 0
 
 def main():
-    p = argparse.ArgumentParser(prog="install.sh", description="Instala NOCTRA en Arch Linux con Hyprland")
+    p = argparse.ArgumentParser(prog="install.sh", description=T("Instala NOCTRA en Arch Linux con Hyprland"))
     p.add_argument("action", nargs="?", default="install", choices=["install", "uninstall", "doctor"])
-    p.add_argument("-n", "--dry-run", action="store_true", help="enseña cada cambio sin hacer ninguno")
-    p.add_argument("-y", "--yes", action="store_true", help="acepta las respuestas por defecto")
-    p.add_argument("--no-packages", action="store_true", help="no instala paquetes"); p.add_argument("--no-optional", action="store_true", help="sin DDC, energía, red, calendario…")
-    p.add_argument("--no-kitty", action="store_true"); p.add_argument("--no-dolphin", action="store_true"); p.add_argument("--no-sddm", action="store_true"); p.add_argument("--no-dialogs", action="store_true", help="no sustituye los diálogos de archivos")
-    p.add_argument("--aur", action="store_true", help="permite AUR para lo que no esté en tus repositorios")
-    p.add_argument("--engine", help="usa este noctrad ya compilado"); p.add_argument("--as-root", action="store_true", help=argparse.SUPPRESS)
-    p.add_argument("--keep-data", action="store_true", help="al desinstalar, conserva preferencias, historiales y lo que hayas editado"); p.add_argument("--keep-packages", action="store_true", help="al desinstalar, deja los programas que instaló NOCTRA")
+    p.add_argument("-n", "--dry-run", action="store_true", help=T("enseña cada cambio sin hacer ninguno"))
+    p.add_argument("-y", "--yes", action="store_true", help=T("acepta las respuestas por defecto"))
+    p.add_argument("--no-packages", action="store_true", help=T("no instala paquetes")); p.add_argument("--no-optional", action="store_true", help=T("sin DDC, energía, red, calendario…"))
+    p.add_argument("--no-kitty", action="store_true"); p.add_argument("--no-dolphin", action="store_true"); p.add_argument("--no-sddm", action="store_true"); p.add_argument("--no-dialogs", action="store_true", help=T("no sustituye los diálogos de archivos"))
+    p.add_argument("--aur", action="store_true", help=T("permite AUR para lo que no esté en tus repositorios"))
+    p.add_argument("--engine", help=T("usa este noctrad ya compilado")); p.add_argument("--as-root", action="store_true", help=argparse.SUPPRESS)
+    p.add_argument("--keep-data", action="store_true", help=T("al desinstalar, conserva preferencias, historiales y lo que hayas editado")); p.add_argument("--keep-packages", action="store_true", help=T("al desinstalar, deja los programas que instaló NOCTRA"))
     a = p.parse_args(); UI.dry, UI.yes = a.dry_run, a.yes
     try:
         if a.action == "doctor": return 1 if checks.doctor(Ledger()) else 0
         if a.action == "uninstall": import uninstall; return uninstall.uninstall(a)
         return install(a)
-    except Abort as e: UI.bad(str(e)); UI.note("Lo ya hecho está registrado: puedes repetir el comando o deshacerlo con uninstall.sh"); return 1
-    except KeyboardInterrupt: print(); UI.warn("interrumpido; lo ya hecho está registrado"); return 130
+    except Abort as e: UI.bad(str(e)); UI.note(T("Lo ya hecho está registrado: puedes repetir el comando o deshacerlo con uninstall.sh")); return 1
+    except KeyboardInterrupt: print(); UI.warn(T("interrumpido; lo ya hecho está registrado")); return 130
 
 if __name__ == "__main__": sys.exit(main())

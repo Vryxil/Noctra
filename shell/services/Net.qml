@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Networking
+import qs.core
 
 // NetworkManager, through Quickshell's native backend.
 Singleton {
@@ -15,8 +16,8 @@ Singleton {
     readonly property var networks: hasWifi ? [...wifiDevice.networks.values].sort((a, b) => (b.connected - a.connected) || (b.known - a.known) || (b.signalStrength - a.signalStrength)) : []
     readonly property var active: networks.find(n => n.connected) ?? null
     readonly property bool limited: Networking.connectivity === NetworkConnectivity.Limited || Networking.connectivity === NetworkConnectivity.Portal
-    readonly property string label: wired ? "Cable" : active ? active.name : !hasWifi ? "Sin adaptador" : !wifiOn ? "Apagado" : "Sin conexión"
-    readonly property string detail: wired ? (wired.linkSpeed ? wired.linkSpeed + " Mb/s" : wired.name) : active ? Math.round(active.signalStrength * 100) + " %" : ""
+    readonly property string label: wired ? Lang.t("Cable") : active ? active.name : !hasWifi ? Lang.t("Sin adaptador") : !wifiOn ? Lang.t("Apagado") : Lang.t("Sin conexión")
+    readonly property string detail: wired ? (wired.linkSpeed ? wired.linkSpeed + " Mb/s" : wired.name) : active ? Math.round(active.signalStrength * 100) + Lang.t(" %") : ""
     readonly property string glyph: wired ? "ethernet" : !hasWifi || !wifiOn ? "wifiOff" : active ? bars(active.signalStrength) : "wifi1"
     property int watchers: 0              // scanning only while a list is on screen
     property var failure: null            // { name, reason }
@@ -40,8 +41,8 @@ Singleton {
             required property var modelData
             target: modelData
             function onConnectionFailed(reason) {
-                const why = { [ConnectionFailReason.NoSecrets]: "contraseña incorrecta o ausente", [ConnectionFailReason.WifiAuthTimeout]: "la autenticación no respondió", [ConnectionFailReason.WifiNetworkLost]: "la red dejó de estar al alcance" }
-                root.failure = { name: modelData.name, reason: why[reason] ?? "no se pudo conectar" }
+                const why = { [ConnectionFailReason.NoSecrets]: Lang.t("contraseña incorrecta o ausente"), [ConnectionFailReason.WifiAuthTimeout]: Lang.t("la autenticación no respondió"), [ConnectionFailReason.WifiNetworkLost]: Lang.t("la red dejó de estar al alcance") }
+                root.failure = { name: modelData.name, reason: why[reason] ?? Lang.t("no se pudo conectar") }
                 root.pending = ""
             }
             function onConnectedChanged() { if (modelData.connected && root.pending === modelData.name) root.pending = "" }

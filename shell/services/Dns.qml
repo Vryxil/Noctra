@@ -10,11 +10,11 @@ import qs.core
 Singleton {
     id: root
     readonly property var presets: [
-        { id: "auto",       text: "Automático",  note: "El de tu red", v4: [], v6: [] },
+        { id: "auto",       text: Lang.t("Automático"),  note: Lang.t("El de tu red"), v4: [], v6: [] },
         { id: "cloudflare", text: "Cloudflare",  note: "1.1.1.1",        v4: ["1.1.1.1", "1.0.0.1"], v6: ["2606:4700:4700::1111", "2606:4700:4700::1001"] },
         { id: "google",     text: "Google",      note: "8.8.8.8",        v4: ["8.8.8.8", "8.8.4.4"], v6: ["2001:4860:4860::8888", "2001:4860:4860::8844"] },
-        { id: "quad9",      text: "Quad9",       note: "9.9.9.9, bloquea sitios maliciosos", v4: ["9.9.9.9", "149.112.112.112"], v6: ["2620:fe::fe", "2620:fe::9"] },
-        { id: "adguard",    text: "AdGuard",     note: "94.140.14.14, bloquea anuncios", v4: ["94.140.14.14", "94.140.15.15"], v6: ["2a10:50c0::ad1:ff", "2a10:50c0::ad2:ff"] },
+        { id: "quad9",      text: "Quad9",       note: Lang.t("9.9.9.9, bloquea sitios maliciosos"), v4: ["9.9.9.9", "149.112.112.112"], v6: ["2620:fe::fe", "2620:fe::9"] },
+        { id: "adguard",    text: "AdGuard",     note: Lang.t("94.140.14.14, bloquea anuncios"), v4: ["94.140.14.14", "94.140.15.15"], v6: ["2a10:50c0::ad1:ff", "2a10:50c0::ad2:ff"] },
         { id: "opendns",    text: "OpenDNS",     note: "208.67.222.222", v4: ["208.67.222.222", "208.67.220.220"], v6: ["2620:119:35::35", "2620:119:53::53"] }
     ]
     property string uuid: ""
@@ -69,7 +69,7 @@ Singleton {
         stderr: StdioCollector { id: complaint }
         onExited: code => {
             root.busy = false
-            if (code) root.failure = complaint.text.replace(/^Error:\s*/, "").trim() || "NetworkManager no aceptó el cambio"
+            if (code) root.failure = complaint.text.replace(/^Error:\s*/, "").trim() || Lang.t("NetworkManager no aceptó el cambio")
             again.restart()
         }
     }

@@ -137,7 +137,7 @@ FocusScope {
         visible: !g.tuning
         Tabs {
             anchors.verticalCenter: parent.verticalCenter; x: -14 * g.k; boxed: false; fontSize: Type.lead
-            options: [{ id: "todos", text: "Todos" }, { id: "favoritos", text: "Favoritos" }, ...Object.keys(Config.wallpaper.collections).map(c => ({ id: c, text: c })), ...(Live.ready ? [{ id: "wallpaper engine", text: "Wallpaper Engine" }] : []), ...(Config.wallpaper.online ? [{ id: "en línea", text: "En línea" }] : [])]
+            options: [{ id: "todos", text: Lang.t("Todos") }, { id: "favoritos", text: Lang.t("Favoritos") }, ...Object.keys(Config.wallpaper.collections).map(c => ({ id: c, text: c })), ...(Live.ready ? [{ id: "wallpaper engine", text: "Wallpaper Engine" }] : []), ...(Config.wallpaper.online ? [{ id: "en línea", text: Lang.t("En línea") }] : [])]
             value: g.shelf; onPicked: id => g.shelf = id
         }
         Row {
@@ -157,13 +157,13 @@ FocusScope {
                 }
             }
             Tabs { visible: g.online; anchors.verticalCenter: parent.verticalCenter; boxed: false
-                options: [{ id: "111", text: "Todo" }, { id: "100", text: "General" }, { id: "010", text: "Anime" }, { id: "001", text: "Personas" }]; value: Config.wallpaper.onlineKind; onPicked: id => { Config.wallpaper.onlineKind = id; find.input.forceActiveFocus() } }
-            Field { id: find; width: 260 * g.k; glyph: "search"; placeholder: g.online ? "Buscar en Wallhaven" : g.live ? "Buscar por nombre" : "Buscar por nombre o carpeta"
+                options: [{ id: "111", text: Lang.t("Todo") }, { id: "100", text: "General" }, { id: "010", text: "Anime" }, { id: "001", text: Lang.t("Personas") }]; value: Config.wallpaper.onlineKind; onPicked: id => { Config.wallpaper.onlineKind = id; find.input.forceActiveFocus() } }
+            Field { id: find; width: 260 * g.k; glyph: "search"; placeholder: g.online ? Lang.t("Buscar en Wallhaven") : g.live ? Lang.t("Buscar por nombre") : Lang.t("Buscar por nombre o carpeta")
                 input.Keys.onPressed: e => g.walked(e)
                 onEdited: t => { if (g.online) soon.restart(); else g.query = t }
                 onAccepted: g.forceActiveFocus() }
-            Button { glyph: g.mode === "paseo" ? "apps" : "layers"; text: g.mode === "paseo" ? "Ver todos" : "Paseo"; onClicked: g.mode = g.mode === "paseo" ? "indice" : "paseo" }
-            Button { glyph: "plus"; text: "Añadir"; onClicked: Shell.pick("images") }
+            Button { glyph: g.mode === "paseo" ? "apps" : "layers"; text: g.mode === "paseo" ? Lang.t("Ver todos") : Lang.t("Paseo"); onClicked: g.mode = g.mode === "paseo" ? "indice" : "paseo" }
+            Button { glyph: "plus"; text: Lang.t("Añadir"); onClicked: Shell.pick("images") }
         }
     }
 
@@ -172,10 +172,10 @@ FocusScope {
         z: 4; visible: g.online && !g.tuning && (g.list.length > 0 || Walls.searching)
         anchors { right: parent.right; rightMargin: g.mx } y: 106 * g.k; height: 30 * g.k; spacing: 12 * g.k; layoutDirection: Qt.RightToLeft
         Txt { anchors.verticalCenter: parent.verticalCenter; tone: Walls.trouble ? 0 : 1
-            text: Walls.trouble || (Walls.fetching ? "Descargando en " + Paths.pretty(Walls.downloads) : Walls.searching && !Walls.sought ? "Buscando «" + Walls.asked + "»"
-                : Walls.remoteTotal.toLocaleString(Qt.locale("es_ES"), "f", 0) + (Walls.remoteTotal === 1 ? " resultado de «" : " resultados de «") + (Walls.sought.replace(/ \| /g, " o ") || Walls.asked) + "»") }
-        Button { anchors.verticalCenter: parent.verticalCenter; visible: Walls.translated && !Walls.trouble; kind: "plain"; size: 30 * g.k; text: "Buscar «" + Walls.asked + "» tal cual"; onClicked: Walls.search(Walls.asked, true) }
-        Button { anchors.verticalCenter: parent.verticalCenter; visible: Walls.trouble !== "" && !Walls.fetching; kind: "plain"; size: 30 * g.k; text: "Reintentar"; onClicked: Walls.again() }
+            text: Walls.trouble || (Walls.fetching ? Lang.t("Descargando en ") + Paths.pretty(Walls.downloads) : Walls.searching && !Walls.sought ? Lang.t("Buscando «") + Walls.asked + Lang.t("»")
+                : Walls.remoteTotal.toLocaleString(Lang.locale, "f", 0) + (Walls.remoteTotal === 1 ? Lang.t(" resultado de «") : Lang.t(" resultados de «")) + (Walls.sought.replace(/ \| /g, Lang.t(" o ")) || Walls.asked) + Lang.t("»")) }
+        Button { anchors.verticalCenter: parent.verticalCenter; visible: Walls.translated && !Walls.trouble; kind: "plain"; size: 30 * g.k; text: Lang.t("Buscar «") + Walls.asked + Lang.t("» tal cual"); onClicked: Walls.search(Walls.asked, true) }
+        Button { anchors.verticalCenter: parent.verticalCenter; visible: Walls.trouble !== "" && !Walls.fetching; kind: "plain"; size: 30 * g.k; text: Lang.t("Reintentar"); onClicked: Walls.again() }
     }
 
     // --- what you are looking at -------------------------------------------------------------
@@ -188,7 +188,7 @@ FocusScope {
             width: parent.width; spacing: 16 * g.k
             Txt { text: { const n = String(g.online ? Walls.asked : g.item?.name ?? "").replace(/[-_]+/g, " "); return n ? n[0].toUpperCase() + n.slice(1) : "" } width: parent.width; size: Math.round((text.length > 22 ? 64 : 116) * g.k); weight: 620; font.letterSpacing: -size * 0.04; lineHeight: 0.9; maximumLineCount: 2; wrapMode: Text.WordWrap }
             Txt { size: Type.lead; tone: 1; width: parent.width
-                text: !g.item ? "" : g.live ? ({ video: "Vídeo", web: "Página web", scene: "Escena" })[g.item.kind] + "   ·   Wallpaper Engine" : g.item.w + " × " + g.item.h + (g.item.folder ? "   ·   " + (g.item.folder.startsWith(Paths.wallpapers) || g.item.folder.includes("/noctra/") ? "Original de NOCTRA" : Paths.pretty(g.item.folder)) : "") + (g.item.path === Walls.current ? "   ·   En uso" : "") }
+                text: !g.item ? "" : g.live ? ({ video: Lang.t("Vídeo"), web: Lang.t("Página web"), scene: Lang.t("Escena") })[g.item.kind] + "   ·   Wallpaper Engine" : g.item.w + " × " + g.item.h + (g.item.folder ? "   ·   " + (g.item.folder.startsWith(Paths.wallpapers) || g.item.folder.includes("/noctra/") ? Lang.t("Original de NOCTRA") : Paths.pretty(g.item.folder)) : "") + (g.item.path === Walls.current ? Lang.t("   ·   En uso") : "") }
             Row {
                 visible: !g.online; height: 40 * g.k; spacing: 14 * g.k
                 Row {
@@ -198,18 +198,18 @@ FocusScope {
                         Rectangle { required property var modelData; width: 34 * g.k; height: width; radius: width / 2; color: modelData; border.width: 1; border.color: Theme.alpha(Theme.ink, 0.14) }
                     }
                 }
-                Txt { anchors.verticalCenter: parent.verticalCenter; text: g.tone ? "La paleta que dará al sistema" : "Leyendo sus colores"; tone: 2 }
+                Txt { anchors.verticalCenter: parent.verticalCenter; text: g.tone ? Lang.t("La paleta que dará al sistema") : Lang.t("Leyendo sus colores"); tone: 2 }
             }
             Row {
                 topPadding: 14 * g.k; spacing: 12 * g.k
                 Button { readonly property bool used: g.live ? !!g.item && Live.of(room.scr)?.dir === g.item.dir : !g.online && g.item?.path === Walls.pathFor(room.scr)
                     kind: used ? "soft" : "solid"; glyph: used ? "check" : ""; size: 54 * g.k; fontSize: Type.lead; enabled: g.item !== null && Walls.fetching === ""
-                    text: g.online ? (Walls.fetching ? "Descargando" : "Descargar y usar") : used ? "En uso" : g.monitor ? "Usar en " + g.monitor : "Usar este fondo"; onClicked: g.use() }
+                    text: g.online ? (Walls.fetching ? Lang.t("Descargando") : Lang.t("Descargar y usar")) : used ? Lang.t("En uso") : g.monitor ? Lang.t("Usar en ") + g.monitor : Lang.t("Usar este fondo"); onClicked: g.use() }
                 Button { visible: g.owned; size: 54 * g.k; glyph: g.item && Walls.isFavorite(g.item.path) ? "heartOn" : "heart"; onClicked: Walls.toggleFavorite(g.item.path) }
-                Button { visible: g.owned; size: 54 * g.k; glyph: "folder"; text: "Colección"; onClicked: shelves.open = !shelves.open }
-                Button { visible: g.owned; size: 54 * g.k; glyph: "crop"; text: "Encuadre"; onClicked: { if (g.item.path !== Walls.pathFor(room.scr)) Walls.apply(g.item.path, g.monitor); g.tuning = true } }
+                Button { visible: g.owned; size: 54 * g.k; glyph: "folder"; text: Lang.t("Colección"); onClicked: shelves.open = !shelves.open }
+                Button { visible: g.owned; size: 54 * g.k; glyph: "crop"; text: Lang.t("Encuadre"); onClicked: { if (g.item.path !== Walls.pathFor(room.scr)) Walls.apply(g.item.path, g.monitor); g.tuning = true } }
             }
-            Tabs { visible: Quickshell.screens.length > 1; options: [{ id: "", text: "Todas las pantallas" }, ...Quickshell.screens.map(s => ({ id: s.name, text: s.name }))]; value: g.monitor; onPicked: id => g.monitor = id }
+            Tabs { visible: Quickshell.screens.length > 1; options: [{ id: "", text: Lang.t("Todas las pantallas") }, ...Quickshell.screens.map(s => ({ id: s.name, text: s.name }))]; value: g.monitor; onPicked: id => g.monitor = id }
         }
     }
     Pane {
@@ -235,7 +235,7 @@ FocusScope {
                     Button { visible: ht.containsMouse || hot; glyph: "trash"; kind: "plain"; size: 34 * g.k; anchors { right: parent.right; rightMargin: 4 * g.k; verticalCenter: parent.verticalCenter } onClicked: { if (g.shelf === cr.modelData) g.shelf = "todos"; Walls.dropCollection(cr.modelData) } }
                 }
             }
-            Field { width: parent.width; placeholder: "Nueva colección"; glyph: "plus"; onAccepted: t => { if (t.trim()) { Walls.setCollection(t.trim(), g.item.path, true); text = "" } } }
+            Field { width: parent.width; placeholder: Lang.t("Nueva colección"); glyph: "plus"; onAccepted: t => { if (t.trim()) { Walls.setCollection(t.trim(), g.item.path, true); text = "" } } }
         }
     }
 
@@ -326,11 +326,11 @@ FocusScope {
         width: fr.width + 48 * g.k; height: 84 * g.k; radius: height / 2; density: 0.8
         Row {
             id: fr; anchors.centerIn: parent; spacing: 18 * g.k
-            Txt { anchors.verticalCenter: parent.verticalCenter; text: "Arrastra la imagen"; tone: 1 }
-            Tabs { options: [{ id: "cubrir", text: "Cubrir" }, { id: "ajustar", text: "Ajustar" }, { id: "centrar", text: "Centrar" }, { id: "mosaico", text: "Mosaico" }]; value: Walls.fitFor(room.scr)
+            Txt { anchors.verticalCenter: parent.verticalCenter; text: Lang.t("Arrastra la imagen"); tone: 1 }
+            Tabs { options: [{ id: "cubrir", text: Lang.t("Cubrir") }, { id: "ajustar", text: Lang.t("Ajustar") }, { id: "centrar", text: Lang.t("Centrar") }, { id: "mosaico", text: Lang.t("Mosaico") }]; value: Walls.fitFor(room.scr)
                 onPicked: id => { if (g.monitor) Walls.patch(g.monitor, { fit: id }); else Config.wallpaper.fit = id } }
-            Button { text: "Restablecer"; kind: "plain"; onClicked: Walls.patch(room.scr, { x: null, y: null, fit: null }) }
-            Button { text: "Listo"; kind: "solid"; onClicked: g.tuning = false }
+            Button { text: Lang.t("Restablecer"); kind: "plain"; onClicked: Walls.patch(room.scr, { x: null, y: null, fit: null }) }
+            Button { text: Lang.t("Listo"); kind: "solid"; onClicked: g.tuning = false }
         }
     }
 
@@ -340,8 +340,8 @@ FocusScope {
         order: 2; depth: 0.3; x: g.mx; y: g.height * 0.34; width: 900 * g.k; height: 200 * g.k
         Column {
             spacing: 14 * g.k
-            Txt { text: g.shelf === "favoritos" ? "Aún no hay favoritos" : g.live && !g.query ? (Live.looking && !Live.steam ? "Buscando" : Live.steam === "no" ? "No encuentro Steam" : Live.steam === "sin" ? "Falta Wallpaper Engine" : "Aún no hay fondos") : g.online ? (Walls.searching ? "Buscando" : Walls.remoteState || "Escribe para buscar") : "Nada con ese nombre"; size: Type.display1; weight: 600 }
-            Txt { text: g.shelf === "favoritos" ? "Pulsa F sobre un fondo para guardarlo aquí." : g.live && !g.query ? (Live.steam === "no" ? "Si está en otra carpeta, elígela en Ajustes, Fondos." : Live.steam === "sin" ? "Instálalo en Steam: sus fondos aparecerán aquí." : "Suscríbete a alguno desde Wallpaper Engine en Steam y aparecerá aquí.") : g.online ? (Walls.trouble ? "Pulsa Intro para reintentarlo." : Walls.remoteState && !Walls.searching ? "Prueba con menos palabras o con otra categoría." : "Los resultados llegan de wallhaven.cc, solo contenido apto.") : "Prueba otra búsqueda o añade imágenes."; size: Type.lead; tone: 1 }
+            Txt { text: g.shelf === "favoritos" ? Lang.t("Aún no hay favoritos") : g.live && !g.query ? (Live.looking && !Live.steam ? Lang.t("Buscando") : Live.steam === "no" ? Lang.t("No encuentro Steam") : Live.steam === "sin" ? Lang.t("Falta Wallpaper Engine") : Lang.t("Aún no hay fondos")) : g.online ? (Walls.searching ? Lang.t("Buscando") : Walls.remoteState || Lang.t("Escribe para buscar")) : Lang.t("Nada con ese nombre"); size: Type.display1; weight: 600 }
+            Txt { text: g.shelf === "favoritos" ? Lang.t("Pulsa F sobre un fondo para guardarlo aquí.") : g.live && !g.query ? (Live.steam === "no" ? Lang.t("Si está en otra carpeta, elígela en Ajustes, Fondos.") : Live.steam === "sin" ? Lang.t("Instálalo en Steam: sus fondos aparecerán aquí.") : Lang.t("Suscríbete a alguno desde Wallpaper Engine en Steam y aparecerá aquí.")) : g.online ? (Walls.trouble ? Lang.t("Pulsa Intro para reintentarlo.") : Walls.remoteState && !Walls.searching ? Lang.t("Prueba con menos palabras o con otra categoría.") : Lang.t("Los resultados llegan de wallhaven.cc, solo contenido apto.")) : Lang.t("Prueba otra búsqueda o añade imágenes."); size: Type.lead; tone: 1 }
         }
     }
 }

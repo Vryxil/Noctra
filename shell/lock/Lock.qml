@@ -36,13 +36,13 @@ Item {
             root.typed = ""
             if (r === PamResult.Success) { root.note = ""; Shell.locked = false; return }
             root.bad = true
-            root.note = r === PamResult.MaxTries ? "Demasiados intentos. Espera un momento." : root.note && !/password|contrase/i.test(root.note) ? root.note : "No es correcta"
+            root.note = r === PamResult.MaxTries ? Lang.t("Demasiados intentos. Espera un momento.") : root.note && !/password|contrase/i.test(root.note) ? root.note : Lang.t("No es correcta")
             root.refused(); Sounds.play("critico")
             Hypr.refresh()
         }
-        onError: e => { root.typed = ""; root.bad = true; root.note = "PAM no pudo comprobarla: " + PamError.toString(e); root.refused() }
+        onError: e => { root.typed = ""; root.bad = true; root.note = Lang.t("PAM no pudo comprobarla: ") + PamError.toString(e); root.refused() }
     }
-    function submit() { if (typed === "" || pam.active) return; bad = false; note = ""; if (!pam.start()) { typed = ""; bad = true; note = "PAM no está disponible"; refused() } }
+    function submit() { if (typed === "" || pam.active) return; bad = false; note = ""; if (!pam.start()) { typed = ""; bad = true; note = Lang.t("PAM no está disponible"); refused() } }
     function type(t) { if (pam.active) return; bad = false; note = ""; awake = true; typed += t; rest.restart() }
     function erase(all) { typed = all ? "" : typed.slice(0, -1); bad = false; note = ""; rest.restart() }
     Timer { id: rest; interval: 20000; onTriggered: { root.typed = ""; root.awake = false; root.note = ""; root.bad = false } }

@@ -55,7 +55,7 @@ FocusScope {
     Column {
         x: v.mx; anchors { bottom: parent.bottom; bottomMargin: 52 * v.k } opacity: v.r; spacing: 2 * v.k
         Txt { text: Clock.date.charAt(0).toUpperCase() + Clock.date.slice(1); size: Type.title; weight: 540 }
-        Txt { size: Type.lead; tone: 1; text: [Energy.hasBattery ? Math.round(Energy.level * 100) + " %" + (Energy.charging ? ", cargando" : "") : "", Net.active || Net.wired ? Net.label : "Sin conexión", Notices.unread ? Notices.unread + (Notices.unread === 1 ? " aviso nuevo" : " avisos nuevos") : ""].filter(s => s).join("  ·  ") }
+        Txt { size: Type.lead; tone: 1; text: [Energy.hasBattery ? Math.round(Energy.level * 100) + Lang.t(" %") + (Energy.charging ? Lang.t(", cargando") : "") : "", Net.active || Net.wired ? Net.label : Lang.t("Sin conexión"), Notices.unread ? Notices.unread + (Notices.unread === 1 ? Lang.t(" aviso nuevo") : Lang.t(" avisos nuevos")) : ""].filter(s => s).join("  ·  ") }
     }
 
     // --- what still matters while away -----------------------------------------------------------------
@@ -73,7 +73,7 @@ FocusScope {
     Column {
         id: gate
         anchors.horizontalCenter: parent.horizontalCenter; y: v.height * 0.42 + (1 - v.o) * 50 * v.k; width: 460 * v.k; spacing: 22 * v.k; opacity: v.o; visible: v.o > 0.01
-        Txt { anchors.horizontalCenter: parent.horizontalCenter; text: "Hola, " + (Quickshell.env("USER") ?? ""); size: Type.head }
+        Txt { anchors.horizontalCenter: parent.horizontalCenter; text: Lang.t("Hola, ") + (Quickshell.env("USER") ?? ""); size: Type.head }
         Item {
             id: cap
             width: parent.width; height: 72 * v.k
@@ -81,7 +81,7 @@ FocusScope {
             SequentialAnimation { id: no; NumberAnimation { target: shove; property: "x"; to: -14 * v.k; duration: 60 } NumberAnimation { target: shove; property: "x"; to: 10 * v.k; duration: 80 } NumberAnimation { target: shove; property: "x"; to: 0; duration: 180; easing.type: Easing.OutCubic } }
             Connections { target: v.door; function onRefused() { no.restart() } }
             Pane { anchors.fill: parent; radius: height / 2; density: 0.66; tint: v.door.bad ? Theme.mix(Theme.surface, Theme.crit, 0.3) : Theme.surface; glow: 0.16 }
-            Txt { visible: v.door.typed === "" && !v.door.busy; anchors.centerIn: parent; text: "Contraseña"; size: Type.lead; tone: 2 }
+            Txt { visible: v.door.typed === "" && !v.door.busy; anchors.centerIn: parent; text: Lang.t("Contraseña"); size: Type.lead; tone: 2 }
             // A long password makes its marks close up; they never leave the field.
             Row {
                 id: marks
@@ -94,6 +94,6 @@ FocusScope {
             }
             Button { anchors { right: parent.right; rightMargin: 10 * v.k; verticalCenter: parent.verticalCenter } visible: v.door.typed !== "" && !v.door.busy; size: 52 * v.k; glyph: "right"; kind: "solid"; activeFocusOnTab: false; onClicked: v.door.submit() }
         }
-        Txt { anchors.horizontalCenter: parent.horizontalCenter; height: 24 * v.k; text: v.door.note || (v.door.caps ? "Bloq Mayús está activado" : v.door.busy ? "Comprobando" : ""); color: v.door.bad ? Theme.crit : Theme.inkSoft; weight: 540 }
+        Txt { anchors.horizontalCenter: parent.horizontalCenter; height: 24 * v.k; text: v.door.note || (v.door.caps ? Lang.t("Bloq Mayús está activado") : v.door.busy ? Lang.t("Comprobando") : ""); color: v.door.bad ? Theme.crit : Theme.inkSoft; weight: 540 }
     }
 }

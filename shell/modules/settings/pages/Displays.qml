@@ -42,7 +42,7 @@ Page {
 
     Group {
         visible: !Hypr.on
-        Line { title: "Hyprland no está en marcha"; hint: "La resolución, la escala y la disposición se gestionan desde Hyprland. El brillo y el color por DDC/CI siguen disponibles." }
+        Line { title: Lang.t("Hyprland no está en marcha"); hint: Lang.t("La resolución, la escala y la disposición se gestionan desde Hyprland. El brillo y el color por DDC/CI siguen disponibles.") }
     }
 
     // --- arrangement: drag to place -----------------------------------------------------
@@ -101,43 +101,43 @@ Page {
         visible: p.dirty || Hypr.trial !== null || Hypr.failure !== ""
         width: parent.width; height: 76 * Theme.k; radius: height / 2; tint: Theme.mix(Theme.surface, Theme.accentDeep, 0.8); density: 0.85
         Txt { x: 34 * Theme.k; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 400 * Theme.k; weight: 540; size: Type.lead
-            text: Hypr.trial ? "¿Se ve bien?  " + Hypr.trial.seconds + " s" : p.dirty ? "Cambios sin aplicar" : "Hyprland no aceptó el cambio" }
+            text: Hypr.trial ? Lang.t("¿Se ve bien?  ") + Hypr.trial.seconds + " s" : p.dirty ? Lang.t("Cambios sin aplicar") : Lang.t("Hyprland no aceptó el cambio") }
         Row {
             anchors { right: parent.right; rightMargin: 16 * Theme.k; verticalCenter: parent.verticalCenter } spacing: 10 * Theme.k
-            Button { text: Hypr.trial ? "Volver" : "Descartar"; kind: "plain"; onClicked: { if (Hypr.trial) Hypr.revertMonitors(); p.draft = ({}); Hypr.failure = "" } }
-            Button { visible: Hypr.trial !== null || p.dirty; text: Hypr.trial ? "Conservar" : "Probar"; kind: "solid"; onClicked: { if (Hypr.trial) Hypr.keepMonitors(); else { Hypr.tryMonitors(p.draft); p.draft = ({}) } } }
+            Button { text: Hypr.trial ? Lang.t("Volver") : Lang.t("Descartar"); kind: "plain"; onClicked: { if (Hypr.trial) Hypr.revertMonitors(); p.draft = ({}); Hypr.failure = "" } }
+            Button { visible: Hypr.trial !== null || p.dirty; text: Hypr.trial ? Lang.t("Conservar") : Lang.t("Probar"); kind: "solid"; onClicked: { if (Hypr.trial) Hypr.keepMonitors(); else { Hypr.tryMonitors(p.draft); p.draft = ({}) } } }
         }
     }
 
     Group {
         visible: p.mon !== null && p.cfg !== null
         title: p.cap?.model || p.mon?.model || p.mon?.name || ""
-        Select { title: "Resolución"; value: p.cfg ? p.size(p.cfg.mode) : ""; options: Object.keys(p.modes).map(s => ({ id: s, text: s.replace("x", " × "), note: s === Object.keys(p.modes)[0] ? "nativa" : "" }))
+        Select { title: Lang.t("Resolución"); value: p.cfg ? p.size(p.cfg.mode) : ""; options: Object.keys(p.modes).map(s => ({ id: s, text: s.replace("x", " × "), note: s === Object.keys(p.modes)[0] ? "nativa" : "" }))
             onPicked: s => p.set({ mode: s + "@" + p.rate(s), scale: 1 }) }
-        Select { title: "Frecuencia"; value: { const r = parseFloat(String(p.cfg?.mode).split("@")[1]); return (p.modes[p.size(p.cfg?.mode)] ?? []).find(x => Math.round(x) === Math.round(r)) ?? "" }
+        Select { title: Lang.t("Frecuencia"); value: { const r = parseFloat(String(p.cfg?.mode).split("@")[1]); return (p.modes[p.size(p.cfg?.mode)] ?? []).find(x => Math.round(x) === Math.round(r)) ?? "" }
             options: (p.modes[p.size(p.cfg?.mode)] ?? []).map(r => ({ id: r, text: Math.round(r) + " Hz" })); onPicked: r => p.set({ mode: p.size(p.cfg.mode) + "@" + r }) }
-        Line { title: "Escala"; hint: "Solo las que dan píxeles enteros en esta resolución"
-            below: Tabs { options: p.scales.map(s => ({ id: s, text: Math.round(s * 100) + " %" })); value: p.scales.find(s => Math.abs(s - (p.cfg?.scale ?? 1)) < 0.01); onPicked: s => p.set({ scale: s }) } }
-        Line { title: "Orientación"; Tabs { options: [{ id: 0, text: "Horizontal" }, { id: 1, text: "90°" }, { id: 2, text: "180°" }, { id: 3, text: "270°" }]; value: p.cfg?.transform ?? 0; onPicked: v => p.set({ transform: v }) } }
-        Line { visible: p.cap?.vrr ?? false; title: "Frecuencia variable"
-            hint: { const hz = Math.round(parseFloat(String(p.cfg?.mode).split("@")[1])) + " Hz", low = p.cap?.vmin ? " a " + p.cap.vmin + " Hz" : ""
-                return ["Fija a " + hz + ", se mueva algo o no", "Sigue a la imagen: baja" + low + " si nada se mueve y sube al usarlo", "Fija a " + hz + " en el escritorio; a pantalla completa sigue al juego o al vídeo"][p.cfg?.vrr ?? 0] ?? "" }
-            Tabs { options: [{ id: 0, text: "No" }, { id: 1, text: "Siempre" }, { id: 2, text: "A pantalla completa" }]; value: p.cfg?.vrr ?? 0; onPicked: v => p.set({ vrr: v }) } }
-        Line { visible: (p.cap?.bits ?? 0) >= 10; title: "Profundidad de color"; hint: "El panel declara hasta " + (p.cap?.bits ?? 8) + " bits por canal"
+        Line { title: Lang.t("Escala"); hint: Lang.t("Solo las que dan píxeles enteros en esta resolución")
+            below: Tabs { options: p.scales.map(s => ({ id: s, text: Math.round(s * 100) + Lang.t(" %") })); value: p.scales.find(s => Math.abs(s - (p.cfg?.scale ?? 1)) < 0.01); onPicked: s => p.set({ scale: s }) } }
+        Line { title: Lang.t("Orientación"); Tabs { options: [{ id: 0, text: Lang.t("Horizontal") }, { id: 1, text: "90°" }, { id: 2, text: "180°" }, { id: 3, text: "270°" }]; value: p.cfg?.transform ?? 0; onPicked: v => p.set({ transform: v }) } }
+        Line { visible: p.cap?.vrr ?? false; title: Lang.t("Frecuencia variable")
+            hint: { const hz = Math.round(parseFloat(String(p.cfg?.mode).split("@")[1])) + " Hz", low = p.cap?.vmin ? p.cap.vmin + " Hz" : ""
+                return [Lang.t("Fija a %1, se mueva algo o no", hz), low ? Lang.t("Sigue a la imagen: baja a %1 si nada se mueve y sube al usarlo", low) : Lang.t("Sigue a la imagen: baja si nada se mueve y sube al usarlo"), Lang.t("Fija a %1 en el escritorio; a pantalla completa sigue al juego o al vídeo", hz)][p.cfg?.vrr ?? 0] ?? "" }
+            Tabs { options: [{ id: 0, text: "No" }, { id: 1, text: Lang.t("Siempre") }, { id: 2, text: Lang.t("A pantalla completa") }]; value: p.cfg?.vrr ?? 0; onPicked: v => p.set({ vrr: v }) } }
+        Line { visible: (p.cap?.bits ?? 0) >= 10; title: Lang.t("Profundidad de color"); hint: Lang.t("El panel declara hasta ") + (p.cap?.bits ?? 8) + Lang.t(" bits por canal")
             Tabs { options: [{ id: 8, text: "8 bits" }, { id: 10, text: "10 bits" }]; value: p.cfg?.bitdepth ?? 8; onPicked: v => p.set({ bitdepth: v }) } }
-        Line { visible: p.cap?.hdr ?? false; title: "Alto rango dinámico"; hint: "Usa 10 bits y el espacio de color HDR de Hyprland"
+        Line { visible: p.cap?.hdr ?? false; title: Lang.t("Alto rango dinámico"); hint: Lang.t("Usa 10 bits y el espacio de color HDR de Hyprland")
             Switch { checked: p.cfg?.cm === "hdr"; onToggled: v => p.set(v ? { cm: "hdr", bitdepth: 10 } : { cm: "srgb" }) } }
-        Line { visible: Hypr.monitors.length > 1; title: "Usar esta pantalla"; Switch { checked: !(p.cfg?.disabled ?? false); enabled: checked ? Hypr.monitors.filter(m => !m.disabled).length > 1 : true; onToggled: v => p.set({ disabled: !v }) } }
+        Line { visible: Hypr.monitors.length > 1; title: Lang.t("Usar esta pantalla"); Switch { checked: !(p.cfg?.disabled ?? false); enabled: checked ? Hypr.monitors.filter(m => !m.disabled).length > 1 : true; onToggled: v => p.set({ disabled: !v }) } }
     }
 
     // --- light and colour from the monitor itself --------------------------------------------
     Group {
         id: panel
-        title: "Luz y color del monitor"
-        readonly property var names: ({ brillo: "Brillo", contraste: "Contraste", rojo: "Rojo", verde: "Verde", azul: "Azul", nitidez: "Nitidez", volumen: "Volumen del monitor", preset: "Temperatura del panel" })
+        title: Lang.t("Luz y color del monitor")
+        readonly property var names: ({ brillo: Lang.t("Brillo"), contraste: Lang.t("Contraste"), rojo: Lang.t("Rojo"), verde: Lang.t("Verde"), azul: Lang.t("Azul"), nitidez: Lang.t("Nitidez"), volumen: Lang.t("Volumen del monitor"), preset: Lang.t("Temperatura del panel") })
         readonly property var d: p.ddc ?? (Hypr.on ? null : Light.main)
-        note: d ? (d.kind === "backlight" ? "Retroiluminación integrada. Los paneles internos no ofrecen ajustes RGB." : "Ajustes guardados en el propio monitor por DDC/CI. Solo aparecen los que declara.") : ""
-        Line { visible: !panel.d; title: "Sin control directo"; hint: Light.ddc && Light.ddc !== "ok" ? "DDC/CI: " + Light.ddc : "Este monitor no responde a DDC/CI."; Button { text: "Volver a buscar"; onClicked: Light.detect() } }
+        note: d ? (d.kind === "backlight" ? Lang.t("Retroiluminación integrada. Los paneles internos no ofrecen ajustes RGB.") : Lang.t("Ajustes guardados en el propio monitor por DDC/CI. Solo aparecen los que declara.")) : ""
+        Line { visible: !panel.d; title: Lang.t("Sin control directo"); hint: Light.ddc && Light.ddc !== "ok" ? "DDC/CI: " + Lang.said(Light.ddc) : Lang.t("Este monitor no responde a DDC/CI."); Button { text: Lang.t("Volver a buscar"); onClicked: Light.detect() } }
         Repeater {
             model: panel.d?.features.filter(f => panel.names[f.key]).map(f => f.key) ?? []
             Loader {
@@ -152,11 +152,11 @@ Page {
         }
     }
     Group {
-        title: "Filtro nocturno"
-        note: Light.nightReady ? "" : "Requiere hyprsunset, que no está instalado."
-        Line { title: "Tono cálido"; hint: "Reduce el azul de todas las pantallas"; on: Light.nightReady; Switch { checked: Config.light.night; onToggled: v => Config.light.night = v } }
-        Range { title: "Temperatura"; on: Light.nightReady && Config.light.night; value: Config.light.kelvin; from: 2200; to: 6500; show: v => Math.round(v / 100) * 100 + " K"; onMoved: v => Config.light.kelvin = Math.round(v / 50) * 50 }
-        Range { title: "Intensidad"; on: Light.nightReady && Config.light.night; value: Config.light.gamma; from: 50; to: 100; show: v => Math.round(v) + " %"; onMoved: v => Config.light.gamma = Math.round(v) }
+        title: Lang.t("Filtro nocturno")
+        note: Light.nightReady ? "" : Lang.t("Requiere hyprsunset, que no está instalado.")
+        Line { title: Lang.t("Tono cálido"); hint: Lang.t("Reduce el azul de todas las pantallas"); on: Light.nightReady; Switch { checked: Config.light.night; onToggled: v => Config.light.night = v } }
+        Range { title: Lang.t("Temperatura"); on: Light.nightReady && Config.light.night; value: Config.light.kelvin; from: 2200; to: 6500; show: v => Math.round(v / 100) * 100 + " K"; onMoved: v => Config.light.kelvin = Math.round(v / 50) * 50 }
+        Range { title: Lang.t("Intensidad"); on: Light.nightReady && Config.light.night; value: Config.light.gamma; from: 50; to: 100; show: v => Math.round(v) + Lang.t(" %"); onMoved: v => Config.light.gamma = Math.round(v) }
     }
 
     aside: [
@@ -167,15 +167,15 @@ Page {
                 id: fact; x: 24 * Theme.k; y: 24 * Theme.k; width: parent.width - 48 * Theme.k; spacing: 16 * Theme.k
                 component Fact: Column { property string t; property string v; visible: v !== ""; width: parent.width; spacing: 1
                     Txt { text: parent.t; size: Type.caption; tone: 2 } Txt { text: parent.v; width: parent.width; wrapMode: Text.WordWrap } }
-                Txt { text: "Qué admite"; size: Type.lead; weight: 580 }
-                Fact { t: "Modos disponibles"; v: { const n = Object.values(p.modes).reduce((t, l) => t + l.length, 0); return n ? n + "" : "" } }
-                Fact { t: "Tamaño físico"; v: p.cap?.wcm ? Math.round(Math.hypot(p.cap.wcm, p.cap.hcm) / 2.54 * 10) / 10 + "″, " + p.cap.wcm + " × " + p.cap.hcm + " cm" : "" }
-                Fact { t: "Color por canal"; v: p.cap?.bits ? p.cap.bits + " bits" : "" }
-                Fact { t: "Frecuencia variable"; v: p.cap ? (p.cap.vrr ? (p.cap.vmax ? p.cap.vmin + "–" + p.cap.vmax + " Hz" : "Sí") : "No la declara") : "" }
-                Fact { t: "HDR"; v: p.cap ? (p.cap.hdr ? "Sí" : "No lo declara") : "" }
-                Fact { t: "Control DDC/CI"; v: p.ddc?.kind === "ddc" ? "Disponible" : p.ddc ? "Panel interno" : Light.ddc }
-                Fact { t: "Fabricación"; v: p.cap?.year ? p.cap.year + "" : "" }
-                Txt { visible: !p.cap; text: "Este conector no publica su EDID, así que solo se ofrece lo que Hyprland confirma."; size: Type.caption; tone: 2; width: parent.width; wrapMode: Text.WordWrap }
+                Txt { text: Lang.t("Qué admite"); size: Type.lead; weight: 580 }
+                Fact { t: Lang.t("Modos disponibles"); v: { const n = Object.values(p.modes).reduce((t, l) => t + l.length, 0); return n ? n + "" : "" } }
+                Fact { t: Lang.t("Tamaño físico"); v: p.cap?.wcm ? Math.round(Math.hypot(p.cap.wcm, p.cap.hcm) / 2.54 * 10) / 10 + "″, " + p.cap.wcm + " × " + p.cap.hcm + " cm" : "" }
+                Fact { t: Lang.t("Color por canal"); v: p.cap?.bits ? p.cap.bits + " bits" : "" }
+                Fact { t: Lang.t("Frecuencia variable"); v: p.cap ? (p.cap.vrr ? (p.cap.vmax ? p.cap.vmin + "–" + p.cap.vmax + " Hz" : Lang.t("Sí")) : Lang.t("No la declara")) : "" }
+                Fact { t: "HDR"; v: p.cap ? (p.cap.hdr ? Lang.t("Sí") : Lang.t("No lo declara")) : "" }
+                Fact { t: Lang.t("Control DDC/CI"); v: p.ddc?.kind === "ddc" ? Lang.t("Disponible") : p.ddc ? Lang.t("Panel interno") : Lang.said(Light.ddc) }
+                Fact { t: Lang.t("Fabricación"); v: p.cap?.year ? p.cap.year + "" : "" }
+                Txt { visible: !p.cap; text: Lang.t("Este conector no publica su EDID, así que solo se ofrece lo que Hyprland confirma."); size: Type.caption; tone: 2; width: parent.width; wrapMode: Text.WordWrap }
             }
         }
     ]

@@ -41,6 +41,7 @@ La idea que ordena NOCTRA: **una sola luz y lo que no alcanza**. El fondo de pan
 - El acento señala lo activo y poco más. La acción principal es clara, casi blanca.
 - Rojo, ámbar y verde se reservan para estados y siempre van con texto.
 - Ningún componente escribe un color a mano: usa un token de `shell/design/Theme.qml`.
+- Todo texto visible pasa por `Lang.t("…")`: se escribe en español y su inglés va en `shell/i18n/en.json`.
 
 ## Movimiento
 

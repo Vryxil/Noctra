@@ -41,7 +41,7 @@ Singleton {
     function _pump() {
         if (evalProc.running || !_queue.length) return
         const j = _queue.shift()
-        if (!on) { j.done?.(false, "Hyprland no está en marcha"); return }
+        if (!on) { j.done?.(false, Lang.t("Hyprland no está en marcha")); return }
         evalProc.done = j.done
         evalProc.command = ["hyprctl", "eval", j.code]
         evalProc.running = true

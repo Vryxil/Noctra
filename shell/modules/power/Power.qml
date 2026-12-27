@@ -17,10 +17,10 @@ FocusScope {
     Binding { target: Shell; property: "powerPage"; value: p.page }
     Connections { target: Shell; function onTurnPower() { p.page = "sesion" } }
     readonly property var acts: [
-        { id: "suspend", text: "Suspender", hint: Config.lock.beforeSleep ? "Bloquea y duerme. Vuelves donde estabas." : "Duerme. Vuelves donde estabas.", sure: false },
-        { id: "reboot", text: "Reiniciar", hint: "Cierra todo y arranca de nuevo.", sure: true },
-        { id: "poweroff", text: "Apagar", hint: "Cierra todo y apaga el equipo.", sure: true },
-        { id: "logout", text: "Cerrar sesión", hint: "Vuelve a la pantalla de acceso.", sure: true }
+        { id: "suspend", text: Lang.t("Suspender"), hint: Config.lock.beforeSleep ? Lang.t("Bloquea y duerme. Vuelves donde estabas.") : Lang.t("Duerme. Vuelves donde estabas."), sure: false },
+        { id: "reboot", text: Lang.t("Reiniciar"), hint: Lang.t("Cierra todo y arranca de nuevo."), sure: true },
+        { id: "poweroff", text: Lang.t("Apagar"), hint: Lang.t("Cierra todo y apaga el equipo."), sure: true },
+        { id: "logout", text: Lang.t("Cerrar sesión"), hint: Lang.t("Vuelve a la pantalla de acceso."), sure: true }
     ]
     readonly property var words: page === "sesion" ? acts : Energy.supported ? Energy.profiles.slice().reverse().map(i => ({ id: i, text: Energy.info[i]?.name ?? i, hint: Energy.info[i]?.hint ?? "" })) : []
     property int cur: page === "sesion" ? 0 : Math.max(0, words.findIndex(w => w.id === Energy.active))
@@ -61,7 +61,7 @@ FocusScope {
 
     // --- the words ---------------------------------------------------------------------------------
     Float { order: 1; depth: 0.3; x: p.mx; y: 72 * p.k; width: tb.implicitWidth; height: tb.implicitHeight
-        Tabs { id: tb; options: [{ id: "perfil", text: "Perfil" }, { id: "sesion", text: "Sesión" }]; value: p.page; onPicked: v => p.page = v } }
+        Tabs { id: tb; options: [{ id: "perfil", text: Lang.t("Perfil") }, { id: "sesion", text: Lang.t("Sesión") }]; value: p.page; onPicked: v => p.page = v } }
     Column {
         id: list
         x: p.mx; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: -24 * p.k; spacing: 6 * p.k
@@ -86,7 +86,7 @@ FocusScope {
                         color: p.armed === w.q.id ? Theme.crit : w.trying ? Theme.accent : w.on ? (p.trying ? Theme.alpha(Theme.ink, 0.5) : Theme.ink) : Theme.alpha(Theme.ink, p.trying ? 0.14 : 0.24)
                         Behavior on color { ColorAnimation { duration: Motion.quick } } }
                     Txt { id: sub; x: 8 * p.k; anchors.top: word.bottom; anchors.topMargin: 6 * p.k * w.r; opacity: w.lead ? 1 : 0; size: Type.lead; tone: 1
-                        text: p.armed === w.q.id ? "Pulsa otra vez para confirmar" : w.on ? w.q.hint + (w.q.hint ? ". " : "") + "Es el actual" : w.q.hint
+                        text: p.armed === w.q.id ? Lang.t("Pulsa otra vez para confirmar") : w.on ? w.q.hint + (w.q.hint ? ". " : "") + Lang.t("Es el actual") : w.q.hint
                         Behavior on opacity { NumberAnimation { duration: Motion.base } } }
                 }
                 Tap { id: wt; width: Math.max(word.implicitWidth * 1.1, sub.implicitWidth) + 46 * p.k; height: parent.height; onClicked: { p.cur = w.index; p.act(w.q) }
@@ -102,14 +102,14 @@ FocusScope {
         readonly property string fix: /install|not found|not provided|no instalado|ServiceUnknown/i.test(Energy.profile.reason ?? "") ? "sudo pacman -S power-profiles-daemon\nsudo systemctl enable --now power-profiles-daemon" : "sudo systemctl enable --now power-profiles-daemon"
         Column {
             id: nc; width: parent.width; spacing: 18 * p.k
-            Txt { text: "Los perfiles no están disponibles"; size: Type.display1; width: parent.width; wrapMode: Text.WordWrap; lineHeight: 0.98; renderType: Text.CurveRendering }
-            Txt { text: "power-profiles-daemon no responde: " + (Energy.profile.reason ?? ""); size: Type.lead; tone: 1; width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            Txt { text: Lang.t("Los perfiles no están disponibles"); size: Type.display1; width: parent.width; wrapMode: Text.WordWrap; lineHeight: 0.98; renderType: Text.CurveRendering }
+            Txt { text: Lang.t("power-profiles-daemon no responde: ") + Lang.said(Energy.profile.reason); size: Type.lead; tone: 1; width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             Row { spacing: 14 * p.k
                 Rectangle { width: cmd.implicitWidth + 40 * p.k; height: cmd.implicitHeight + 28 * p.k; radius: Theme.rSmall; color: Theme.alpha(Theme.abyss, 0.5); Txt { id: cmd; anchors.centerIn: parent; text: none.fix; font.family: Type.mono; elide: Text.ElideNone; lineHeight: 1.35 } }
-                Button { anchors.verticalCenter: parent.verticalCenter; glyph: "copy"; text: "Copiar"; onClicked: Clips.text(none.fix) } }
+                Button { anchors.verticalCenter: parent.verticalCenter; glyph: "copy"; text: Lang.t("Copiar"); onClicked: Clips.text(none.fix) } }
         }
     }
-    Txt { visible: Energy.failure !== ""; x: p.mx; anchors { top: list.bottom; topMargin: 20 * p.k } text: "No se pudo cambiar: " + Energy.failure; color: Theme.crit }
+    Txt { visible: Energy.failure !== ""; x: p.mx; anchors { top: list.bottom; topMargin: 20 * p.k } text: Lang.t("No se pudo cambiar: ") + Energy.failure; color: Theme.crit }
 
     // --- the reserve -----------------------------------------------------------------------------------
     Float {
@@ -117,12 +117,12 @@ FocusScope {
         Row {
             spacing: 48 * p.k; anchors.bottom: parent.bottom
             component Fact: Column { property string t; property string v; visible: v !== ""; spacing: 0; Txt { text: parent.v; size: Type.title; weight: 560 } Txt { text: parent.t; size: Type.caption; tone: 1 } }
-            Fact { v: Energy.hasBattery ? Math.round(Energy.level * 100) + " %" : ""; t: Energy.remaining }
-            Fact { v: Energy.hasBattery && Energy.watts > 0.1 ? Energy.watts.toFixed(1) + " W" : ""; t: Energy.charging ? "Entrando" : "Consumo del equipo" }
-            Fact { v: Energy.health > 0 ? Math.round(Energy.health) + " %" : ""; t: "Salud de la batería" }
-            Fact { v: Energy.hasBattery ? "" : "Red eléctrica"; t: "Sin batería en este equipo" }
-            Fact { v: Energy.profile.degraded ? ({ "lap-detected": "Limitado", "high-operating-temperature": "Limitado" })[Energy.profile.degraded] ?? "Limitado" : ""; t: Energy.profile.degraded === "lap-detected" ? "El equipo está sobre las piernas" : "Temperatura alta" }
-            Repeater { model: Energy.peripherals; Fact { required property var modelData; v: Math.round(modelData.percentage * 100) + " %"; t: modelData.model || "Dispositivo" } }
+            Fact { v: Energy.hasBattery ? Math.round(Energy.level * 100) + Lang.t(" %") : ""; t: Energy.remaining }
+            Fact { v: Energy.hasBattery && Energy.watts > 0.1 ? Energy.watts.toFixed(1) + " W" : ""; t: Energy.charging ? Lang.t("Entrando") : Lang.t("Consumo del equipo") }
+            Fact { v: Energy.health > 0 ? Math.round(Energy.health) + Lang.t(" %") : ""; t: Lang.t("Salud de la batería") }
+            Fact { v: Energy.hasBattery ? "" : Lang.t("Red eléctrica"); t: Lang.t("Sin batería en este equipo") }
+            Fact { v: Energy.profile.degraded ? ({ "lap-detected": Lang.t("Limitado"), "high-operating-temperature": Lang.t("Limitado") })[Energy.profile.degraded] ?? Lang.t("Limitado") : ""; t: Energy.profile.degraded === "lap-detected" ? Lang.t("El equipo está sobre las piernas") : Lang.t("Temperatura alta") }
+            Repeater { model: Energy.peripherals; Fact { required property var modelData; v: Math.round(modelData.percentage * 100) + Lang.t(" %"); t: modelData.model || Lang.t("Dispositivo") } }
         }
     }
 }

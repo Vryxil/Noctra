@@ -21,36 +21,37 @@ Singleton {
 
     readonly property bool onHyprland: Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") ? true : false
     readonly property var modules: ({
-        dashboard:     { title: "Ahora",          glyph: "home" },
-        launcher:      { title: "Aplicaciones",   glyph: "search" },
-        notifications: { title: "Avisos",         glyph: "bell" },
-        player:        { title: "Música",         glyph: "music" },
-        clipboard:     { title: "Portapapeles",   glyph: "clipboard" },
-        wallpapers:    { title: "Fondos",         glyph: "image" },
-        performance:   { title: "Rendimiento",    glyph: "activity" },
-        power:         { title: "Energía",        glyph: "bolt" },
-        settings:      { title: "Ajustes",        glyph: "sliders" }
+        dashboard:     { title: Lang.t("Ahora"),          glyph: "home" },
+        launcher:      { title: Lang.t("Aplicaciones"),   glyph: "search" },
+        notifications: { title: Lang.t("Avisos"),         glyph: "bell" },
+        player:        { title: Lang.t("Música"),         glyph: "music" },
+        clipboard:     { title: Lang.t("Portapapeles"),   glyph: "clipboard" },
+        wallpapers:    { title: Lang.t("Fondos"),         glyph: "image" },
+        performance:   { title: Lang.t("Rendimiento"),    glyph: "activity" },
+        power:         { title: Lang.t("Energía"),        glyph: "bolt" },
+        settings:      { title: Lang.t("Ajustes"),        glyph: "sliders" }
     })
 
     // Every page of Ajustes, here so that the application search finds them too.
     readonly property var pages: [
-        { id: "pantallas", text: "Pantallas", about: "Resolución, disposición y color de cada monitor.", words: "resolución frecuencia hercios escala escalado orientación girar vrr freesync hdr profundidad color ddc rgb contraste temperatura filtro nocturno brillo monitor" },
-        { id: "sonido", text: "Sonido", about: "Por dónde suena, por dónde escucha y cuánto.", words: "volumen micrófono salida entrada auriculares altavoces aplicaciones mezclador silencio balance izquierda derecha" },
-        { id: "red", text: "Red", about: "Wi-Fi, cable y DNS.", words: "wifi internet contraseña cable ethernet conexión dns cloudflare google quad9 adguard servidor" },
-        { id: "bluetooth", text: "Bluetooth", about: "Dispositivos cercanos y enlazados.", words: "emparejar auriculares ratón teclado dispositivo" },
-        { id: "touchpad", text: "Panel táctil", about: "Cómo responde a tus dedos.", words: "touchpad natural tocar clic velocidad aceleración gestos bordes escribir" },
-        { id: "color", text: "Color", about: "La paleta sale del fondo de pantalla. Aquí decides cuánto.", words: "tema paleta acento oscuro claro contraste kitty dolphin sddm" },
-        { id: "fondos", text: "Fondos", about: "Dónde buscar, cómo encajar y cuándo cambiar.", words: "wallpaper carpeta rotación transición wallhaven encaje originales ocultar animado animados wallpaper engine waywallen steam vídeo descargas" },
-        { id: "letra", text: "Letra e iconos", about: "La voz escrita del sistema y el aspecto de tus archivos.", words: "fuente tipografía iconos papirus carpeta tamaño escala interfaz" },
-        { id: "movimiento", text: "Movimiento", about: "Profundidad, transparencia y ritmo.", words: "animaciones transparencia efectos cristal 3d reducir ritmo segundos semana lunes" },
-        { id: "panel", text: "Panel superior", about: "Cuánto se ve, dónde está y cuándo aparece.", words: "barra opacidad transparencia transparente arriba abajo ocultar automático panel superior reloj" },
-        { id: "atajos", text: "Atajos", about: "Todo lo que se abre sin tocar el ratón.", words: "teclado teclas combinaciones super shortcuts recordar" },
-        { id: "aplicaciones", text: "Aplicaciones", about: "Con qué se abre cada cosa.", words: "predeterminadas navegador correo archivos terminal editor texto imágenes fotos vídeo música pdf comprimidos abrir con por defecto" },
-        { id: "avisos", text: "Avisos", about: "Qué te interrumpe y cómo suena.", words: "notificaciones sonidos no molestar silenciar duración pantalla completa" },
-        { id: "portapapeles", text: "Portapapeles", about: "Qué se recuerda, cuánto tiempo y qué nunca.", words: "historial privacidad contraseñas excluir limpiar" },
-        { id: "capturas", text: "Capturas", about: "Qué pasa con lo que fotografías de la pantalla.", words: "captura de pantalla screenshot sector ventana completa carpeta puntero imprimir recorte" },
-        { id: "energia", text: "Energía y bloqueo", about: "Cuándo descansar y cuándo cerrar la puerta.", words: "bloquear pantalla suspender apagar perfil batería inactividad" },
-        { id: "sistema", text: "Sistema", about: "El equipo y la propia NOCTRA.", words: "versión kernel acerca restaurar configuración github autor vryxil" }
+        { id: "pantallas", text: Lang.t("Pantallas"), about: Lang.t("Resolución, disposición y color de cada monitor."), words: Lang.t("resolución frecuencia hercios escala escalado orientación girar vrr freesync hdr profundidad color ddc rgb contraste temperatura filtro nocturno brillo monitor") },
+        { id: "sonido", text: Lang.t("Sonido"), about: Lang.t("Por dónde suena, por dónde escucha y cuánto."), words: Lang.t("volumen micrófono salida entrada auriculares altavoces aplicaciones mezclador silencio balance izquierda derecha") },
+        { id: "red", text: Lang.t("Red"), about: Lang.t("Wi-Fi, cable y DNS."), words: Lang.t("wifi internet contraseña cable ethernet conexión dns cloudflare google quad9 adguard servidor") },
+        { id: "bluetooth", text: "Bluetooth", about: Lang.t("Dispositivos cercanos y enlazados."), words: Lang.t("emparejar auriculares ratón teclado dispositivo") },
+        { id: "touchpad", text: Lang.t("Panel táctil"), about: Lang.t("Cómo responde a tus dedos."), words: Lang.t("touchpad natural tocar clic velocidad aceleración gestos bordes escribir") },
+        { id: "color", text: "Color", about: Lang.t("La paleta sale del fondo de pantalla. Aquí decides cuánto."), words: Lang.t("tema paleta acento oscuro claro contraste kitty dolphin sddm") },
+        { id: "fondos", text: Lang.t("Fondos"), about: Lang.t("Dónde buscar, cómo encajar y cuándo cambiar."), words: Lang.t("wallpaper carpeta rotación transición wallhaven encaje originales ocultar animado animados wallpaper engine waywallen steam vídeo descargas") },
+        { id: "letra", text: Lang.t("Letra e iconos"), about: Lang.t("La voz escrita del sistema y el aspecto de tus archivos."), words: Lang.t("fuente tipografía iconos papirus carpeta tamaño escala interfaz") },
+        { id: "movimiento", text: Lang.t("Movimiento"), about: Lang.t("Profundidad, transparencia y ritmo."), words: Lang.t("animaciones transparencia efectos cristal 3d reducir ritmo segundos semana lunes") },
+        { id: "panel", text: Lang.t("Panel superior"), about: Lang.t("Cuánto se ve, dónde está y cuándo aparece."), words: Lang.t("barra opacidad transparencia transparente arriba abajo ocultar automático panel superior reloj") },
+        { id: "atajos", text: Lang.t("Atajos"), about: Lang.t("Todo lo que se abre sin tocar el ratón."), words: Lang.t("teclado teclas combinaciones super shortcuts recordar") },
+        { id: "aplicaciones", text: Lang.t("Aplicaciones"), about: Lang.t("Con qué se abre cada cosa."), words: Lang.t("predeterminadas navegador correo archivos terminal editor texto imágenes fotos vídeo música pdf comprimidos abrir con por defecto") },
+        { id: "avisos", text: Lang.t("Avisos"), about: Lang.t("Qué te interrumpe y cómo suena."), words: Lang.t("notificaciones sonidos no molestar silenciar duración pantalla completa") },
+        { id: "portapapeles", text: Lang.t("Portapapeles"), about: Lang.t("Qué se recuerda, cuánto tiempo y qué nunca."), words: Lang.t("historial privacidad contraseñas excluir limpiar") },
+        { id: "capturas", text: Lang.t("Capturas"), about: Lang.t("Qué pasa con lo que fotografías de la pantalla."), words: Lang.t("captura de pantalla screenshot sector ventana completa carpeta puntero imprimir recorte") },
+        { id: "energia", text: Lang.t("Energía y bloqueo"), about: Lang.t("Cuándo descansar y cuándo cerrar la puerta."), words: Lang.t("bloquear pantalla suspender apagar perfil batería inactividad") },
+        { id: "idioma", text: Lang.t("Idioma"), about: Lang.t("En qué te habla NOCTRA."), words: Lang.t("idioma language español inglés english spanish traducción lengua") },
+        { id: "sistema", text: Lang.t("Sistema"), about: Lang.t("El equipo y la propia NOCTRA."), words: Lang.t("versión kernel acerca restaurar configuración github autor vryxil") }
     ]
 
     // An application owns the whole screen. Maximised does not count.

@@ -27,8 +27,8 @@ PanelWindow {
     function say(o) { if (["dashboard", "settings"].includes(Shell.active) || Shell.locked) return; d = Object.assign({ max: 1, off: false, value: 0 }, o); hold.restart() }
     Connections { target: Audio
         function onVolumeTouched() { w.say({ glyph: Audio.glyph, label: Audio.kind, value: Audio.volume, max: Audio.ceiling, reading: Audio.muted ? "silencio" : Math.round(Audio.volume * 100) + "", off: Audio.muted }) }
-        function onMicTouched() { w.say({ glyph: Audio.micGlyph, label: "Micrófono", value: Audio.micVolume, reading: Audio.micMuted ? "silencio" : Math.round(Audio.micVolume * 100) + "", off: Audio.micMuted }) } }
-    Connections { target: Light; function onTouched() { w.say({ glyph: "sun", label: "Brillo", value: Light.value, reading: Math.round(Light.value * 100) + "" }) } }
+        function onMicTouched() { w.say({ glyph: Audio.micGlyph, label: Lang.t("Micrófono"), value: Audio.micVolume, reading: Audio.micMuted ? "silencio" : Math.round(Audio.micVolume * 100) + "", off: Audio.micMuted }) } }
+    Connections { target: Light; function onTouched() { w.say({ glyph: "sun", label: Lang.t("Brillo"), value: Light.value, reading: Math.round(Light.value * 100) + "" }) } }
     Connections { target: Energy; function onProfileTouched(id) { if (Shell.active !== "power") w.say({ glyph: Energy.info[id]?.glyph ?? "bolt", label: Energy.info[id]?.name ?? id, value: id === "performance" ? 1 : id === "balanced" ? 0.55 : 0.2, reading: "" }) } }
     Item {
         id: cap

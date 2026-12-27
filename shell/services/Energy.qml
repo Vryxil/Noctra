@@ -25,12 +25,12 @@ Singleton {
     signal profileTouched(string id)
 
     readonly property var info: ({
-        "power-saver": { name: "Ahorro", glyph: "leaf", hint: "Frecuencias contenidas y mínimo consumo" },
-        "balanced": { name: "Equilibrado", glyph: "balance", hint: "El sistema decide según la carga" },
-        "performance": { name: "Rendimiento", glyph: "rocket", hint: "Frecuencias sostenidas, más calor y consumo" }
+        "power-saver": { name: Lang.t("Ahorro"), glyph: "leaf", hint: Lang.t("Frecuencias contenidas y mínimo consumo") },
+        "balanced": { name: Lang.t("Equilibrado"), glyph: "balance", hint: Lang.t("El sistema decide según la carga") },
+        "performance": { name: Lang.t("Rendimiento"), glyph: "rocket", hint: Lang.t("Frecuencias sostenidas, más calor y consumo") }
     })
     function time(s) { if (!s || s <= 0) return ""; const h = Math.floor(s / 3600), m = Math.round(s % 3600 / 60); return h ? h + " h " + String(m).padStart(2, "0") + " min" : m + " min" }
-    readonly property string remaining: !hasBattery ? "" : full ? "Carga completa" : charging ? (battery.timeToFull > 0 ? time(battery.timeToFull) + " para completar" : "Cargando") : battery.timeToEmpty > 0 ? time(battery.timeToEmpty) + " restantes" : "En batería"
+    readonly property string remaining: !hasBattery ? "" : full ? Lang.t("Carga completa") : charging ? (battery.timeToFull > 0 ? time(battery.timeToFull) + Lang.t(" para completar") : Lang.t("Cargando")) : battery.timeToEmpty > 0 ? time(battery.timeToEmpty) + Lang.t(" restantes") : Lang.t("En batería")
     function set(id) { failure = ""; Engine.call("power.set", { profile: id }, () => {}, e => root.failure = e) }
     function cycle() { const i = profiles.indexOf(active); if (profiles.length) set(profiles[(i + 1) % profiles.length]) }
 
@@ -52,7 +52,7 @@ Singleton {
         const pct = level * 100
         for (const t of [5, 10, 20]) if (pct <= t && _warned > t) {
             _warned = t
-            Notices.post({ summary: t <= 5 ? "Batería crítica" : "Batería baja", body: Math.round(pct) + " % · " + remaining, glyph: "battery", urgency: t <= 10 ? 2 : 1, category: "sistema", app: "NOCTRA" })
+            Notices.post({ summary: t <= 5 ? Lang.t("Batería crítica") : Lang.t("Batería baja"), body: Math.round(pct) + " % · " + remaining, glyph: "battery", urgency: t <= 10 ? 2 : 1, category: "sistema", app: "NOCTRA" })
             break
         }
     }

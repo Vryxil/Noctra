@@ -36,8 +36,8 @@ Item {
             spacing: 6 * n.k
             Glyph { name: "music"; size: 28 * n.k; color: Theme.inkMute }
             Item { width: 1; height: 22 * n.k }
-            Txt { text: "Silencio"; size: Type.title }
-            Txt { text: "Lo que suene aparecerá aquí"; tone: 2 }
+            Txt { text: (Lang.en ? "Silence" : Lang.t("Silencio")); size: Type.title }
+            Txt { text: Lang.t("Lo que suene aparecerá aquí"); tone: 2 }
         }
     }
 }

@@ -16,3 +16,4 @@ cAccentInk={{accentInk}}
 cCrit={{crit}}
 cWarn={{warn}}
 fontText={{fontText}}
+lang={{lang}}

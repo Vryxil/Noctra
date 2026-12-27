@@ -21,7 +21,7 @@ FocusScope {
         return r.sort((a, b) => Math.max(...b.items.map(i => i.urgency)) - Math.max(...a.items.map(i => i.urgency)) || b.items[0].time - a.items[0].time)
     }
     readonly property var apps: { const o = {}; for (const h of list) (o[h.app] = o[h.app] ?? { app: h.app, icon: h.icon, n: 0 }).n++; return Object.values(o) }
-    readonly property var num: ["Ningún", "Un", "Dos", "Tres", "Cuatro", "Cinco", "Seis", "Siete", "Ocho", "Nueve", "Diez"]
+    readonly property var num: [Lang.t("Ningún"), Lang.t("Un"), Lang.t("Dos"), Lang.t("Tres"), Lang.t("Cuatro"), Lang.t("Cinco"), Lang.t("Seis"), Lang.t("Siete"), Lang.t("Ocho"), Lang.t("Nueve"), Lang.t("Diez")]
     Component.onCompleted: Notices.unread = 0
     Connections { target: Notices; function onUnreadChanged() { if (Shell.active === "notifications") Notices.unread = 0 } }
     Keys.onDeletePressed: Notices.clear()
@@ -32,13 +32,13 @@ FocusScope {
         Float {
             order: 0; depth: 0.4; width: parent.width; height: say.implicitHeight
             Txt { id: say; width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; size: Math.round(92 * p.k); lineHeight: 0.96; font.letterSpacing: -size * 0.042; renderType: Text.CurveRendering
-                text: p.list.length === 0 ? "Todo leído." : (p.num[p.list.length] ?? p.list.length) + (p.list.length === 1 ? " aviso" : " avisos") }
+                text: p.list.length === 0 ? Lang.t("Todo leído.") : (p.num[p.list.length] ?? p.list.length) + (p.list.length === 1 ? Lang.t(" aviso") : Lang.t(" avisos")) }
         }
         Float {
             order: 1; depth: 0.4; width: parent.width; height: det.implicitHeight
             Txt { id: det; width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; size: Type.title; weight: 460; tone: 1; lineHeight: 1.15
-                text: { const u = p.list.filter(h => h.urgency === 2).length; if (!p.list.length) return Notices.dnd ? "Y nadie va a interrumpirte." : "Lo que llegue aparecerá aquí."
-                    return (u ? (u === 1 ? "Uno es urgente. " : (p.num[u] ?? u) + " son urgentes. ") : "Nada urgente. ") + "El último, de " + p.list[0].app + "." } }
+                text: { const u = p.list.filter(h => h.urgency === 2).length; if (!p.list.length) return Notices.dnd ? Lang.t("Y nadie va a interrumpirte.") : Lang.t("Lo que llegue aparecerá aquí.")
+                    return (u ? (u === 1 ? Lang.t("Uno es urgente. ") : (p.num[u] ?? u) + Lang.t(" son urgentes. ")) : Lang.t("Nada urgente. ")) + Lang.t("El último, de ") + p.list[0].app + "." } }
         }
         Float {
             order: 2; depth: 0.3; width: parent.width; height: chips.height; visible: p.apps.length > 1
@@ -59,11 +59,11 @@ FocusScope {
     Float {
         order: 4; depth: 0.2; x: p.mx; width: p.width * 0.4; height: qc.implicitHeight; y: p.height - height - 72 * p.k
         Column { id: qc; spacing: 14 * p.k
-            Txt { text: "No molestar"; size: Type.lead; weight: 580 }
-            Txt { text: Notices.dnd ? (Config.notifications.dndUntil > Clock.now.getTime() ? "Hasta las " + Qt.formatTime(new Date(Config.notifications.dndUntil), "HH:mm") + ". " : "Hasta que lo apagues. ") + "Lo urgente pasa igualmente." : "Lo urgente pasa siempre."; tone: 1 }
+            Txt { text: Lang.t("No molestar"); size: Type.lead; weight: 580 }
+            Txt { text: Notices.dnd ? (Config.notifications.dndUntil > Clock.now.getTime() ? Lang.t("Hasta las ") + Qt.formatTime(new Date(Config.notifications.dndUntil), "HH:mm") + ". " : Lang.t("Hasta que lo apagues. ")) + Lang.t("Lo urgente pasa igualmente.") : Lang.t("Lo urgente pasa siempre."); tone: 1 }
             Row { spacing: 12 * p.k
-                Tabs { options: [{ id: 0, text: "No" }, { id: 60, text: "Una hora" }, { id: 240, text: "Cuatro horas" }, { id: -1, text: "Siempre" }]; value: Config.notifications.dnd ? -1 : Notices.dnd ? (Config.notifications.dndUntil - Clock.now.getTime() > 3600000 ? 240 : 60) : 0; onPicked: v => Notices.setDnd(v) }
-                Button { glyph: "sliders"; text: "Sonidos"; kind: "plain"; onClicked: Shell.open("settings", { page: "avisos" }) } }
+                Tabs { options: [{ id: 0, text: "No" }, { id: 60, text: Lang.t("Una hora") }, { id: 240, text: Lang.t("Cuatro horas") }, { id: -1, text: Lang.t("Siempre") }]; value: Config.notifications.dnd ? -1 : Notices.dnd ? (Config.notifications.dndUntil - Clock.now.getTime() > 3600000 ? 240 : 60) : 0; onPicked: v => Notices.setDnd(v) }
+                Button { glyph: "sliders"; text: Lang.t("Sonidos"); kind: "plain"; onClicked: Shell.open("settings", { page: "avisos" }) } }
         }
     }
 
@@ -72,7 +72,7 @@ FocusScope {
         id: pile
         width: Math.min(640 * p.k, p.width * 0.42); height: p.height; x: p.width - width - p.mx
         Float { order: 1; depth: 0.3; y: 72 * p.k; width: parent.width; height: Theme.control; visible: p.list.length > 0; z: 2
-            Button { anchors.right: parent.right; text: p.only ? "Borrar los de " + p.only : "Borrar todos"; onClicked: { if (p.only) { Notices.clearApp(p.only); p.only = "" } else Notices.clear() } } }
+            Button { anchors.right: parent.right; text: p.only ? Lang.t("Borrar los de ") + p.only : Lang.t("Borrar todos"); onClicked: { if (p.only) { Notices.clearApp(p.only); p.only = "" } else Notices.clear() } } }
         ListView {
             id: lv
             anchors { fill: parent; topMargin: 134 * p.k; leftMargin: -40 * p.k; rightMargin: -40 * p.k }
@@ -93,7 +93,7 @@ FocusScope {
                 Item { id: gt; width: parent.width; height: g.q.items.length > 1 ? 40 * p.k : 0; visible: height > 0
                     Txt { x: 4 * p.k; text: g.q.app + ", " + g.q.items.length; weight: 560 }
                     Row { anchors.right: parent.right; y: -9 * p.k; spacing: 4 * p.k
-                        Button { text: g.wide ? "Plegar" : "Desplegar"; kind: "plain"; size: 36 * p.k; onClicked: g.wide = !g.wide }
+                        Button { text: g.wide ? Lang.t("Plegar") : Lang.t("Desplegar"); kind: "plain"; size: 36 * p.k; onClicked: g.wide = !g.wide }
                         Button { glyph: "trash"; kind: "plain"; size: 36 * p.k; onClicked: Notices.clearApp(g.modelData) } } }
                 Repeater {
                     id: cards

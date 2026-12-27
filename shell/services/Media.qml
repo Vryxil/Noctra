@@ -19,7 +19,7 @@ Singleton {
     onPlayerChanged: if (player) _memo.last = player
     readonly property bool present: player !== null
     readonly property bool playing: player?.isPlaying ?? false
-    readonly property string title: player?.trackTitle || (present ? "Sin título" : "")
+    readonly property string title: player?.trackTitle || (present ? Lang.t("Sin título") : "")
     readonly property string artist: player?.trackArtist || player?.trackAlbumArtist || ""
     readonly property string album: player?.trackAlbum ?? ""
     readonly property string art: player?.trackArtUrl ?? ""

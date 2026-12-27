@@ -54,7 +54,7 @@ Singleton {
     function args(image) {
         const t = Config.theme
         return { image: image || current, mode: t.mode, flavor: t.flavor, accent: t.accent, highContrast: t.highContrast, targets: [...t.targets], templates: Paths.templates,
-                 palette: t.locked ? t.saved[t.locked] ?? {} : {}, vars: { kittyOpacity: t.kittyOpacity, fontMono: Type.mono, fontText: Type.text, iconBase: t.icons } }
+                 palette: t.locked ? t.saved[t.locked] ?? {} : {}, vars: { kittyOpacity: t.kittyOpacity, fontMono: Type.mono, fontText: Type.text, iconBase: t.icons, lang: Config.locale.language === "auto" ? "" : Lang.code } }
     }
     function retheme() {
         if (!Engine.online || busy) { _again = true; return }
@@ -84,6 +84,7 @@ Singleton {
         function onTargetsChanged() { later.restart() } function onIconsChanged() { later.restart() }
     }
     Connections { target: Config.ui; function onFontMonoChanged() { later.restart() } }
+    Connections { target: Config.locale; function onLanguageChanged() { later.restart() } }      // the login screen speaks it too
     Timer { id: later; interval: 120; onTriggered: root.retheme() }
 
     // --- library ------------------------------------------------------------
@@ -145,7 +146,7 @@ Singleton {
     property string fetched: ""           // for which screen
     property var lost: null               // the picture that could not be downloaded
     readonly property string downloads: Config.wallpaper.downloads || Config.wallpaper.dirs[0] || "~/Pictures/Wallpapers"
-    readonly property bool translated: sought !== "" && sought !== asked && !_literal && Words.english(asked) !== asked
+    readonly property bool translated: sought !== "" && sought !== asked && !_literal && !Lang.en && Words.english(asked) !== asked
     signal found()
     property var _ways: []                // still to ask, see words.js
     property string _way: ""
@@ -159,7 +160,7 @@ Singleton {
         const t = (text || "").trim() || Config.wallpaper.onlineQuery
         if (t === asked && !!literal === _literal && (searching || remote.length) && !trouble) return
         _stop()
-        asked = t; _literal = !!literal; _ways = Words.ways(t, _literal); _more = false; trouble = ""; lost = null; sought = ""
+        asked = t; _literal = !!literal; _ways = Words.ways(t, _literal || Lang.en); _more = false; trouble = ""; lost = null; sought = ""
         _open(true)
     }
     function again() { if (lost) { download(lost, fetched); return } const t = asked; asked = ""; search(t, _literal) }
@@ -175,10 +176,10 @@ Singleton {
         x.onreadystatechange = () => {
             if (x.readyState !== XMLHttpRequest.DONE || root._call !== x) return     // a newer question is on its way
             root._call = null; late.stop()
-            if (x.status === 429) { root._fail(first, "Wallhaven pide una pausa"); wait.restart(); return }
-            if (x.status !== 200) { root._fail(first, x.status ? "Wallhaven no responde (" + x.status + ")" : "Sin conexión con wallhaven.cc"); return }
+            if (x.status === 429) { root._fail(first, Lang.t("Wallhaven pide una pausa")); wait.restart(); return }
+            if (x.status !== 200) { root._fail(first, x.status ? Lang.t("Wallhaven no responde (") + x.status + ")" : Lang.t("Sin conexión con wallhaven.cc")); return }
             let r
-            try { r = JSON.parse(x.responseText); r.data.length } catch (e) { root._fail(first, "Wallhaven respondió algo inesperado"); return }
+            try { r = JSON.parse(x.responseText); r.data.length } catch (e) { root._fail(first, Lang.t("Wallhaven respondió algo inesperado")); return }
             const have = first ? [] : root.remote, ids = new Set(have.map(w => w.id))
             const l = r.data.filter(w => !ids.has(w.id)).map(w => ({ id: w.id, path: w.path, thumb: w.thumbs.large, w: w.dimension_x, h: w.dimension_y, colors: w.colors }))
             root._more = r.meta.current_page < r.meta.last_page
@@ -187,14 +188,14 @@ Singleton {
             if (first && !l.length && (root._more || root._ways.length)) { root._more ? root._ask(true) : root._open(true); return }
             root.searching = false
             root.remote = have.concat(l)
-            root.remoteState = root.remote.length ? "" : "Nada con esas palabras"
+            root.remoteState = root.remote.length ? "" : Lang.t("Nada con esas palabras")
             if (first) root.found()
             if (root.remote.length < 12) root.more()
         }
         x.open("GET", base + "/api/v1/search?purity=100&categories=" + Config.wallpaper.onlineKind + "&sorting=relevance&atleast=1920x1080&ratios=landscape&page=" + _next + "&q=" + encodeURIComponent(_way))
         x.send()
     }
-    Timer { id: late; property bool first; interval: 15000; onTriggered: { root._stop(); root._fail(first, "Wallhaven tarda demasiado") } }
+    Timer { id: late; property bool first; interval: 15000; onTriggered: { root._stop(); root._fail(first, Lang.t("Wallhaven tarda demasiado")) } }
     Timer { id: wait; interval: 15000; onTriggered: root.again() }
     Connections {
         target: Config.wallpaper
@@ -213,6 +214,6 @@ Singleton {
     Process { id: dl; property string target; onExited: c => {
         root.fetching = ""
         if (c === 0) { root.lost = null; root.scan(); root.apply(target, root.fetched) }
-        else root.trouble = c === 77 ? "No se puede escribir en " + root.downloads : "No se pudo descargar"
+        else root.trouble = c === 77 ? Lang.t("No se puede escribir en ") + root.downloads : Lang.t("No se pudo descargar")
     } }
 }

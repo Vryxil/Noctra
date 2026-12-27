@@ -24,7 +24,7 @@ Page {
     }
     Column {
         width: parent.width; spacing: 14 * Theme.k
-        Level { width: parent.width; height: 76 * Theme.k; label: Audio.hasSink ? "Volumen" : "Sin salida de audio"; enabled: Audio.hasSink; glyph: Audio.glyph; off: Audio.muted; value: Audio.volume; max: Audio.ceiling; reading: Audio.muted ? "silencio" : Math.round(Audio.volume * 100) + ""
+        Level { width: parent.width; height: 76 * Theme.k; label: Audio.hasSink ? Lang.t("Volumen") : Lang.t("Sin salida de audio"); enabled: Audio.hasSink; glyph: Audio.glyph; off: Audio.muted; value: Audio.volume; max: Audio.ceiling; reading: Audio.muted ? "silencio" : Math.round(Audio.volume * 100) + ""
             onMoved: v => Audio.setVolume(v); onGlyphClicked: Audio.toggleMute() }
         // Drawn from the centre: how far, and to which side.
         Item {
@@ -34,9 +34,9 @@ Page {
             readonly property real knob: 22 * Theme.k
             Txt { id: bt; x: 6 * Theme.k; anchors.verticalCenter: parent.verticalCenter; text: "Balance"; weight: 500; width: 130 * Theme.k }
             Txt { id: bv; anchors { right: parent.right; rightMargin: 6 * Theme.k; verticalCenter: parent.verticalCenter } width: 130 * Theme.k; horizontalAlignment: Text.AlignRight; tone: 1
-                text: Math.abs(bal.b) < 0.005 ? "Centrado" : (bal.b < 0 ? "Izquierda " : "Derecha ") + Math.round(Math.abs(bal.b) * 100) + " %" }
-            Txt { id: bl; anchors { left: bt.right; verticalCenter: parent.verticalCenter } text: "I"; size: Type.caption; tone: 2 }
-            Txt { id: br; anchors { right: bv.left; verticalCenter: parent.verticalCenter } text: "D"; size: Type.caption; tone: 2 }
+                text: Math.abs(bal.b) < 0.005 ? Lang.t("Centrado") : (bal.b < 0 ? Lang.t("Izquierda ") : Lang.t("Derecha ")) + Math.round(Math.abs(bal.b) * 100) + Lang.t(" %") }
+            Txt { id: bl; anchors { left: bt.right; verticalCenter: parent.verticalCenter } text: Lang.en ? "L" : "I"; size: Type.caption; tone: 2 }
+            Txt { id: br; anchors { right: bv.left; verticalCenter: parent.verticalCenter } text: Lang.en ? "R" : "D"; size: Type.caption; tone: 2 }
             Item {
                 id: rail; anchors { left: bl.right; right: br.left; leftMargin: 14 * Theme.k; rightMargin: 14 * Theme.k; verticalCenter: parent.verticalCenter } height: parent.height
                 readonly property real mid: width / 2
@@ -51,27 +51,27 @@ Page {
                     onWheel: e => Audio.setBalance(Audio.balance + (e.angleDelta.y > 0 ? 0.05 : -0.05)) }
             }
         }
-        Level { width: parent.width; height: 76 * Theme.k; label: Audio.hasSource ? "Micrófono" : "Sin micrófono"; enabled: Audio.hasSource; glyph: Audio.micGlyph; off: Audio.micMuted; value: Audio.micVolume; reading: Audio.micMuted ? "silencio" : Math.round(Audio.micVolume * 100) + ""
+        Level { width: parent.width; height: 76 * Theme.k; label: Audio.hasSource ? Lang.t("Micrófono") : Lang.t("Sin micrófono"); enabled: Audio.hasSource; glyph: Audio.micGlyph; off: Audio.micMuted; value: Audio.micVolume; reading: Audio.micMuted ? "silencio" : Math.round(Audio.micVolume * 100) + ""
             onMoved: v => Audio.setMic(v); onGlyphClicked: Audio.toggleMic() }
         Item {
             visible: Audio.hasSource && !Audio.micMuted; width: parent.width; height: 26 * Theme.k
-            Txt { id: hear; x: 6 * Theme.k; anchors.verticalCenter: parent.verticalCenter; text: Audio.micPeak > 0.02 ? "Te oye" : "Habla para probar"; size: Type.caption; tone: 2; width: 130 * Theme.k }
+            Txt { id: hear; x: 6 * Theme.k; anchors.verticalCenter: parent.verticalCenter; text: Audio.micPeak > 0.02 ? Lang.t("Te oye") : Lang.t("Habla para probar"); size: Type.caption; tone: 2; width: 130 * Theme.k }
             Rectangle { anchors { left: hear.right; right: parent.right; rightMargin: 6 * Theme.k; verticalCenter: parent.verticalCenter } height: 4 * Theme.k; radius: 2; color: Theme.wash
                 Rectangle { height: parent.height; radius: 2; color: Theme.accent; width: parent.width * Math.min(1, Audio.micPeak * 1.4); Behavior on width { SmoothedAnimation { velocity: -1; duration: 90 } } } }
         }
     }
-    Group { title: "Salida"; Repeater { model: Audio.sinks; Device { required property var modelData; node: modelData; on: modelData === Audio.sink; onUse: Audio.useSink(modelData) } }
-        Line { visible: Audio.sinks.length === 0; title: "PipeWire no ofrece ninguna salida" } }
-    Group { title: "Entrada"; Repeater { model: Audio.sources; Device { required property var modelData; node: modelData; on: modelData === Audio.source; onUse: Audio.useSource(modelData) } }
-        Line { visible: Audio.sources.length === 0; title: "No hay micrófonos conectados" } }
+    Group { title: Lang.t("Salida"); Repeater { model: Audio.sinks; Device { required property var modelData; node: modelData; on: modelData === Audio.sink; onUse: Audio.useSink(modelData) } }
+        Line { visible: Audio.sinks.length === 0; title: Lang.t("PipeWire no ofrece ninguna salida") } }
+    Group { title: Lang.t("Entrada"); Repeater { model: Audio.sources; Device { required property var modelData; node: modelData; on: modelData === Audio.source; onUse: Audio.useSource(modelData) } }
+        Line { visible: Audio.sources.length === 0; title: Lang.t("No hay micrófonos conectados") } }
     Group {
-        title: "Aplicaciones"
-        Line { visible: Audio.streams.length === 0; title: "Nada suena ahora mismo"; hint: "Cada aplicación tendrá su propio volumen aquí" }
+        title: Lang.t("Aplicaciones")
+        Line { visible: Audio.streams.length === 0; title: Lang.t("Nada suena ahora mismo"); hint: Lang.t("Cada aplicación tendrá su propio volumen aquí") }
         Repeater { model: Audio.streams; Range { required property var modelData; title: modelData.properties?.["application.name"] ?? Audio.nameOf(modelData); hint: modelData.properties?.["media.name"] ?? ""; value: modelData.audio?.volume ?? 0; onMoved: v => modelData.audio.volume = v } }
     }
     Group {
-        title: "Comportamiento"
-        Line { title: "Permitir más del 100 %"; hint: "Amplifica por software hasta 150 %; puede distorsionar"; Switch { checked: Config.audio.boost; onToggled: v => { Config.audio.boost = v; if (!v && Audio.volume > 1) Audio.setVolume(1) } } }
-        Range { title: "Paso de las teclas"; value: Config.audio.step; from: 1; to: 10; step: 0.11; show: v => Math.round(v) + " %"; onMoved: v => Config.audio.step = Math.round(v) }
+        title: Lang.t("Comportamiento")
+        Line { title: Lang.t("Permitir más del 100 %"); hint: Lang.t("Amplifica por software hasta 150 %; puede distorsionar"); Switch { checked: Config.audio.boost; onToggled: v => { Config.audio.boost = v; if (!v && Audio.volume > 1) Audio.setVolume(1) } } }
+        Range { title: Lang.t("Paso de las teclas"); value: Config.audio.step; from: 1; to: 10; step: 0.11; show: v => Math.round(v) + Lang.t(" %"); onMoved: v => Config.audio.step = Math.round(v) }
     }
 }
