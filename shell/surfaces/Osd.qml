@@ -17,7 +17,7 @@ PanelWindow {
     anchors.bottom: true
     margins.bottom: 60 * Theme.k
     exclusionMode: ExclusionMode.Ignore
-    implicitWidth: 340 * Theme.k; implicitHeight: 126 * Theme.k
+    implicitWidth: 400 * Theme.k; implicitHeight: 138 * Theme.k
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "noctra-nivel"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
@@ -34,7 +34,7 @@ PanelWindow {
         id: cap
         property real r: w.up ? 1 : 0
         Behavior on r { NumberAnimation { duration: w.up ? Motion.base : Motion.quick; easing.type: Easing.BezierSpline; easing.bezierCurve: w.up ? Motion.settle : Motion.leave } }
-        width: 260 * Theme.k; height: 44 * Theme.k; anchors.centerIn: parent
+        width: 320 * Theme.k; height: 56 * Theme.k; anchors.centerIn: parent
         opacity: r; scale: 0.94 + 0.06 * r
         transform: Translate { y: (1 - cap.r) * 18 * Theme.k }
         Level { anchors.fill: parent; glyph: w.d.glyph; label: w.d.label; value: w.d.value; max: w.d.max; reading: w.d.reading; off: w.d.off

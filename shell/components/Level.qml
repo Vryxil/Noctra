@@ -15,7 +15,6 @@ Item {
     signal moved(real v)
     signal glyphClicked()
     implicitHeight: Math.round(64 * Theme.k)
-    readonly property bool slim: height < 56 * Theme.k      // the answer to a key, not a control
     readonly property real frac: enabled ? Math.max(0, Math.min(1, (area.pressed ? area.held : value) / max)) : 0
     readonly property real edge: width * frac
     Pane {
@@ -34,9 +33,9 @@ Item {
         component Face: Item {
             property color fg
             width: l.width; height: l.height
-            Glyph { id: gl; name: l.glyph; color: parent.fg; x: l.height * 0.36; anchors.verticalCenter: parent.verticalCenter; size: Math.round((l.slim ? 19 : 24) * Theme.k) }
-            Txt { text: l.label; color: parent.fg; weight: 560; size: l.slim ? Type.body : Type.lead; anchors { left: gl.right; leftMargin: (l.slim ? 10 : 14) * Theme.k; verticalCenter: parent.verticalCenter; right: num.left; rightMargin: 8 } }
-            Txt { id: num; text: l.reading; color: parent.fg; weight: 560; size: l.slim ? Type.body : Type.lead; anchors { right: parent.right; rightMargin: l.height * 0.4; verticalCenter: parent.verticalCenter } }
+            Glyph { id: gl; name: l.glyph; color: parent.fg; x: l.height * 0.36; anchors.verticalCenter: parent.verticalCenter; size: Math.round(24 * Theme.k) }
+            Txt { text: l.label; color: parent.fg; weight: 560; size: Type.lead; anchors { left: gl.right; leftMargin: 14 * Theme.k; verticalCenter: parent.verticalCenter; right: num.left; rightMargin: 8 } }
+            Txt { id: num; text: l.reading; color: parent.fg; weight: 560; size: Type.lead; anchors { right: parent.right; rightMargin: l.height * 0.4; verticalCenter: parent.verticalCenter } }
         }
         Face { fg: l.enabled ? Theme.ink : Theme.inkMute }
         // The same words again in dark ink, revealed only over the lit part.
