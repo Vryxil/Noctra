@@ -21,6 +21,9 @@ Singleton {
     readonly property bool muted: sink?.audio?.muted ?? false
     readonly property real micVolume: source?.audio?.volume ?? 0
     readonly property bool micMuted: source?.audio?.muted ?? false
+    // At zero nothing is heard either, so the icon is the same as when muted.
+    readonly property string glyph: muted || volume < 0.005 ? "mute" : volume < 0.34 ? "speakerLow" : "speaker"
+    readonly property string micGlyph: micMuted || micVolume < 0.005 ? "micOff" : "mic"
     readonly property bool hasSink: !!sink?.audio
     readonly property bool hasSource: !!source?.audio
     property bool _armed: false

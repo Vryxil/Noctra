@@ -142,7 +142,7 @@ PanelWindow {
             Status { visible: Notices.unread > 0 || Notices.dnd; glyph: Notices.dnd ? "bellOff" : "bell"; text: Notices.unread > 0 ? Notices.unread + "" : ""; label: Notices.dnd ? "No molestar" : ""; tint: Notices.dnd ? Theme.inkMute : Theme.accent; onGo: Shell.toggle("notifications") }
             Status { visible: Net.available; glyph: Net.glyph; label: Net.label; onGo: Shell.open("settings", { page: "red" }) }
             Status { visible: Blue.on; glyph: Blue.linked.length ? "headphones" : "bluetooth"; label: Blue.label; onGo: Shell.open("settings", { page: "bluetooth" }) }
-            Status { visible: Audio.hasSink; glyph: Audio.muted ? "mute" : Audio.volume < 0.34 ? "speakerLow" : "speaker"; label: Audio.muted ? "Silencio" : Math.round(Audio.volume * 100) + " %"; onGo: Audio.toggleMute(); onWheel: d => Audio.bump(d) }
+            Status { visible: Audio.hasSink; glyph: Audio.glyph; label: Audio.muted ? "Silencio" : Math.round(Audio.volume * 100) + " %"; onGo: Audio.toggleMute(); onWheel: d => Audio.bump(d) }
             Status { visible: Energy.hasBattery; glyph: Energy.charging ? "bolt" : "leaf"; tint: Energy.level < 0.15 && !Energy.charging ? Theme.crit : Theme.inkSoft; text: Math.round(Energy.level * 100) + " %"; label: Energy.remaining; onGo: Shell.toggle("power") }
         }
     }

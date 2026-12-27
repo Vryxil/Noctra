@@ -93,9 +93,9 @@ FocusScope {
         Column {
             id: levels
             width: parent.width; spacing: 12 * d.k
-            Level { width: parent.width; label: Audio.hasSink ? "Volumen" : "Sin salida de audio"; enabled: Audio.hasSink; glyph: Audio.muted ? "mute" : Audio.volume < 0.4 ? "speakerLow" : "speaker"; off: Audio.muted
+            Level { width: parent.width; label: Audio.hasSink ? "Volumen" : "Sin salida de audio"; enabled: Audio.hasSink; glyph: Audio.glyph; off: Audio.muted
                 value: Audio.volume; max: Audio.ceiling; reading: Audio.muted ? "silencio" : Math.round(Audio.volume * 100) + ""; onMoved: v => Audio.setVolume(v); onGlyphClicked: Audio.toggleMute() }
-            Level { width: parent.width; label: Audio.hasSource ? "Micrófono" : "Sin micrófono"; enabled: Audio.hasSource; glyph: Audio.micMuted ? "micOff" : "mic"; off: Audio.micMuted
+            Level { width: parent.width; label: Audio.hasSource ? "Micrófono" : "Sin micrófono"; enabled: Audio.hasSource; glyph: Audio.micGlyph; off: Audio.micMuted
                 value: Audio.micVolume; reading: Audio.micMuted ? "silencio" : Math.round(Audio.micVolume * 100) + ""; onMoved: v => Audio.setMic(v); onGlyphClicked: Audio.toggleMic() }
             Level { width: parent.width; label: Light.available ? "Brillo" : "Brillo no regulable"; enabled: Light.available; glyph: Config.light.night ? "moon" : "sun"; reading: enabled ? Math.round(Light.value * 100) + "" : ""
                 value: Light.value; onMoved: v => Light.set(Light.main, "brillo", v); onGlyphClicked: Config.light.night = !Config.light.night }

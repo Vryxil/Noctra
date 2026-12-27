@@ -24,7 +24,7 @@ Page {
     }
     Column {
         width: parent.width; spacing: 14 * Theme.k
-        Level { width: parent.width; height: 76 * Theme.k; label: Audio.hasSink ? "Volumen" : "Sin salida de audio"; enabled: Audio.hasSink; glyph: Audio.muted ? "mute" : "speaker"; off: Audio.muted; value: Audio.volume; max: Audio.ceiling; reading: Audio.muted ? "silencio" : Math.round(Audio.volume * 100) + ""
+        Level { width: parent.width; height: 76 * Theme.k; label: Audio.hasSink ? "Volumen" : "Sin salida de audio"; enabled: Audio.hasSink; glyph: Audio.glyph; off: Audio.muted; value: Audio.volume; max: Audio.ceiling; reading: Audio.muted ? "silencio" : Math.round(Audio.volume * 100) + ""
             onMoved: v => Audio.setVolume(v); onGlyphClicked: Audio.toggleMute() }
         // Drawn from the centre: how far, and to which side.
         Item {
@@ -51,7 +51,7 @@ Page {
                     onWheel: e => Audio.setBalance(Audio.balance + (e.angleDelta.y > 0 ? 0.05 : -0.05)) }
             }
         }
-        Level { width: parent.width; height: 76 * Theme.k; label: Audio.hasSource ? "Micrófono" : "Sin micrófono"; enabled: Audio.hasSource; glyph: Audio.micMuted ? "micOff" : "mic"; off: Audio.micMuted; value: Audio.micVolume; reading: Audio.micMuted ? "silencio" : Math.round(Audio.micVolume * 100) + ""
+        Level { width: parent.width; height: 76 * Theme.k; label: Audio.hasSource ? "Micrófono" : "Sin micrófono"; enabled: Audio.hasSource; glyph: Audio.micGlyph; off: Audio.micMuted; value: Audio.micVolume; reading: Audio.micMuted ? "silencio" : Math.round(Audio.micVolume * 100) + ""
             onMoved: v => Audio.setMic(v); onGlyphClicked: Audio.toggleMic() }
         Item {
             visible: Audio.hasSource && !Audio.micMuted; width: parent.width; height: 26 * Theme.k
