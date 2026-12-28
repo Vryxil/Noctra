@@ -25,6 +25,7 @@ Singleton {
     readonly property alias displays: data.displays
     readonly property alias quick: data.quick
     readonly property alias network: data.network
+    readonly property alias bluetooth: data.bluetooth
     readonly property alias launcher: data.launcher
     readonly property alias weather: data.weather
     property bool ready: false
@@ -179,6 +180,7 @@ Singleton {
         property JsonObject input: JsonObject { property var touchpad: ({}) }
         property JsonObject displays: JsonObject { property var monitors: ({}) }
         property JsonObject network: JsonObject { property var dns: ({}) }      // connection uuid, or "*" -> { id, v4, v6 }
+        property JsonObject bluetooth: JsonObject { property bool off: false }   // switched off here: it stays off after a restart
         property JsonObject launcher: JsonObject { property var uses: ({}) }    // desktop id -> times opened
         property JsonObject weather: JsonObject {
             property bool on: true

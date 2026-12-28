@@ -50,7 +50,7 @@ PanelWindow {
         return r.sort((a, b) => (b.dir - a.dir) || by(a, b))
     }
     readonly property var chosen: picked.map(p => raw.find(i => i.path === p)).filter(x => x)
-    readonly property var focus_: chosen.length ? chosen[chosen.length - 1] : null
+    readonly property var focus_: chosen.find(i => i.path === items[cursor]?.path) ?? chosen[chosen.length - 1] ?? null
     readonly property var app: ask?.app ? DesktopEntries.applications.values.length && DesktopEntries.heuristicLookup(ask.app) : null
     readonly property string who: { if (!ask || ask.own) return ""; const s = String(ask.app).split(".").pop(); return app?.name ?? (s ? s[0].toUpperCase() + s.slice(1) : "") }
     readonly property bool ready: !ask ? false : saving ? name.trim() !== "" && !name.includes("/") && writable && path !== "" : wantsDir ? path !== "" || chosen.some(i => i.dir) : chosen.some(i => !i.dir)
@@ -129,7 +129,7 @@ PanelWindow {
         const it = items[i]
         if (!it) return
         cursor = i
-        if (ask.multiple && e && (e.modifiers & Qt.ShiftModifier) && anchor >= 0) { const [a, b] = [Math.min(anchor, i), Math.max(anchor, i)]; picked = items.slice(a, b + 1).filter(x => !x.dir).map(x => x.path) }
+        if (ask.multiple && e && (e.modifiers & Qt.ShiftModifier) && anchor >= 0) { const [a, b] = [Math.min(anchor, i), Math.max(anchor, i)]; picked = items.slice(a, b + 1).filter(x => x.dir === wantsDir).map(x => x.path) }
         else if (ask.multiple && e && (e.modifiers & Qt.ControlModifier)) { picked = picked.includes(it.path) ? picked.filter(p => p !== it.path) : [...picked, it.path]; anchor = i }
         else { picked = [it.path]; anchor = i }
         if (saving && !it.dir) { name = it.name; clash = false }
@@ -180,10 +180,13 @@ PanelWindow {
                 // accept twice and walk over the warning about replacing a file.
                 if (nm.activeFocus || find.input.activeFocus || fresh.input.activeFocus) return
                 const cols = Config.files.view === "lista" ? 1 : Math.max(1, Math.floor(grid.width / grid.cellWidth)), step = { [Qt.Key_Left]: -1, [Qt.Key_Right]: 1, [Qt.Key_Up]: -cols, [Qt.Key_Down]: cols }[e.key]
-                if (step && !e.modifiers) { const i = Math.max(0, Math.min(w.items.length - 1, w.cursor < 0 ? 0 : w.cursor + step)); w.pick(i); grid.positionViewAtIndex(i, GridView.Contain); list.positionViewAtIndex(i, ListView.Contain) }
-                else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) w.cursor >= 0 && w.items[w.cursor]?.dir && !w.wantsDir ? w.act(w.cursor) : w.accept()
+                const held = e.modifiers & (Qt.ShiftModifier | Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier), many = !!w.ask?.multiple
+                // As with the pointer: Shift stretches the choice, Ctrl walks without touching it and Space marks.
+                if (step && w.items.length && (!held || many && (held === Qt.ShiftModifier || held === Qt.ControlModifier))) { const i = Math.max(0, Math.min(w.items.length - 1, w.cursor < 0 ? 0 : w.cursor + step)); if (held === Qt.ControlModifier) w.cursor = i; else w.pick(i, e); grid.positionViewAtIndex(i, GridView.Contain); list.positionViewAtIndex(i, ListView.Contain) }
+                else if (e.key === Qt.Key_Space && many && w.cursor >= 0 && (!held || held === Qt.ControlModifier)) { if (w.items[w.cursor]?.dir === w.wantsDir) w.pick(w.cursor, { modifiers: Qt.ControlModifier }) }
+                else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) w.cursor >= 0 && w.items[w.cursor]?.dir && !w.ready && !w.wantsDir ? w.act(w.cursor) : w.accept()
                 else if (e.key === Qt.Key_Backspace) w.up()
-                else if (e.key === Qt.Key_A && (e.modifiers & Qt.ControlModifier) && w.ask?.multiple) w.picked = w.items.filter(i => !i.dir).map(i => i.path)
+                else if (e.key === Qt.Key_A && (e.modifiers & Qt.ControlModifier) && w.ask?.multiple) w.picked = w.items.filter(i => i.dir === w.wantsDir).map(i => i.path)
                 else if (e.key === Qt.Key_H && (e.modifiers & Qt.ControlModifier)) { Config.files.hidden = !Config.files.hidden; w.reload() }
                 else if (e.key === Qt.Key_L && (e.modifiers & Qt.ControlModifier)) { find.text = w.path + "/"; find.input.forceActiveFocus() }
                 else if (e.text && e.text >= " " && !(e.modifiers & (Qt.ControlModifier | Qt.AltModifier))) { find.text = e.text; find.input.forceActiveFocus(); find.input.cursorPosition = 1; w.typed(e.text) }
@@ -269,7 +272,7 @@ PanelWindow {
                             readonly property bool on: w.picked.includes(modelData.path)
                             readonly property bool off: w.saving && !modelData.dir && !on
                             width: grid.cellWidth; height: grid.cellHeight; opacity: off ? 0.6 : 1
-                            Rectangle { anchors { fill: parent; margins: 4 * w.k } radius: Theme.r * 0.8; color: cell.on ? Theme.alpha(Theme.accent, 0.24) : gh.containsMouse || cell.index === w.cursor ? Theme.wash : "transparent"; Behavior on color { ColorAnimation { duration: Motion.quick } } }
+                            Rectangle { anchors { fill: parent; margins: 4 * w.k } radius: Theme.r * 0.8; color: cell.on ? Theme.alpha(Theme.accent, w.picked.length > 1 && cell.index === w.cursor ? 0.4 : 0.24) : gh.containsMouse || cell.index === w.cursor ? Theme.wash : "transparent"; Behavior on color { ColorAnimation { duration: Motion.quick } } }
                             Item { id: face; width: parent.width - 28 * w.k; height: 92 * w.k; x: 14 * w.k; y: 14 * w.k; scale: gh.pressed ? 0.96 : 1; Behavior on scale { NumberAnimation { duration: Motion.quick } }
                                 Folder { visible: cell.modelData.dir; size: 78 * w.k; anchors.centerIn: parent }
                                 Photo { visible: !!(cell.modelData.image || cell.modelData.thumb); anchors.fill: parent; radius: Theme.rSmall; source: visible ? Paths.url(cell.modelData.thumb ?? cell.modelData.path) : ""; decode: 300 }
@@ -288,7 +291,7 @@ PanelWindow {
                             required property int index
                             readonly property bool on: w.picked.includes(modelData.path)
                             width: list.width; height: 46 * w.k; opacity: w.saving && !modelData.dir && !on ? 0.6 : 1
-                            Rectangle { anchors.fill: parent; radius: Theme.rSmall; color: row.on ? Theme.alpha(Theme.accent, 0.24) : lh.containsMouse || row.index === w.cursor ? Theme.wash : "transparent" }
+                            Rectangle { anchors.fill: parent; radius: Theme.rSmall; color: row.on ? Theme.alpha(Theme.accent, w.picked.length > 1 && row.index === w.cursor ? 0.4 : 0.24) : lh.containsMouse || row.index === w.cursor ? Theme.wash : "transparent" }
                             Folder { visible: row.modelData.dir; size: 28 * w.k; x: 12 * w.k; anchors.verticalCenter: parent.verticalCenter }
                             AppIcon { visible: !row.modelData.dir; size: 28 * w.k; x: 12 * w.k; anchors.verticalCenter: parent.verticalCenter; entry: ({ name: row.modelData.name }); name: Quickshell.iconPath(row.modelData.icon ?? "", true) ? row.modelData.icon : row.modelData.generic ?? "" }
                             Txt { x: 54 * w.k; width: parent.width - 260 * w.k; anchors.verticalCenter: parent.verticalCenter; text: row.modelData.name; elide: Text.ElideMiddle; weight: row.on ? 560 : 460; tone: row.on || row.modelData.dir ? 0 : 1 }
@@ -361,7 +364,7 @@ PanelWindow {
                     anchors.bottom: parent.bottom; width: parent.width; height: Theme.control
                     Txt { anchors.verticalCenter: parent.verticalCenter; width: parent.width - acts.width - 20 * w.k; tone: w.trouble || w.clash ? 0 : 2; color: w.trouble || w.clash ? Theme.crit : Theme.inkMute
                         text: w.trouble ? w.trouble[0].toUpperCase() + w.trouble.slice(1) : w.clash ? Lang.t("Ya hay un archivo con ese nombre.") : w.saving && w.path && !w.writable ? Lang.t("No tienes permiso para guardar aquí.") : w.saving && !w.path ? Lang.t("Elige dónde guardarlo.") : w.saving ? Lang.t("En ") + Paths.pretty(w.path)
-                            : w.chosen.length > 1 ? w.chosen.length + Lang.t(" archivos, ") + w.weigh(w.chosen.reduce((s, i) => s + (i.size ?? 0), 0)) : w.wantsDir ? Paths.pretty(w.chosen.find(i => i.dir)?.path ?? w.path) : w.ask?.multiple ? Lang.t("Ctrl o Mayús para elegir varios") : "" }
+                            : w.chosen.length > 1 ? w.chosen.length + Lang.t(" archivos, ") + w.weigh(w.chosen.reduce((s, i) => s + (i.size ?? 0), 0)) : w.wantsDir ? Paths.pretty(w.chosen.find(i => i.dir)?.path ?? w.path) : w.ask?.multiple ? Lang.t("Varios: Mayús + clic o flechas; Ctrl + flechas y Espacio para saltar") : "" }
                     Row {
                         id: acts
                         anchors.right: parent.right; spacing: 8 * w.k

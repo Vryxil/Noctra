@@ -28,7 +28,7 @@ Singleton {
     property var request: null            // { kind, name, code, entered }
 
     function set(v) {
-        trouble = ""
+        trouble = ""; waking = false; Config.bluetooth.off = !v
         if (!v) { turning = false; if (adapter) adapter.enabled = false; return }
         if (present && !held) { adapter.enabled = true; return }
         turning = true; late.restart(); lift.running = true
@@ -37,9 +37,15 @@ Singleton {
     function _finish() { if (turning && present && !held) { turning = false; late.stop(); if (!adapter.enabled) adapter.enabled = true } }
     function look() { if (!locks.running) locks.running = true }
     onHeldChanged: { look(); Qt.callLater(_finish) }
-    onPresentChanged: { look(); Qt.callLater(_finish) }
+    onPresentChanged: { look(); wake(); Qt.callLater(_finish) }
     onOnChanged: if (on) { turning = false; trouble = ""; late.stop() }
-    Component.onCompleted: look()
+    Component.onCompleted: { look(); wake() }
+    // BlueZ switches every adapter on as it finds it, at boot and when one comes back,
+    // and may do it a moment after showing it. If it was left off, off it goes again.
+    property bool waking: false
+    function wake() { if (present) { waking = true; awake.restart() } }
+    Timer { id: awake; interval: 15000; onTriggered: root.waking = false }
+    Timer { running: root.waking && root.on && Config.ready && Config.bluetooth.off; interval: 500; repeat: true; triggeredOnStart: true; onTriggered: root.adapter.enabled = false }
     // A switch moved by hand is not always announced: look again when it could matter.
     Connections { target: Shell; function onActiveChanged() { if (Shell.active !== "" && (root.held || root.softLock || root.hardLock)) root.look() } }
     Timer { id: late; interval: 6000; onTriggered: { root.turning = false; root.trouble = root.present ? Lang.t("El adaptador no ha querido encenderse") : Lang.t("El adaptador no ha vuelto a aparecer"); root.look() } }

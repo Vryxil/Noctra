@@ -10,7 +10,13 @@ Singleton {
     id: root
     property var history: []              // newest first; plain objects
     property var toasts: []               // subset currently floating
-    property int unread: 0
+    // Unread is what is still in the history and nobody has looked at: a notice that
+    // goes away, whoever takes it, stops counting by itself.
+    property var _fresh: []               // entry ids
+    readonly property var pending: history.filter(h => _fresh.includes(h.id))
+    readonly property int unread: pending.length
+    function seen() { if (_fresh.length) _fresh = [] }
+    function _read(id) { if (_fresh.includes(id)) _fresh = _fresh.filter(x => x !== id) }
     property var _live: ({})              // entry id -> Notification
     property int _seq: 0
     readonly property bool dnd: Config.notifications.dnd || Config.notifications.dndUntil > Clock.now.getTime()
@@ -19,16 +25,16 @@ Singleton {
     // Nothing interrupts a full screen or a locked one. What arrived meanwhile
     // is told once, in a single notice, on the way out.
     readonly property bool hushed: Shell.locked || (Config.notifications.quietFull && Shell.filled)
-    property var missed: []               // application names, one per notice
+    property var missed: []               // { id, app }, one per notice
     property bool _wasLocked: false
     onHushedChanged: { if (hushed) { after.stop(); toasts = toasts.filter(t => t.urgency === 2) } else after.restart(); if (Shell.locked) _wasLocked = true }
     Connections { target: Shell; function onLockedChanged() { if (Shell.locked) root._wasLocked = true } }
     Timer {
         id: after; interval: 900          // passing through is not leaving
         onTriggered: {
-            const m = root.missed, locked = root._wasLocked
+            const m = root.missed.filter(x => root._fresh.includes(x.id) && root.history.some(h => h.id === x.id)).map(x => x.app), locked = root._wasLocked
             root.missed = []; root._wasLocked = false
-            if (!m.length || root.dnd || root.unread === 0) return
+            if (!m.length || root.dnd) return
             const per = {}
             for (const a of m) per[a] = (per[a] ?? 0) + 1
             root.post({ summary: m.length === 1 ? Lang.t("Tienes un aviso sin ver") : Lang.t("Tienes ") + m.length + Lang.t(" avisos sin ver"), glyph: "bell", transient: true, silent: locked, timeout: 9000,
@@ -47,7 +53,9 @@ Singleton {
         actionIconsSupported: false
         imageSupported: true
         inlineReplySupported: true
-        extraHints: ["x-canonical-private-synchronous"]
+        // "sound": the server is the one that sounds. Programs that ask, Telegram among
+        // them, then keep quiet, or send suppress-sound when theirs is off.
+        extraHints: ["x-canonical-private-synchronous", "sound"]
         onNotification: n => {
             n.tracked = true
             root._receive(n)
@@ -83,7 +91,8 @@ Singleton {
             reply: n.hasInlineReply, replyHint: n.inlineReplyPlaceholder || Lang.t("Responder"), timeout: n.expireTimeout, silent: n.hints?.["suppress-sound"] === true
         }
         _live[id] = n
-        n.closed.connect(() => { delete root._live[id]; root._drop(id); root._strip(id) })
+        // Taken back by its own program: the message was read there.
+        n.closed.connect(why => { delete root._live[id]; if (why === NotificationCloseReason.CloseRequested) root._read(id); root._drop(id); root._strip(id) })
         _add(e)
     }
     // Shell-made notices share the same path as everybody else's.
@@ -102,8 +111,8 @@ Singleton {
         const loud = !dnd || e.urgency === 2
         const held = hushed && e.urgency !== 2
         if (Shell.active !== "notifications") {
-            if (e.counts !== false) unread++
-            if (held && !e.transient && !e.file) missed = [...missed, e.app]
+            if (e.counts !== false) _fresh = [e.id, ..._fresh.filter(x => x !== e.id && history.some(h => h.id === x))]
+            if (held && !e.transient && !e.file) missed = [...missed.filter(x => x.id !== e.id), { id: e.id, app: e.app }]
             if (loud && !held) toasts = [e, ...toasts.filter(t => t.id !== e.id)].slice(0, toastMax)
         }
         if (loud && !e.silent && !held && !Shell.locked) Sounds.play(e.category)
@@ -131,7 +140,7 @@ Singleton {
     }
     function lapse(id) { _drop(id); const h = history.find(x => x.id === id); if (h?.transient) { _live[id]?.expire(); history = history.filter(x => x.id !== id) } }
     function dismiss(id) { _drop(id); const n = _live[id]; delete _live[id]; history = history.filter(h => h.id !== id); n?.dismiss(); store.restart() }
-    function clear() { const l = _live; _live = {}; toasts = []; history = []; unread = 0; for (const k in l) l[k].dismiss(); store.restart() }
+    function clear() { const l = _live; _live = {}; toasts = []; history = []; _fresh = []; for (const k in l) l[k].dismiss(); store.restart() }
     function clearApp(app) { for (const h of history.filter(h => h.app === app)) dismiss(h.id) }
     function invoke(id, action) {
         const n = _live[id], h = history.find(x => x.id === id)

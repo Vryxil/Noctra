@@ -22,8 +22,8 @@ FocusScope {
     }
     readonly property var apps: { const o = {}; for (const h of list) (o[h.app] = o[h.app] ?? { app: h.app, icon: h.icon, n: 0 }).n++; return Object.values(o) }
     readonly property var num: [Lang.t("Ningún"), Lang.t("Un"), Lang.t("Dos"), Lang.t("Tres"), Lang.t("Cuatro"), Lang.t("Cinco"), Lang.t("Seis"), Lang.t("Siete"), Lang.t("Ocho"), Lang.t("Nueve"), Lang.t("Diez")]
-    Component.onCompleted: Notices.unread = 0
-    Connections { target: Notices; function onUnreadChanged() { if (Shell.active === "notifications") Notices.unread = 0 } }
+    Component.onCompleted: Notices.seen()
+    Connections { target: Notices; function onUnreadChanged() { if (Shell.active === "notifications") Notices.seen() } }
     Keys.onDeletePressed: Notices.clear()
 
     // --- the sentence ------------------------------------------------------------------------------
