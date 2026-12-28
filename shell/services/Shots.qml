@@ -52,6 +52,7 @@ Singleton {
         if (open) cancel()
         _freeze(Quickshell.screens.map(s => s.name), () => { mode = "sector"; _give = then; open = true }, then)
     }
+    Connections { target: Shell; function onLockedChanged() { if (Shell.locked && root.open) root.cancel() } }      // what was frozen would be old by then
     function cancel() { const g = _give; _give = null; open = false; _toss(); g?.() }
     function turn(d) { if (lent) return; const i = modes.findIndex(m => m.id === mode); setMode(modes[(i + d + modes.length) % modes.length].id) }
     function setMode(m) { if (!lent && modes.some(x => x.id === m)) { mode = m; Config.capture.mode = m } }
@@ -108,6 +109,7 @@ Singleton {
         id: grab
         property var names: []
         command: ["sh", "-c", `umask 077; d=$1; n=$2; c=$3; h=$4; shift 4; mkdir -p "$d"
+[ "$n" = 1 ] && rm -f -- "$d"/*.ppm      # left by a shell that ended half way
 command -v grim >/dev/null || { echo falta; exit; }
 p=; for o; do grim $c -t ppm -o "$o" "$d/$n-$o.ppm" & p="$p $!"; done
 if [ "$h" = 1 ]; then for q in clients monitors "getoption decoration:rounding" "getoption decoration:rounding_power"; do hyprctl -j $q | tr -d '\\n'; echo; done; fi

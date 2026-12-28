@@ -31,7 +31,12 @@ FocusScope {
     }
     MouseArea { anchors.fill: parent; hoverEnabled: false; onClicked: { v.forceActiveFocus(); v.door.awake = true } }
 
-    Photo { anchors.fill: parent; radius: 0; source: Paths.url(Walls.pathFor(v.screen?.name ?? "")); zoom: 1.06 - 0.06 * v.r + 0.05 * v.o; decode: 0 }
+    Photo {
+        readonly property string path: Walls.pathFor(v.screen?.name ?? "")
+        anchors.fill: parent; radius: 0; zoom: 1.06 - 0.06 * v.r + 0.05 * v.o
+        source: width > 0 ? Paths.url(path) : ""                  // before it has a size, its screen is not known either
+        decode: Walls.widthFor(path, 1.11)
+    }
     ShaderEffect {
         anchors.fill: parent; opacity: v.o * 0.92
         property real presence: 0.40; property real cover: 0.96; property real glow: Theme.dark ? 1 : 0.3

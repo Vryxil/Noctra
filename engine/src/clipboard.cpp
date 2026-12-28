@@ -214,6 +214,18 @@ void Clipboard::prune() {
             m_items.removeAt(i);
         } else ++i;
     }
+    if (m_persist) return;
+    // Pictures live in memory, in a folder that sockets and captures need too: they
+    // may take a quarter of it, and beyond that the oldest leave. The last one stays.
+    const qint64 room = QStorageInfo(dir()).bytesTotal() / 4;
+    qint64 used = 0;
+    for (int i = 0; room > 0 && i < m_items.size();) {
+        const Entry &e = m_items[i];
+        if (e.file.isEmpty() || e.pinned || (used += e.bytes) <= room || used == e.bytes) { ++i; continue; }
+        used -= e.bytes;
+        QFile::remove(e.file);
+        m_items.removeAt(i);
+    }
 }
 
 void Clipboard::changed() { m_notify.start(); }

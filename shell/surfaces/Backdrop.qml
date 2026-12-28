@@ -72,13 +72,20 @@ PanelWindow {
         transform: [ Scale { origin.x: w.width / 2; origin.y: w.height / 2; xScale: 1 + 2 * land.spare; yScale: xScale }, Translate { x: -w.place * land.spare * w.width } ]
         Picture { id: a; z: w.flip ? 0 : 1 }
         Picture { id: b; z: w.flip ? 1 : 0 }
-        ShaderEffectSource { id: sa; sourceItem: w.rear; live: false; hideSource: false; visible: false; width: 1; height: 1 }
-        ShaderEffectSource { id: sb; sourceItem: w.front; live: false; hideSource: false; visible: false; width: 1; height: 1 }
+        // While one becomes the other only the effect is seen: where the old picture leaves
+        // a gap, the new one would show through before its time.
+        component Still: ShaderEffectSource {
+            readonly property real px: (w.devicePixelRatio || 1) * (1 + 2 * land.spare)      // as sharp as the picture itself
+            live: false; hideSource: fx.visible; visible: false; width: 1; height: 1
+            textureSize: Qt.size(Math.round(w.width * px), Math.round(w.height * px))
+        }
+        Still { id: sa; sourceItem: w.rear }
+        Still { id: sb; sourceItem: w.front }
         ShaderEffect {
             id: fx
             z: 2
             anchors.fill: parent
-            visible: run.running
+            visible: run.running || hurry.running
             property real t: 0
             property real aspect: width / height
             property int mode: 0
@@ -86,8 +93,11 @@ PanelWindow {
             property var from: sa
             property var to: sb
             fragmentShader: "../shaders/wall.frag.qsb"
-            NumberAnimation { id: run; target: fx; property: "t"; from: 0; to: 1; duration: Motion.k * (fx.mode === 0 ? 2600 : fx.mode === 1 ? 1900 : 1500); easing.type: Easing.BezierSpline; easing.bezierCurve: [0.30, 0.0, 0.20, 1.0, 1, 1]
-                onFinished: { w.rear.path = "" } }
+            // The light is eased here; the other two ease themselves, and twice would be a jolt and a wait.
+            NumberAnimation { id: run; target: fx; property: "t"; from: 0; to: 1; duration: Motion.k * (fx.mode === 0 ? 2600 : fx.mode === 1 ? 1900 : 1500); easing.type: fx.mode === 0 ? Easing.BezierSpline : Easing.Linear; easing.bezierCurve: [0.30, 0.0, 0.20, 1.0, 1, 1]
+                onFinished: w._landed() }
+            // Another one was chosen on the way: this one arrives quickly and makes room.
+            NumberAnimation { id: hurry; target: fx; property: "t"; to: 1; easing.type: Easing.OutQuad; onFinished: w._landed() }
         }
     }
     onWantedChanged: load()
@@ -106,11 +116,15 @@ PanelWindow {
     function _maybe() {
         if (rear.path !== shown || !rear.ready) return
         if (Shell.active !== "" && !Motion.still) return      // it is worth seeing: wait for the desktop
+        if (hurry.running) return
+        if (run.running) { run.stop(); hurry.duration = Motion.slow * (1 - fx.t); hurry.start(); return }
         flip = !flip
         if (Motion.still) { rear.path = ""; return }
         const m = Config.wallpaper.transition
-        fx.mode = m === "profundidad" ? 1 : m === "disolver" ? 2 : m === "azar" ? Math.floor(Math.random() * 3) : 0
+        fx.mode = m === "profundidad" ? 1 : m === "disolver" ? 2 : m === "azar" ? Walls.chance : 0
         sa.scheduleUpdate(); sb.scheduleUpdate()
         run.restart()
     }
+    // The picture left behind is let go, unless its place is taken by the next one.
+    function _landed() { if (rear.path !== shown) rear.path = ""; else _maybe() }
 }

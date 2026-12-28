@@ -19,10 +19,18 @@ Singleton {
     property bool busy: false             // palette being generated
     property string error: ""
     property point focus: Qt.point(0.5, 0.5)
+    property int chance: 0                // transition drawn by lot: the same one on every screen
     readonly property string current: Config.wallpaper.current || Paths.wallpapers + "/penumbra.jpg"
     signal applied(string path)
 
     function pathFor(screen) { return Config.wallpaper.perMonitor[screen]?.path || current }
+    // How wide a picture has to be read to cover, seen that close, every screen that
+    // shows it: one size for all, so it is read once. 0 is whole: up to 5K that is
+    // quicker than fitting it, and what is not in the library has no known size.
+    function widthFor(path, near) {
+        const i = all.find(i => i.path === path)
+        return i && i.w * i.h > 16e6 ? Math.min(i.w, Math.ceil(Math.max(0, ...Quickshell.screens.filter(s => pathFor(s.name) === path).map(s => near * s.devicePixelRatio * Math.max(s.width, s.height * i.w / i.h))))) : 0
+    }
     function fitFor(screen) { return Config.wallpaper.perMonitor[screen]?.fit || Config.wallpaper.fit }
     function offsetFor(screen) { const m = Config.wallpaper.perMonitor[screen]; return Qt.point(m?.x ?? 0.5, m?.y ?? 0.5) }
     function patch(screen, o) {
@@ -35,6 +43,7 @@ Singleton {
     // screen "" applies everywhere and clears per-monitor images.
     function apply(path, screen) {
         if (!path) return
+        chance = Math.floor(Math.random() * 3)
         Live.left(screen)
         if (screen) {
             patch(screen, { path: path })
