@@ -83,10 +83,15 @@ FocusScope {
             }
             return { at: o, h: Math.max(...y, 0) }
         }
+        // Making a card costs more than showing it. Those in sight and the next ones come
+        // first; the others follow a few at a time once everyone has arrived.
+        readonly property int near: { const end = contentY + 1.6 * height; let n = 0; p.found.forEach((i, at) => { if (plan.at[i.id]?.y < end) n = at + 1 }); return n }
+        property int made: 0
+        Timer { interval: wall.made ? 16 : 1000; repeat: true; running: wall.made < p.found.length; onTriggered: wall.made = Math.max(wall.made, wall.near) + 3 }
         function reveal(id) { const a = plan.at[id]; if (!a) return; if (a.y < contentY) glide.to = Math.max(0, a.y - 20 * p.k); else if (a.y + a.h > contentY + height - 40 * p.k) glide.to = a.y + a.h - height + 60 * p.k; else return; glide.restart() }
         NumberAnimation on contentY { id: glide; running: false; duration: Motion.base; easing.type: Easing.OutCubic }
         Repeater {
-            model: ScriptModel { values: p.found.map(i => i.id) }
+            model: ScriptModel { values: p.found.slice(0, Math.max(wall.near, wall.made)).map(i => i.id) }
             Float {
                 id: card
                 required property string modelData

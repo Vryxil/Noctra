@@ -15,7 +15,12 @@ Item {
     property color lit: Theme.dark ? Theme.mix(Theme.accent, Theme.third, 0.18) : Theme.mix(Theme.accent, Theme.abyss, 0.62)
     property color deep: Theme.dark ? Theme.mix(Theme.accentDeep, Theme.abyss, 0.45) : Theme.mix(Theme.accent, Theme.abyss, 0.3)
     property color air: Theme.accentSoft
-    FrameAnimation { running: o.live && o.visible && !Motion.still && Theme.deep; onTriggered: o.t += Math.min(frameTime, 0.05) * o.speed }
+    // Calm, a frame differs from the last by a hundredth of a shade, and drawing it
+    // costs the whole screen: sixteen a second look the same as all of them.
+    readonly property bool awake: live && visible && !Motion.still && Theme.deep
+    readonly property bool calm: unrest * speed < 0.1
+    FrameAnimation { running: o.awake && !o.calm; onTriggered: o.t += Math.min(frameTime, 0.05) * o.speed }
+    Timer { running: o.awake && o.calm; interval: 60; repeat: true; onTriggered: o.t += 0.06 * o.speed }
     ShaderEffect {
         anchors.centerIn: parent
         width: o.width * 1.42; height: width

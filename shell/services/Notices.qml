@@ -97,8 +97,8 @@ Singleton {
         return id
     }
     function _add(e) {
-        if (Config.notifications.muted.includes(e.app)) { if (!e.transient) { history = [e, ...history.filter(h => h.id !== e.id)]; store.restart() } return }
-        history = [e, ...history.filter(h => h.id !== e.id)].slice(0, Config.notifications.max)
+        if (Config.notifications.muted.includes(e.app)) { if (e.transient) _free(e.id); else { _keep(e); store.restart() } return }
+        _keep(e)
         const loud = !dnd || e.urgency === 2
         const held = hushed && e.urgency !== 2
         if (Shell.active !== "notifications") {
@@ -109,6 +109,14 @@ Singleton {
         if (loud && !e.silent && !held && !Shell.locked) Sounds.play(e.category)
         store.restart()
     }
+    // What no longer fits is let go in the server too; otherwise it would hold on to
+    // it, picture included, until the program that sent it is closed.
+    function _keep(e) {
+        const all = [e, ...history.filter(h => h.id !== e.id)], max = Config.notifications.max
+        history = all.slice(0, max)
+        for (const h of all.slice(max)) _free(h.id)
+    }
+    function _free(id) { const n = _live[id]; delete _live[id]; if (n) Qt.callLater(() => n?.expire()) }
     function _drop(id) { if (toasts.some(t => t.id === id)) toasts = toasts.filter(t => t.id !== id) }
     // Once the sender is gone its actions can no longer be invoked.
     function _strip(id) {

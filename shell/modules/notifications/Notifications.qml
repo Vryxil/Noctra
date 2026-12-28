@@ -87,6 +87,12 @@ FocusScope {
                 readonly property var q: p.groups.find(x => x.app === modelData) ?? ({ items: [], app: modelData })
                 property bool wide: p.only === modelData
                 readonly property bool piled: q.items.length > 1 && !wide
+                // A folded pile shows three. Those a screen can hold are made once everyone has
+                // arrived, ready to spread; the rest, while it spreads.
+                readonly property int ample: 14
+                property int made: wide ? ample : 3
+                onWideChanged: if (wide) made = Math.max(made, ample)
+                Timer { interval: g.piled && g.made <= 3 ? 1000 : 16; repeat: true; running: g.made < (g.piled ? Math.min(g.ample, g.q.items.length) : g.q.items.length); onTriggered: g.made += 4 }
                 order: 2 + index; depth: 0.35; width: pile.width
                 height: gt.height + (piled ? (cards.rev, cards.itemAt(0)?.implicitHeight ?? 0) + Math.min(2, q.items.length - 1) * 14 * p.k : cards.sum)
                 Behavior on height { NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.settle } }
@@ -97,22 +103,31 @@ FocusScope {
                         Button { glyph: "trash"; kind: "plain"; size: 36 * p.k; onClicked: Notices.clearApp(g.modelData) } } }
                 Repeater {
                     id: cards
-                    model: ScriptModel { values: g.q.items.map(i => i.id) }
+                    model: ScriptModel { values: g.q.items.slice(0, g.made).map(i => i.id) }
                     property int rev: 0
-                    onItemAdded: rev++
-                    onItemRemoved: rev++
-                    property real sum: { rev; let s = 0; for (let i = 0; i < count; i++) s += (itemAt(i)?.implicitHeight ?? 0) + (i < count - 1 ? 12 * p.k : 0); return s }
+                    // Each card hangs from the one above, and is told which one that is once the row is in order.
+                    function link() {
+                        for (let i = 0; i < count; i++) { const it = itemAt(i), up = i ? itemAt(i - 1) : null; if (it && (up || !i)) it.before = up }
+                        rev++
+                    }
+                    onItemAdded: link()
+                    onItemRemoved: link()
+                    readonly property Item last: { rev; return itemAt(count - 1) }
+                    readonly property real sum: last ? last.rest + last.implicitHeight - gt.height + (g.q.items.length - count) * (last.implicitHeight + 12 * p.k) : 0
                     NoticeCard {
                         id: nc
                         required property string modelData
                         required property int index
+                        property Item before: index > 0 ? cards.itemAt(index - 1) : null
+                        onIndexChanged: Qt.callLater(cards.link)
+                        readonly property real rest: before ? before.rest + before.implicitHeight + 12 * p.k : gt.height
                         e: g.q.items.find(i => i.id === modelData) ?? e
                         width: pile.width; height: g.piled && index > 0 ? cards.itemAt(0)?.implicitHeight ?? implicitHeight : implicitHeight
                         compact: g.piled && index > 0; named: g.q.items.length === 1
                         enabled: !compact; piled: g.piled; onSpread: g.wide = true
                         z: -index
                         visible: !g.piled || index < 3
-                        y: { cards.rev; if (g.piled) return gt.height + index * 14 * p.k; let s = gt.height; for (let i = 0; i < index; i++) s += (cards.itemAt(i)?.implicitHeight ?? 0) + 12 * p.k; return s }
+                        y: g.piled ? gt.height + index * 14 * p.k : rest
                         scale: g.piled ? 1 - Math.min(index, 3) * 0.045 : 1
                         Behavior on y { NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.settle } }
                         Behavior on scale { NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.settle } }

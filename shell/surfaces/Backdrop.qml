@@ -22,7 +22,8 @@ PanelWindow {
     // done here, at the start, whoever asks to share the screen does not wait for it.
     ScreencopyView {}
 
-    readonly property string wanted: Walls.pathFor(modelData.name)
+    // Not before the preferences are read: the stock picture would come first, and then the change.
+    readonly property string wanted: Config.ready ? Walls.pathFor(modelData.name) : ""
     readonly property string fit: Walls.fitFor(modelData.name)
     readonly property point offset: Walls.offsetFor(modelData.name)
     property bool flip: false
