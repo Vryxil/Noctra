@@ -34,13 +34,27 @@ PanelWindow {
     component Picture: Item {
         id: pic
         property string path
-        readonly property bool ready: img.status === Image.Ready
+        readonly property bool ready: img.status === Image.Ready && settled
         readonly property bool failed: img.status === Image.Error
+        // Read by its height, a picture narrower than the screen comes short of width and
+        // would be stretched: it is read that much taller. Set before the path, so it is read once.
+        property real reach: 1
+        property bool settled: false
+        function show(to) { if (path === to) return; settled = false; const i = Walls.all.find(i => i.path === to); reach = i && i.h > 0 ? Math.max(1, w.width / Math.max(1, w.height) * i.h / i.w) : 1; path = to }
         anchors.fill: parent
         clip: true
         Image {
             id: img
+            visible: pic.ready
             readonly property bool cover: w.fit === "cubrir"
+            // Its shape was not known, or it is kept lying on its side: ask again, by as much
+            // as it fell short. A picture that came whole has nothing more to give.
+            function scant() {
+                return cover && status === Image.Ready && implicitWidth < w.width * (w.devicePixelRatio || 1) * 1.1
+                    && (implicitHeight === sourceSize.height || implicitWidth === sourceSize.height)
+            }
+            onStatusChanged: if (status === Image.Ready) { if (scant()) Qt.callLater(again); else pic.settled = true }
+            function again() { if (scant()) pic.reach *= w.width * (w.devicePixelRatio || 1) * 1.12 / implicitWidth; else pic.settled = status === Image.Ready }
             readonly property real ar: implicitHeight > 0 ? implicitWidth / implicitHeight : 1.78
             readonly property bool wide: ar > w.width / Math.max(1, w.height)
             width: cover ? (wide ? w.height * ar : w.width) : w.width
@@ -50,7 +64,7 @@ PanelWindow {
             asynchronous: true; cache: false; autoTransform: true; mipmap: w.fit !== "cubrir"
             fillMode: w.fit === "ajustar" ? Image.PreserveAspectFit : w.fit === "centrar" ? Image.Pad : w.fit === "mosaico" ? Image.Tile : Image.Stretch
             // Decode at the size it will be seen, not at the file's size.
-            sourceSize: w.fit === "cubrir" || w.fit === "ajustar" ? Qt.size(0, Math.ceil(w.height * (w.devicePixelRatio || 1) * 1.12)) : undefined
+            sourceSize: w.fit === "cubrir" || w.fit === "ajustar" ? Qt.size(0, Math.ceil(w.height * (w.devicePixelRatio || 1) * 1.12 * (cover ? pic.reach : 1))) : undefined
         }
     }
     // --- depth between workspaces -------------------------------------------------
@@ -104,9 +118,9 @@ PanelWindow {
     Component.onCompleted: { _settle(); load() }
     function load() {
         if (!wanted || wanted === shown) return
-        if (!shown) { shown = wanted; front.path = wanted; return }
+        if (!shown) { shown = wanted; front.show(wanted); return }
         shown = wanted
-        rear.path = wanted
+        rear.show(wanted)
         swap.restart()
     }
     Timer { id: swap; interval: 0; onTriggered: w._maybe() }

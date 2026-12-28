@@ -133,9 +133,9 @@ FocusScope {
         Behavior on opacity { NumberAnimation { duration: Motion.base } }
         Behavior on scale { NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.settle } }
         property bool flip: false
-        function go(it) { const next = flip ? pa : pb; next.source = g.online ? (it.thumb ?? "") : Paths.url(it.path); flip = !flip }
+        function go(it) { const next = flip ? pa : pb; next.reach = it.h > 0 ? Math.max(1, it.w / it.h * g.height / Math.max(1, g.width)) : 1; next.source = g.online ? (it.thumb ?? "") : Paths.url(it.path); flip = !flip }
         readonly property string scr: g.monitor || (Shell.screen?.name ?? "")
-        component Wide: Photo { anchors.fill: parent; radius: 0; decode: Math.ceil(g.width * 1.08); centre: Walls.offsetFor(room.scr)
+        component Wide: Photo { property real reach: 1; anchors.fill: parent; radius: 0; decode: Math.ceil(g.width * 1.08 * reach); centre: Walls.offsetFor(room.scr)
             transform: Translate { x: Theme.deep ? -Shell.pointer.x * 8 * g.k : 0; y: Theme.deep ? -Shell.pointer.y * 5 * g.k : 0 }
             anchors.margins: -10 * g.k
             property bool on: false
