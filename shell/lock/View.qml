@@ -60,7 +60,6 @@ FocusScope {
     Column {
         x: v.mx; anchors { bottom: parent.bottom; bottomMargin: 52 * v.k } opacity: v.r; spacing: 2 * v.k
         Txt { text: Clock.date.charAt(0).toUpperCase() + Clock.date.slice(1); size: Type.title; weight: 540 }
-        Txt { size: Type.lead; tone: 1; text: [Energy.hasBattery ? Math.round(Energy.level * 100) + Lang.t(" %") + (Energy.charging ? Lang.t(", cargando") : "") : "", Net.active || Net.wired ? Net.label : Lang.t("Sin conexión")].filter(s => s).join("  ·  ") }
     }
 
     // --- what still matters while away -----------------------------------------------------------------
