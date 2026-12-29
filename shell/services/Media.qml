@@ -7,7 +7,10 @@ import qs.core
 // MPRIS. Follows whatever is actually playing, unless a player is pinned.
 Singleton {
     id: root
-    readonly property var players: Mpris.players.values.filter(p => !p.dbusName.endsWith(".playerctld"))
+    readonly property var players: Mpris.players.values.filter(p => !p.dbusName.endsWith(".playerctld") && !idle(p))
+    // Browsers stay on the bus long after the last tab went quiet: stopped, they offer nothing.
+    // Other players keep their place while stopped if there is a track to go back to.
+    function idle(p) { return p.playbackState === MprisPlaybackState.Stopped && (!p.trackTitle || !p.canPlay || /\.(brave|chromium|chrome|firefox|librewolf|zen|vivaldi|opera|edge|msedge)\b/i.test(p.dbusName)) }
     property var pinned: null
     readonly property var _memo: ({ last: null })     // plain object on purpose: remembering must not re-evaluate
     readonly property var player: {
