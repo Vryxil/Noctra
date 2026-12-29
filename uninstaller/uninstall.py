@@ -39,6 +39,18 @@ def defaults(L, undo=False):
         elif undo: remove(p, False)
     return hit
 
+def unpoint():
+    """The session that is open keeps wearing a pointer about to be deleted: hand it the one from before."""
+    if not os.environ.get("HYPRLAND_INSTANCE_SIGNATURE") or not have("hyprctl"): return
+    try: p = json.loads(read(CONFIG / "noctra/config.json") or b"{}").get("pointer") or {}
+    except ValueError: return
+    was = p.get("before") or {}
+    if not was.get("theme"): return       # it was off already
+    theme, size = str(was["theme"]), str(int(was.get("size") or 24)); UI.act(T("puntero = {}", theme))
+    if UI.dry: return
+    succeeds("hyprctl", "eval", f"hl.env('XCURSOR_THEME', {json.dumps(theme)}); hl.env('XCURSOR_SIZE', '{size}')")
+    succeeds("hyprctl", "setcursor", theme, size)
+
 def removable(L):
     """Every package that arrived with NOCTRA, except what something else needs today.
     What was here before is not on the list to begin with."""
@@ -160,8 +172,10 @@ def uninstall(a):
             remove(p, e["root"])
     for l in d.get("links", []):
         if Path(l).is_symlink(): sudo("rm", "--", l)
+    held = {(g["schema"], g["key"]): out("gsettings", "get", g["schema"], g["key"]).strip("'") for g in d.get("settings", [])}
+    if held.get(("org.gnome.desktop.interface", "cursor-theme"), "").startswith("Noctra-Pointer"): unpoint()      # Hyprland writes these settings too when its pointer changes: first it, then them
     for g in d.get("settings", []):
-        now = out("gsettings", "get", g["schema"], g["key"]).strip("'")
+        now = held[g["schema"], g["key"]]
         if out("dconf", "read", "/" + g["schema"].replace(".", "/") + "/" + g["key"]) == g["before"]: continue
         if now not in g["ours"]: UI.note(T("{} lo has cambiado tú; se queda", g['key'])); continue
         UI.act(f"{g['key']} = {g['before'] or T("sin definir")}")
