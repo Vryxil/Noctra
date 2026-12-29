@@ -68,10 +68,6 @@ FocusScope {
         anchors { right: parent.right; rightMargin: v.mx; bottom: parent.bottom; bottomMargin: 48 * v.k } width: 420 * v.k; spacing: 14 * v.k; opacity: v.r
         Repeater { model: Config.lock.preview ? Notices.pending.slice(0, 3) : []
             Column { required property var modelData; width: parent.width; Txt { text: modelData.app + ": " + modelData.summary; weight: 560; width: parent.width; horizontalAlignment: Text.AlignRight } Txt { visible: text !== ""; text: modelData.body; tone: 1; width: parent.width; horizontalAlignment: Text.AlignRight } } }
-        // What is playing is told, not offered: until it opens, this screen only opens.
-        Row { visible: Media.present; anchors.right: parent.right; spacing: 14 * v.k
-            Column { anchors.verticalCenter: parent.verticalCenter; Txt { anchors.right: parent.right; text: Media.title; weight: 580; width: Math.min(implicitWidth, 250 * v.k) } Txt { anchors.right: parent.right; text: Media.artist; tone: 1; size: Type.caption; width: Math.min(implicitWidth, 250 * v.k) } }
-            Photo { width: 56 * v.k; height: width; radius: 14 * v.k; source: Media.art; visible: Media.art !== ""; decode: 128 } }
     }
 
     // --- the door ----------------------------------------------------------------------------------------
