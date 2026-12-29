@@ -62,7 +62,7 @@ Singleton {
     property bool _again: false
     function args(image) {
         const t = Config.theme
-        return { image: image || current, mode: t.mode, flavor: t.flavor, accent: t.accent, highContrast: t.highContrast, targets: [...t.targets, ...(Config.pointer.on ? ["pointer"] : [])], templates: Paths.templates,
+        return { image: image || current, mode: t.mode, flavor: t.flavor, accent: t.accent, highContrast: t.highContrast, targets: [...t.targets], templates: Paths.templates,
                  palette: t.locked ? t.saved[t.locked] ?? {} : {}, vars: { kittyOpacity: t.kittyOpacity, fontMono: Type.mono, fontText: Type.text, iconBase: t.icons, lang: Config.locale.language === "auto" ? "" : Lang.code } }
     }
     function retheme() {
@@ -92,7 +92,6 @@ Singleton {
         function onHighContrastChanged() { later.restart() } function onLockedChanged() { later.restart() } function onKittyOpacityChanged() { later.restart() }
         function onTargetsChanged() { later.restart() } function onIconsChanged() { later.restart() }
     }
-    Connections { target: Config.pointer; function onOnChanged() { if (Config.pointer.on) later.restart() } }
     Connections { target: Config.ui; function onFontMonoChanged() { later.restart() } }
     Connections { target: Config.locale; function onLanguageChanged() { later.restart() } }      // the login screen speaks it too
     Timer { id: later; interval: 120; onTriggered: root.retheme() }
@@ -151,7 +150,7 @@ Singleton {
         function onOnlineChanged() {
             if (!Engine.online) { root.busy = false; return }
             root.scan()
-            if (!Theme.palette.tokens || Theme.palette.image !== root.current || (Config.pointer.on && !Theme.palette.pointer) || root._again) root.retheme()
+            if (!Theme.palette.tokens || Theme.palette.image !== root.current || root._again) root.retheme()
             // the blurred copy lives in the cache, which anyone may empty
             else Engine.call("files.check", { path: Theme.palette.backdrop ?? "" }, r => { if (!r.exists) root.retheme() })
         }

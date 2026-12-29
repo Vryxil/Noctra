@@ -1,6 +1,5 @@
 #include "theme.hpp"
 #include "color.hpp"
-#include "cursor.hpp"
 #include <QProcess>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -338,8 +337,7 @@ QJsonObject generate(const QJsonObject &args) {
                     problems.append("SDDM: " + sddm + " no existe o no es escribible");
                     continue;
                 }
-                if (e["kind"] == "cursors") pal["pointer"] = cursor::write(out, vars);
-                else if (e["kind"] == "icons") {
+                if (e["kind"] == "icons") {
                     exportIcons(dir, out, vars);
                     // open KDE windows drop their cached folders
                     QDBusMessage m = QDBusMessage::createSignal("/KIconLoader", "org.kde.KIconLoader", "iconChanged");

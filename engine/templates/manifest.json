@@ -6,7 +6,6 @@
   { "target": "gtk",      "template": "gtk.css.tpl",        "output": "{config}/gtk-4.0/noctra.css" },
   { "target": "dolphin",  "template": "fonts.conf.tpl",     "output": "{state}/fonts.conf" },
   { "target": "dolphin",  "kind": "icons",                  "output": "{data}/icons/Noctra",                      "reload": "kde" },
-  { "target": "pointer",  "kind": "cursors",                "output": "{data}/icons/Noctra-Pointer" },
   { "target": "hyprland", "template": "hyprland.lua.tpl",   "output": "{config}/hypr/noctra/colors.lua" },
   { "target": "sddm",     "template": "sddm.conf.tpl",      "output": "{sddm}/theme.conf.user" }
 ]

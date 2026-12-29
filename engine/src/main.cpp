@@ -17,6 +17,7 @@
 #include "edid.hpp"
 #include "icons.hpp"
 #include "theme.hpp"
+#include "cursor.hpp"
 #include "files.hpp"
 #include "polkit.hpp"
 #include "share.hpp"
@@ -118,6 +119,7 @@ private:
         if (cmd == "theme.generate") async(id, [a] { return theme::generate(a); }, [](const QJsonValue &v) {
             QStringList h; for (const QJsonValue &x : v["hooks"].toArray()) h << x.toString(); theme::poke(h); theme::announce(v["mode"].toString() != "light"); });
         else if (cmd == "theme.preview") async(id, [a] { return theme::preview(a); });
+        else if (cmd == "pointer.write") async(id, [t = a["tokens"].toObject()] { return QJsonValue(cursor::write(Paths::env("XDG_DATA_HOME", "/.local/share") + "/icons/Noctra-Pointer", t)); });
         else if (cmd == "theme.still") async(id, [f = a["from"].toString(), t = a["to"].toString()] { return QJsonValue(theme::still(f, t)); });
         else if (cmd == "apps.roles") async(id, [] { return apps::roles(); });
         else if (cmd == "apps.choose") async(id, [r = a["role"].toString(), x = a["app"].toString()] { return apps::choose(r, x); });
@@ -197,7 +199,7 @@ static int oneShot(const QStringList &args) {
     if (verb != "theme" && verb != "preview") {
         fputs("uso: noctrad                      (modo servicio, JSON por stdin)\n"
               "     noctrad theme  --image F [--accent #hex] [--flavor fiel|vibrante|mineral|mono] [--mode dark|light]\n"
-              "                    [--targets kitty,dolphin,pointer,hyprland,sddm] [--templates DIR]\n"
+              "                    [--targets kitty,dolphin,hyprland,sddm] [--templates DIR]\n"
               "     noctrad preview --image F [...]\n     noctrad machine | touchpads\n     noctrad opens TIPO | terminal   (qué aplicación lo abre)\n     noctrad share [--allow-token]   (selector de pantalla para xdg-desktop-portal-hyprland)\n", stderr);
         return verb == "--help" || verb == "help" ? 0 : 2;
     }

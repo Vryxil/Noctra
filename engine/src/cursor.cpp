@@ -3,8 +3,12 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QPainterPathStroker>
+#include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <stdexcept>
+#include <thread>
+#include <vector>
 
 // Everything is drawn on a sheet of 32 units, which is one pixel each at the
 // usual size of 24. One light, from the upper left: the body is clear there and
@@ -15,11 +19,11 @@ namespace {
 constexpr double Sheet = 32, Rim = 1.15, Pen = 2.5;
 constexpr int Sizes[] = {24, 32, 48, 64, 72, 96};
 constexpr int Frames = 20, Delay = 50;
-const char *Version = "1";                            // goes up when the drawing changes
+const char *Version = "2";                            // goes up when the drawing changes
 
 struct Tones { QColor ink, rim, accent, accentInk, crit, critInk; };
 struct Layer { QPainterPath path; QBrush fill; bool rim = true; };
-struct Shape { QPointF hot; QVector<Layer> layers; };
+struct Shape { QPointF hot; QVector<Layer> layers; QVector<Layer> turns = {}; };     // turns: the one thing that moves, frame by frame
 
 QPainterPath rounded(const QVector<QPointF> &p, const QVector<double> &r) {
     QPainterPath out;
@@ -90,17 +94,21 @@ void badge(Shape &s, const QPainterPath &glyph, const QColor &back, const QColor
     s.layers << Layer{disc(Mark, 5), back, true} << Layer{glyph, ink, false};
 }
 
-void spinner(Shape &s, const Tones &t, QPointF c, double r, double w, int frame) {
-    QPainterPath ring, arc;
+void spinner(Shape &s, const Tones &t, QPointF c, double r, double w) {
+    QPainterPath ring;
     const QRectF box(c.x() - r, c.y() - r, 2 * r, 2 * r);
     ring.addEllipse(box);
-    const double at = 90 - 360.0 * frame / Frames;
-    arc.arcMoveTo(box, at); arc.arcTo(box, at, -105);
     QColor track = t.ink; track.setAlphaF(0.3);
-    s.layers << Layer{stroke(ring, w + 2 * Rim), t.rim, false} << Layer{stroke(ring, w), track, false} << Layer{stroke(arc, w), t.accent, false};
+    s.layers << Layer{stroke(ring, w + 2 * Rim), t.rim, false} << Layer{stroke(ring, w), track, false};
+    for (int f = 0; f < Frames; ++f) {
+        QPainterPath arc;
+        const double at = 90 - 360.0 * f / Frames;
+        arc.arcMoveTo(box, at); arc.arcTo(box, at, -105);
+        s.turns << Layer{stroke(arc, w), t.accent, false};
+    }
 }
 
-Shape draw(const QString &name, const Tones &t, int frame) {
+Shape draw(const QString &name, const Tones &t) {
     auto pen = [&](const QPainterPath &p, double w = Pen) { return Shape{{16, 16}, {{stroke(p, w), lit(t), true}}}; };
     if (name == "pointer") return hand(t, {6.2, 13.2, 13.9, 15}, line(12, 22, 7.8, 17.6, 3.7), {12, 4.8});
     if (name == "grab") return hand(t, {8.6, 6.4, 7.2, 9.8}, line(12, 22, 7.2, 17, 3.7), {16, 16});
@@ -143,11 +151,11 @@ Shape draw(const QString &name, const Tones &t, int frame) {
         p.addEllipse(QPointF(16, 16), 8, 8); p.addPath(poly({{10.4, 10.4}, {21.6, 21.6}}));
         return {{16, 16}, {{stroke(p, 3), t.crit, true}}};
     }
-    if (name == "wait") { Shape s{{16, 16}, {}}; spinner(s, t, {16, 16}, 8, 3.2, frame); return s; }
+    if (name == "wait") { Shape s{{16, 16}, {}}; spinner(s, t, {16, 16}, 8, 3.2); return s; }
 
     Shape s{{5, 4}, {arrow(t)}};
     const double x = Mark.x(), y = Mark.y();
-    if (name == "progress") spinner(s, t, Mark, 4.2, 2, frame);
+    if (name == "progress") spinner(s, t, Mark, 4.2, 2);
     else if (name == "copy") badge(s, stroke([&] { QPainterPath p = poly({{x - 2.4, y}, {x + 2.4, y}}); p.addPath(poly({{x, y - 2.4}, {x, y + 2.4}})); return p; }(), 1.5), t.accent, t.accentInk);
     else if (name == "alias") badge(s, stroke([&] { QPainterPath p = poly({{x - 2, y + 2}, {x + 2, y - 2}}); p.addPath(poly({{x - 1.1, y - 2}, {x + 2, y - 2}, {x + 2, y + 1.1}})); return p; }(), 1.4), t.accent, t.accentInk);
     else if (name == "context-menu") badge(s, stroke([&] { QPainterPath p; for (int i : {-1, 0, 1}) p.addPath(poly({{x - 2.1, y + i * 2.1}, {x + 2.1, y + i * 2.1}})); return p; }(), 1.1), t.accent, t.accentInk);
@@ -160,6 +168,11 @@ Shape draw(const QString &name, const Tones &t, int frame) {
     return s;
 }
 
+void lay(QPainter &p, const Layer &l, const Tones &t) {
+    if (l.rim) p.strokePath(l.path, QPen(t.rim, 2 * Rim, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    p.fillPath(l.path, l.fill);
+}
+
 QImage paint(const Shape &s, const Tones &t, int px) {
     const double k = px / Sheet;
     QImage body(px, px, QImage::Format_ARGB32_Premultiplied);
@@ -168,47 +181,77 @@ QImage paint(const Shape &s, const Tones &t, int px) {
         QPainter p(&body);
         p.setRenderHint(QPainter::Antialiasing);
         p.scale(k, k);
-        for (const Layer &l : s.layers) {
-            if (l.rim) p.strokePath(l.path, QPen(t.rim, 2 * Rim, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
-            p.fillPath(l.path, l.fill);
-        }
+        for (const Layer &l : s.layers) lay(p, l, t);
     }
-    // A soft shadow straight below: three passes of a box over the silhouette.
-    QVector<float> a(px * px), b(px * px);
+    // A soft shadow straight below: three passes of a box over the silhouette,
+    // each a running sum, so its cost does not grow with its reach.
+    std::vector<float> a(px * px), b(px * px);
     for (int y = 0; y < px; ++y) for (int x = 0; x < px; ++x) a[y * px + x] = qAlpha(reinterpret_cast<const QRgb *>(body.constScanLine(y))[x]);
     const int r = std::max(1, qRound(k));
-    for (int pass = 0; pass < 6; ++pass) {
-        const int dx = pass % 2 ? 0 : 1, dy = 1 - dx;
-        for (int y = 0; y < px; ++y) for (int x = 0; x < px; ++x) {
-            float v = 0;
-            for (int i = -r; i <= r; ++i) { const int u = x + i * dx, w = y + i * dy; if (u >= 0 && w >= 0 && u < px && w < px) v += a[w * px + u]; }
-            b[y * px + x] = v / (2 * r + 1);
+    const float part = 1.0f / (2 * r + 1);
+    std::vector<float> sum(px);
+    for (int pass = 0; pass < 3; ++pass) {
+        for (int y = 0; y < px; ++y) {
+            const float *in = &a[y * px];
+            float v = 0, *out = &b[y * px];
+            for (int x = 0; x < r; ++x) v += in[x];
+            for (int x = 0; x < px; ++x) { if (x + r < px) v += in[x + r]; if (x > r) v -= in[x - r - 1]; out[x] = v * part; }
         }
-        a.swap(b);
+        std::fill(sum.begin(), sum.end(), 0.0f);
+        for (int y = 0; y < r; ++y) for (int x = 0; x < px; ++x) sum[x] += b[y * px + x];
+        for (int y = 0; y < px; ++y) {
+            if (y + r < px) for (int x = 0; x < px; ++x) sum[x] += b[(y + r) * px + x];
+            if (y > r) for (int x = 0; x < px; ++x) sum[x] -= b[(y - r - 1) * px + x];
+            for (int x = 0; x < px; ++x) a[y * px + x] = sum[x] * part;
+        }
     }
     QImage out(px, px, QImage::Format_ARGB32_Premultiplied);
     const int drop = qRound(1.3 * k);
     for (int y = 0; y < px; ++y) for (int x = 0; x < px; ++x)
-        reinterpret_cast<QRgb *>(out.scanLine(y))[x] = qRgba(0, 0, 0, y >= drop ? int(a[(y - drop) * px + x] * 0.38f) : 0);
+        reinterpret_cast<QRgb *>(out.scanLine(y))[x] = qRgba(0, 0, 0, y >= drop ? std::max(0, int(a[(y - drop) * px + x] * 0.38f + 0.001f)) : 0);
     QPainter p(&out);
     p.drawImage(0, 0, body);
     return out;
 }
 
+// Only the part with something in it is kept: less to read, to hold and to move.
+// Sides stay whole multiples of the scales a size is used at, as Wayland demands.
+QRect trim(const QImage &img, int size) {
+    int x1 = img.width(), y1 = img.height(), x2 = -1, y2 = -1;
+    for (int y = 0; y < img.height(); ++y) {
+        const QRgb *l = reinterpret_cast<const QRgb *>(img.constScanLine(y));
+        for (int x = 0; x < img.width(); ++x) if (qAlpha(l[x])) { x1 = std::min(x1, x); x2 = std::max(x2, x); y1 = std::min(y1, y); y2 = std::max(y2, y); }
+    }
+    const int m = size == 96 ? 12 : size == 72 ? 3 : size >= 48 ? 2 : 1;
+    x1 -= x1 % m; y1 -= y1 % m;
+    return {x1, y1, (x2 - x1 + m) / m * m, (y2 - y1 + m) / m * m};
+}
+
 QByteArray encode(const QString &name, const Tones &t) {
-    const int frames = name == "wait" || name == "progress" ? Frames : 1;
+    const Shape s = draw(name, t);
+    const int frames = std::max<int>(1, s.turns.size());
     QByteArray toc, chunks;
     auto put = [](QByteArray &to, std::initializer_list<quint32> l) { for (quint32 v : l) { v = qToLittleEndian(v); to.append(reinterpret_cast<const char *>(&v), 4); } };
     const quint32 count = std::size(Sizes) * frames, start = 16 + 12 * count;
-    QVector<Shape> shapes;
-    for (int f = 0; f < frames; ++f) shapes << draw(name, t, f);
     for (const int size : Sizes) {
         const int px = qRound(size * Sheet / 24);
-        for (const Shape &s : shapes) {
-            const QImage img = paint(s, t, px);
+        const QImage still = paint(s, t, px);
+        const QRect box = trim(still, size);           // what turns does so inside its own ring
+        for (int f = 0; f < frames; ++f) {
+            QImage img = still.copy(box);              // beyond the sheet it is clear
+            if (!s.turns.isEmpty()) {
+                QPainter p(&img);
+                p.setRenderHint(QPainter::Antialiasing);
+                p.translate(-box.topLeft());
+                p.scale(px / Sheet, px / Sheet);
+                lay(p, s.turns[f], t);
+            }
             put(toc, {0xfffd0002u, quint32(size), quint32(start + chunks.size())});
-            put(chunks, {36, 0xfffd0002u, quint32(size), 1, quint32(px), quint32(px), quint32(s.hot.x() * px / Sheet), quint32(s.hot.y() * px / Sheet), quint32(frames > 1 ? Delay : 0)});
-            for (int y = 0; y < px; ++y) for (int x = 0; x < px; ++x) put(chunks, {reinterpret_cast<const QRgb *>(img.constScanLine(y))[x]});
+            put(chunks, {36, 0xfffd0002u, quint32(size), 1, quint32(box.width()), quint32(box.height()),
+                         quint32(int(s.hot.x() * px / Sheet) - box.x()), quint32(int(s.hot.y() * px / Sheet) - box.y()), quint32(frames > 1 ? Delay : 0)});
+            const qsizetype at = chunks.size();
+            chunks.resize(at + 4 * box.width() * box.height());
+            for (int y = 0; y < box.height(); ++y) qToLittleEndian<quint32>(img.constScanLine(y), box.width(), chunks.data() + at + 4 * y * box.width());
         }
     }
     QByteArray head("Xcur");
@@ -251,13 +294,24 @@ QString write(const QString &dest, const QJsonObject &k) {
 
     auto keep = [](const QString &path, const QByteArray &data) { if (!writeFile(path, data)) throw std::runtime_error("escritura fallida"); };
     QFile::remove(dest + "/tones");                    // half a theme must not pass for a whole one
+    std::atomic<int> next = 0;
+    std::atomic<bool> good = true;
+    auto work = [&] { for (int i; (i = next++) < Names.size();) if (!writeFile(dest + "/cursors/" + Names[i].first, encode(Names[i].first, t))) good = false; };
+    {
+        std::vector<std::jthread> hands;
+        for (int i = std::clamp<int>(std::thread::hardware_concurrency() / 2, 1, 4); --i > 0;) hands.emplace_back(work);
+        work();
+    }
+    if (!good) throw std::runtime_error("escritura fallida");
     for (const auto &[name, more] : Names) {
-        keep(dest + "/cursors/" + name, encode(name, t));
         for (const QString &n : QString(more).split(' ', Qt::SkipEmptyParts)) {
             const QString link = dest + "/cursors/" + n;
             if (QFile(link).symLinkTarget().isEmpty()) QFile::link(name, link);
         }
     }
+    // One shape alone, under another name: how Hyprland is made to read the rest again.
+    QDir().mkpath(dest + "/swap/cursors");
+    if (QFile(dest + "/swap/cursors/left_ptr").symLinkTarget().isEmpty()) QFile::link("../../cursors/default", dest + "/swap/cursors/left_ptr");
     // Nothing to inherit: Hyprland would take the shapes of whichever folder sorts first.
     keep(dest + "/index.theme", "[Icon Theme]\nName=NOCTRA\nComment=Pointer drawn from the wallpaper\n");
     keep(dest + "/tones", mark.toUtf8());
