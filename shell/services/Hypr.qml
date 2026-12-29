@@ -69,18 +69,22 @@ Singleton {
             const g = t.gestures ?? {}
             if (g.workspaces) l.push('hl.gesture({ fingers = ' + (g.fingers ?? 3) + ', direction = "horizontal", action = "workspace" })')
             if (g.dashboard) l.push('hl.gesture({ fingers = ' + (g.fingers ?? 3) + ', direction = "up", action = function() hl.dispatch(hl.dsp.global("noctra:dashboard")) end })')
-            l.push('return { panel = "' + root.edge + '" }')
+            l.push('return ' + root.tail)
             file.setText(l.join("\n") + "\n")
         }
     }
     FileView { id: file; path: Paths.hypr + "/settings.lua"; printErrors: false; atomicWrites: true; onLoaded: root.fit() }
     // The side where the panel holds its place: windows sit closer to it there.
     readonly property string edge: Config.ui.bar !== "fija" ? "" : Config.ui.barSide === "abajo" ? "bottom" : "top"
+    // Read back by init.lua, before the shell is up.
+    readonly property string tail: '{ panel = "' + edge + '"' + (Config.pointer.on ? ', pointer = "' + Pointer.name + '", pointer_size = ' + Config.pointer.size : "") + " }"
     onEdgeChanged: Qt.callLater(fit)
     Connections { target: Config; function onLoaded() { Qt.callLater(root.fit) } }
     function fit() {
         if (!on || !Config.ready || flush.running) return
-        if ((/panel = "(\w*)"/.exec(file.text())?.[1] ?? "top") !== edge) { save(); reloadSoon.restart() }
+        const now = file.text()
+        if ((/panel = "(\w*)"/.exec(now)?.[1] ?? "top") !== edge) { save(); reloadSoon.restart() }
+        else if (!now.includes("return " + tail)) save()
     }
 
     // --- monitors ----------------------------------------------------------------

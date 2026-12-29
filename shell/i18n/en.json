@@ -28,7 +28,7 @@
 "Cómo responde a tus dedos.": "How it responds to your fingers.",
 "touchpad natural tocar clic velocidad aceleración gestos bordes escribir": "touchpad natural scrolling tap click speed acceleration gestures edge typing",
 "La paleta sale del fondo de pantalla. Aquí decides cuánto.": "The palette comes from the wallpaper. Here you decide how much.",
-"tema paleta acento oscuro claro contraste kitty dolphin sddm": "theme palette accent dark light mode contrast kitty dolphin sddm",
+"tema paleta acento oscuro claro contraste kitty dolphin sddm puntero cursor ratón tamaño": "theme palette accent dark light mode contrast kitty dolphin sddm pointer cursor mouse size",
 "Dónde buscar, cómo encajar y cuándo cambiar.": "Where to look, how to fit and when to change.",
 "wallpaper carpeta rotación transición wallhaven encaje originales ocultar animado animados wallpaper engine waywallen steam vídeo descargas toplist últimos": "wallpaper background folder rotation transition wallhaven fit originals hide animated live wallpaper engine waywallen steam video downloads toplist latest",
 "Letra e iconos": "Type and icons",
@@ -1112,5 +1112,13 @@
 "Al buscar aplicaciones": "When finding applications",
 "Elegir solo con las flechas": "Choose with the arrow keys only",
 "El ratón y el touchpad no cambian la aplicación elegida ni desplazan la lista": "The mouse and touchpad do not change the chosen application or scroll the list",
+"Puntero": "Pointer",
+"Las aplicaciones que ya estaban abiertas pueden seguir con el anterior hasta que las reinicies.": "Applications that were already open may keep the previous one until you restart them.",
+"Puntero de NOCTRA": "NOCTRA pointer",
+"Dibujado con la paleta. Apagado, vuelve el que tenías": "Drawn with the palette. When off, the one you had comes back",
+"Tamaño del puntero": "Pointer size",
+"Normal": "Normal",
+"Grande": "Large",
+"Muy grande": "Very large",
 "Nada por aquí": "Nothing here"
 }

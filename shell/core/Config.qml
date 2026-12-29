@@ -27,6 +27,7 @@ Singleton {
     readonly property alias network: data.network
     readonly property alias bluetooth: data.bluetooth
     readonly property alias launcher: data.launcher
+    readonly property alias pointer: data.pointer
     readonly property alias weather: data.weather
     property bool ready: false
     property bool fresh: false            // there was no file: NOCTRA's first time here
@@ -185,6 +186,11 @@ Singleton {
         property JsonObject launcher: JsonObject {
             property var uses: ({})                  // desktop id -> times opened
             property bool keysOnly: true             // the list answers to the arrows, never to the pointer
+        }
+        property JsonObject pointer: JsonObject {
+            property bool on: true
+            property int size: 24                    // 24 | 32 | 48
+            property var before: ({})                // { theme, size }: the one to go back to
         }
         property JsonObject weather: JsonObject {
             property bool on: true

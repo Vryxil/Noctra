@@ -102,7 +102,8 @@ def hyprland(L, a):
     mine = ".en.lua" if LANGUAGE == "en" else ".lua"          # these two are read by a person
     L.put(H / "noctra/binds.lua", (I / f"binds{mine}").read_bytes(), keep=True)
     L.put(H / "noctra/user.lua", (I / f"user{mine}").read_bytes(), keep=True)
-    runtime(L, H / "noctra/colors.lua", H / "noctra/settings.lua")
+    runtime(L, H / "noctra/colors.lua", H / "noctra/settings.lua", DATA / "icons/Noctra-Pointer"); L.mkdir(DATA / "icons")
+    L.setting("org.gnome.desktop.interface", "cursor-theme", ["Noctra-Pointer"]); L.setting("org.gnome.desktop.interface", "cursor-size", ["24", "32", "48"])
     if (H / "hyprland.conf").exists() and not (H / "hyprland.lua").exists():
         UI.warn(T("Tienes hyprland.conf, pero Hyprland 0.55 y posteriores solo leen hyprland.lua. Tu archivo no se toca; pasa lo que quieras conservar a hypr/noctra/user.lua"))
     new = L.block(H / "hyprland.lua", ['local ok, err = pcall(require, "noctra")', 'if not ok then print("noctra: " .. tostring(err)) end'], "--", seed_config())

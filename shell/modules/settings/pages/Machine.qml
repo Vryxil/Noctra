@@ -46,7 +46,7 @@ Page {
         title: Lang.t("Configuración"); note: Lang.t("Un único archivo: ") + Paths.pretty(Paths.config + "/config.json") + Lang.t(". Puedes editarlo a mano y los cambios se aplican al guardar.")
         Line { title: Lang.t("Abrir la carpeta"); Button { text: Lang.t("Abrir"); glyph: "folder"; onClicked: { Shell.run(["xdg-open", Paths.config]); Shell.close() } } }
         Line { id: rs; property bool sure: false; title: Lang.t("Restaurar todo"); hint: sure ? Lang.t("Se perderán favoritos, colecciones y paletas guardadas") : Lang.t("Vuelve a la NOCTRA recién instalada"); Timer { running: rs.sure; interval: 5000; onTriggered: rs.sure = false }
-            Button { text: rs.sure ? Lang.t("Sí, restaurar") : Lang.t("Restaurar"); kind: "danger"; onClicked: { if (!rs.sure) { rs.sure = true; return } rs.sure = false; for (const s of ["ui", "theme", "wallpaper", "sounds", "notifications", "clipboard", "capture", "audio", "light", "perf", "lock", "network", "bluetooth", "launcher"]) Config.reset(s) } } }
+            Button { text: rs.sure ? Lang.t("Sí, restaurar") : Lang.t("Restaurar"); kind: "danger"; onClicked: { if (!rs.sure) { rs.sure = true; return } rs.sure = false; for (const s of ["ui", "theme", "wallpaper", "sounds", "notifications", "clipboard", "capture", "audio", "light", "perf", "lock", "network", "bluetooth", "launcher"]) Config.reset(s); Config.reset("pointer", ["on", "size"]) } } }
         Line { title: Lang.t("Reiniciar la shell"); Button { text: Lang.t("Reiniciar"); onClicked: Quickshell.reload(true) } }
     }
 }

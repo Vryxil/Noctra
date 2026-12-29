@@ -20,7 +20,7 @@ add_custom_command(OUTPUT ${GEN}.h COMMAND ${SCANNER} client-header ${XML} ${GEN
 add_custom_command(OUTPUT ${GEN}.c COMMAND ${SCANNER} private-code ${XML} ${GEN}.c DEPENDS ${XML})
 
 add_executable(noctrad
-  src/main.cpp src/color.cpp src/theme.cpp src/library.cpp src/clipboard.cpp
+  src/main.cpp src/color.cpp src/theme.cpp src/cursor.cpp src/library.cpp src/clipboard.cpp
   src/perf.cpp src/light.cpp src/edid.cpp src/icons.cpp src/session.cpp src/files.cpp src/share.cpp src/polkit.cpp src/apps.cpp src/shot.cpp ${GEN}.h ${GEN}.c)
 target_include_directories(noctrad PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 target_compile_options(noctrad PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-Wall -Wextra -fno-plt>)

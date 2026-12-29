@@ -104,6 +104,7 @@ Wallpaper Engine, si lo activaste, se va con lo demás. Tus capturas, los fondos
 - **Clima.** El panel principal enseña el cielo de tu ciudad; al pulsar la tarjeta, las próximas horas dejan sitio a los próximos días. La ciudad, las unidades y el interruptor están en Ajustes → Clima. Sin ciudad, o apagado, no se consulta nada.
 - **Notas.** En el panel principal, pulsa la tarjeta o `Tab` y escribe; `Intro` la guarda y al salir a medias también. Se quedan en tu equipo, en `~/.local/state/noctra/notes.txt`, una por línea. Al desinstalar se borran, salvo con `--keep-data`.
 - **Modo oscuro.** Navegadores y aplicaciones siguen el modo de Ajustes → Color. Los que estén en «claro» u «oscuro» fijo en sus propias preferencias no hacen caso al sistema.
+- **Puntero.** Sale del fondo, como lo demás, y cambia con él. En Ajustes → Color se elige el tamaño o se apaga, y entonces vuelve el que tenías. Una aplicación ya abierta puede tardar en notarlo hasta que la reinicies.
 - **Pantalla completa y bloqueo.** Los avisos esperan en silencio y al salir uno solo dice qué ha llegado; los críticos sí aparecen a pantalla completa. Con la sesión bloqueada solo se puede desbloquear.
 - **DNS.** El de Ajustes → Red se aplica mientras NOCTRA está en marcha, sin contraseña y sin tocar el perfil guardado de la red.
 - **Dolphin** toma los colores nuevos en la siguiente ventana que abras. Kitty y Hyprland, al momento.

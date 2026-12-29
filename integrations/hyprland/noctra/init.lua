@@ -70,6 +70,12 @@ if not os.getenv("QT_QPA_PLATFORMTHEME") then hl.env("QT_QPA_PLATFORMTHEME", "xd
 -- Pantallas, touchpad y gestos elegidos en Ajustes.
 local chosen = load("settings")
 
+-- El puntero de NOCTRA, para lo que se abra desde el principio.
+if type(chosen) == "table" and chosen.pointer then
+    hl.env("XCURSOR_THEME", chosen.pointer)
+    hl.env("XCURSOR_SIZE", tostring(chosen.pointer_size or 24))
+end
+
 -- El panel ya separa las ventanas del borde de la pantalla: en su lado basta
 -- con un respiro, y ellas ganan ese sitio.
 local gaps = { top = 14, right = 14, bottom = 14, left = 14 }

@@ -197,7 +197,7 @@ static int oneShot(const QStringList &args) {
     if (verb != "theme" && verb != "preview") {
         fputs("uso: noctrad                      (modo servicio, JSON por stdin)\n"
               "     noctrad theme  --image F [--accent #hex] [--flavor fiel|vibrante|mineral|mono] [--mode dark|light]\n"
-              "                    [--targets kitty,dolphin,hyprland,sddm] [--templates DIR]\n"
+              "                    [--targets kitty,dolphin,pointer,hyprland,sddm] [--templates DIR]\n"
               "     noctrad preview --image F [...]\n     noctrad machine | touchpads\n     noctrad opens TIPO | terminal   (qué aplicación lo abre)\n     noctrad share [--allow-token]   (selector de pantalla para xdg-desktop-portal-hyprland)\n", stderr);
         return verb == "--help" || verb == "help" ? 0 : 2;
     }

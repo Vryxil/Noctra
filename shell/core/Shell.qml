@@ -43,7 +43,7 @@ Singleton {
         { id: "red", text: Lang.t("Red"), about: Lang.t("Wi-Fi, cable y DNS."), words: Lang.t("wifi internet contraseña cable ethernet conexión dns cloudflare google quad9 adguard servidor") },
         { id: "bluetooth", text: "Bluetooth", about: Lang.t("Dispositivos cercanos y enlazados."), words: Lang.t("emparejar auriculares ratón teclado dispositivo") },
         { id: "touchpad", text: Lang.t("Panel táctil"), about: Lang.t("Cómo responde a tus dedos."), words: Lang.t("touchpad natural tocar clic velocidad aceleración gestos bordes escribir") },
-        { id: "color", text: "Color", about: Lang.t("La paleta sale del fondo de pantalla. Aquí decides cuánto."), words: Lang.t("tema paleta acento oscuro claro contraste kitty dolphin sddm") },
+        { id: "color", text: "Color", about: Lang.t("La paleta sale del fondo de pantalla. Aquí decides cuánto."), words: Lang.t("tema paleta acento oscuro claro contraste kitty dolphin sddm puntero cursor ratón tamaño") },
         { id: "fondos", text: Lang.t("Fondos"), about: Lang.t("Dónde buscar, cómo encajar y cuándo cambiar."), words: Lang.t("wallpaper carpeta rotación transición wallhaven encaje originales ocultar animado animados wallpaper engine waywallen steam vídeo descargas toplist últimos") },
         { id: "letra", text: Lang.t("Letra e iconos"), about: Lang.t("La voz escrita del sistema y el aspecto de tus archivos."), words: Lang.t("fuente tipografía iconos papirus carpeta tamaño escala interfaz") },
         { id: "movimiento", text: Lang.t("Movimiento"), about: Lang.t("Profundidad, transparencia y ritmo."), words: Lang.t("animaciones transparencia efectos cristal 3d reducir ritmo segundos semana lunes") },

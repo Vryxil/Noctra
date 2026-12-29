@@ -9,6 +9,7 @@ import qs.modules.settings
 Page {
     id: p
     readonly property var t: Config.theme
+    readonly property var pt: Config.pointer
     readonly property bool held: t.locked !== ""
     Group {
         note: p.held ? Lang.t("Mientras uses una paleta guardada, estos ajustes no cambian los colores.") : ""
@@ -48,6 +49,11 @@ Page {
             Line { required property var modelData; title: modelData.t; hint: modelData.h; Switch { checked: p.t.targets.includes(modelData.id); onToggled: v => Config.theme.targets = v ? [...p.t.targets, modelData.id] : p.t.targets.filter(x => x !== modelData.id) } }
         }
         Range { title: Lang.t("Opacidad de Kitty"); on: p.t.targets.includes("kitty"); value: p.t.kittyOpacity; from: 0.5; to: 1; onReleased: v => Config.theme.kittyOpacity = Math.round(v * 100) / 100; onMoved: v => {} }
+    }
+    Group {
+        title: Lang.t("Puntero"); note: p.pt.on ? Lang.t("Las aplicaciones que ya estaban abiertas pueden seguir con el anterior hasta que las reinicies.") : ""
+        Line { title: Lang.t("Puntero de NOCTRA"); hint: Lang.t("Dibujado con la paleta. Apagado, vuelve el que tenías"); Switch { checked: p.pt.on; onToggled: v => Config.pointer.on = v } }
+        Line { title: Lang.t("Tamaño del puntero"); on: p.pt.on; Tabs { options: [{ id: 24, text: Lang.t("Normal") }, { id: 32, text: Lang.t("Grande") }, { id: 48, text: Lang.t("Muy grande") }]; value: p.pt.size; onPicked: v => Config.pointer.size = v } }
     }
     aside: [
         // The palette explained by using it.
