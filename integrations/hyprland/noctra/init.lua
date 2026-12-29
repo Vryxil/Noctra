@@ -120,4 +120,9 @@ for _, b in ipairs(load("binds") or {}) do assign(b, "tuyos") end
 hl.on("hyprland.start", function() hl.exec_cmd("$HOME/.local/bin/noctra start") end)
 
 load("user")
+
+-- Con la sesión bloqueada la shell entra en este modo, donde no hay atajos: ni
+-- los de NOCTRA, ni los tuyos, ni los que Hyprland trae para el volumen, el
+-- brillo o la música. Hyprland no admite un modo vacío, y esta tecla no hace nada.
+hl.define_submap("noctra-bloqueo", function() hl.bind("XF86Launch9", function() end) end)
 return M

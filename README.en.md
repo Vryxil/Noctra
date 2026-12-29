@@ -105,7 +105,7 @@ Wallpaper Engine, if you turned it on, goes with the rest. Your screenshots, the
 - **Notes.** On the dashboard, press the card or `Tab` and write; `Enter` keeps the note, and so does leaving halfway. They stay on your machine, in `~/.local/state/noctra/notes.txt`, one per line. Uninstalling deletes them, unless you use `--keep-data`.
 - **Dark mode.** Browsers and applications follow the mode in Settings → Color. Those set to a fixed light or dark in their own preferences ignore the system.
 - **Pointer.** It comes from the wallpaper, like everything else, and changes with it. In Settings → Color you choose its size or turn it off, and then the one you had comes back. An application that is already open may not notice until you restart it.
-- **Fullscreen and lock.** Notifications wait silently, and afterwards a single one tells you what arrived; critical ones do show over fullscreen. While the session is locked, the only thing you can do is unlock it.
+- **Fullscreen and lock.** Notifications wait silently, and afterwards a single one tells you what arrived; critical ones do show over fullscreen. While the session is locked, the only thing you can do is unlock it: `Enter` or a click brings up the password, and no shortcut responds, not even volume, brightness or media.
 - **DNS.** The one in Settings → Network applies while NOCTRA is running, without a password and without touching the saved network profile.
 - **Dolphin** takes the new colors in the next window you open. Kitty and Hyprland, right away.
 - **Clipboard.** The history lives in memory. Anything password managers mark as secret, or that looks like a key, is discarded.

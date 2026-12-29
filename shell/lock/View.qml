@@ -5,8 +5,8 @@ import qs.design
 import qs.components
 import qs.services
 
-// At rest, a poster: the hour, enormous, and the wallpaper. At the first key
-// the poster steps back and becomes a door.
+// At rest, a poster: the hour, enormous, and the wallpaper. With Enter or
+// a click the poster steps back and becomes a door; no other key does anything.
 FocusScope {
     id: v
     property var door
@@ -21,13 +21,14 @@ FocusScope {
     NumberAnimation { id: arrive; target: v; property: "r"; to: 1; duration: Motion.drift; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.settle }
     Keys.onPressed: e => {
         e.accepted = true
-        if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { if (door.typed === "") door.awake = true; else door.submit() }
-        else if (e.key === Qt.Key_Escape) { door.erase(true); door.awake = false }
-        else if (e.key === Qt.Key_Backspace) door.erase(e.modifiers & Qt.ControlModifier)
-        else if (e.key === Qt.Key_U && (e.modifiers & Qt.ControlModifier)) door.erase(true)
-        else if (e.key === Qt.Key_CapsLock) Qt.callLater(Hypr.refresh)
+        if (e.key === Qt.Key_CapsLock) Qt.callLater(Hypr.refresh)
         // Super + Q is a shortcut that went nowhere, not a letter of the password.
-        else if (!(e.modifiers & (Qt.MetaModifier | Qt.ControlModifier)) && e.text !== "" && e.text.charCodeAt(0) >= 32 && e.text.charCodeAt(0) !== 127) door.type(e.text)
+        else if (e.modifiers & (Qt.MetaModifier | Qt.ControlModifier | Qt.AltModifier)) return
+        else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { if (!door.awake) door.awake = true; else door.submit() }
+        else if (!door.awake) return
+        else if (e.key === Qt.Key_Escape) { door.erase(true); door.awake = false }
+        else if (e.key === Qt.Key_Backspace) door.erase(false)
+        else if (e.text !== "" && e.text.charCodeAt(0) >= 32 && e.text.charCodeAt(0) !== 127) door.type(e.text)
     }
     MouseArea { anchors.fill: parent; hoverEnabled: false; onClicked: { v.forceActiveFocus(); v.door.awake = true } }
 

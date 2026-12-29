@@ -1,7 +1,7 @@
 -- Atajos de serie de NOCTRA. Cada actualización reescribe este archivo:
 -- los tuyos van en binds.lua, que manda sobre este.
 --   { combinación, acción, descripción, opciones }
--- Ninguno lleva «locked = true»: con la sesión bloqueada solo se puede desbloquear.
+-- Con la sesión bloqueada no responde ninguno, ni con «locked = true» (ver init.lua).
 local key = { repeating = true }
 
 return {

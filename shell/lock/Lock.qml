@@ -15,6 +15,7 @@ Item {
     property bool busy: pam.active
     property bool awake: false            // someone is here: the poster becomes a door
     signal refused()
+    onAwakeChanged: if (awake) rest.restart()
 
     WlSessionLock {
         id: lock

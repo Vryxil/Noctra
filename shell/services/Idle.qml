@@ -33,7 +33,14 @@ Singleton {
         }
     }
     // The compositor confirms the lock covers every output: only then sleep.
-    Connections { target: Shell; function onSecureChanged() { if (Shell.secure) { grace.stop(); Engine.call("session.ready") } } function onLockedChanged() { Engine.call("session.locked", { on: Shell.locked }); mark.setText(Shell.locked ? "1" : "") } }
+    Connections { target: Shell; function onSecureChanged() { if (Shell.secure) { grace.stop(); Engine.call("session.ready") } } function onLockedChanged() { Engine.call("session.locked", { on: Shell.locked }); mark.setText(Shell.locked ? "1" : ""); root.keys() } }
+    // Hyprland still runs, over a lock, the binds that ask for it, and its own config asks for volume, brightness
+    // and media. A submap without binds (see init.lua) silences them all. Said at birth too: a shell that died may have left it on.
+    function keys() {
+        const name = '"noctra-bloqueo"'
+        Hypr.run(Shell.locked ? 'hl.dispatch(hl.dsp.submap(' + name + '))' : 'if hl.get_current_submap() == ' + name + ' then hl.dispatch(hl.dsp.submap("reset")) end')
+    }
+    Component.onCompleted: if (Shell.onHyprland) keys()
     Timer { id: grace; interval: 3500; onTriggered: Engine.call("session.ready") }
     // If the shell dies while locked it must come back locked.
     FileView { id: mark; path: Paths.runtime + "/locked"; printErrors: false; blockLoading: true; onLoaded: if (text().trim() === "1") Shell.locked = true }
