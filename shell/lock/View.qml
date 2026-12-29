@@ -101,4 +101,7 @@ FocusScope {
         }
         Txt { anchors.horizontalCenter: parent.horizontalCenter; height: 24 * v.k; text: v.door.note || (v.door.caps ? Lang.t("Bloq Mayús está activado") : v.door.busy ? Lang.t("Comprobando") : ""); color: v.door.bad ? Theme.crit : Theme.inkSoft; weight: 540 }
     }
+
+    // Nothing here needs aiming: over all of it, the pointer goes unseen. Clicks pass through.
+    MouseArea { anchors.fill: parent; acceptedButtons: Qt.NoButton; cursorShape: Qt.BlankCursor }
 }
