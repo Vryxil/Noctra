@@ -24,6 +24,7 @@ Page {
     }
     Group {
         title: Lang.t("Pantalla de bloqueo")
+        Line { title: Lang.t("Apagarla tras"); hint: Lang.t("Sin tocar nada mientras está bloqueada"); Tabs { options: [p.mins[0], { id: 1, text: "1 min" }, ...p.mins.slice(1)]; value: p.c.lockedOffMinutes; onPicked: v => Config.lock.lockedOffMinutes = v } }
         Line { title: Lang.t("Mostrar el contenido de los avisos"); hint: Lang.t("Apagado, solo se ve cuántos hay"); Switch { checked: p.c.preview; onToggled: v => Config.lock.preview = v } }
         Line { title: Lang.t("Bloquear ahora"); hint: "Super + L"; Button { text: Lang.t("Bloquear"); glyph: "lock"; onClicked: Shell.lock() } }
     }

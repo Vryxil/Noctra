@@ -11,13 +11,14 @@ Singleton {
     property bool awake: false            // "no dormir" switch in the dashboard
     IdleMonitor { enabled: Config.lock.afterMinutes > 0 && !root.awake; timeout: Config.lock.afterMinutes * 60; respectInhibitors: true; onIsIdleChanged: if (isIdle) Shell.lock() }
     IdleMonitor {
-        enabled: Config.lock.screenOffMinutes > 0 && !root.awake
+        enabled: Config.lock.screenOffMinutes > 0 && !root.awake && !Shell.locked
         timeout: Config.lock.screenOffMinutes * 60
         respectInhibitors: true
-        onIsIdleChanged: root.screens(!isIdle)
+        // Locking switches this one off; that must not light a screen already resting.
+        onIsIdleChanged: if (!Shell.locked) root.screens(!isIdle)
     }
-    // Once locked there is no reason to keep the panel lit for long.
-    IdleMonitor { enabled: Shell.locked && !root.awake; timeout: 60; respectInhibitors: false; onIsIdleChanged: root.screens(!isIdle) }
+    // Once locked there is no reason to keep the panel lit for long: it has its own time, and only that one counts.
+    IdleMonitor { enabled: Shell.locked && Config.lock.lockedOffMinutes > 0 && !root.awake; timeout: Config.lock.lockedOffMinutes * 60; respectInhibitors: false; onIsIdleChanged: root.screens(!isIdle) }
     function screens(on) { Shell.hypr('hl.dispatch(hl.dsp.dpms({ action = "' + (on ? "on" : "off") + '" }))') }
 
     Connections {

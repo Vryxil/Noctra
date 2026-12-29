@@ -173,6 +173,7 @@ Singleton {
         property JsonObject lock: JsonObject {
             property int afterMinutes: 10
             property int screenOffMinutes: 15
+            property int lockedOffMinutes: 1         // the same once locked; 0 leaves it lit
             property bool beforeSleep: true
             property bool preview: false             // show notification contents while locked
             property bool agent: true                // ask for the administrator's password (polkit)
