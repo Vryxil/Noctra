@@ -91,8 +91,15 @@ Singleton {
             reply: n.hasInlineReply, replyHint: n.inlineReplyPlaceholder || Lang.t("Responder"), timeout: n.expireTimeout, silent: n.hints?.["suppress-sound"] === true
         }
         _live[id] = n
-        // Taken back by its own program: the message was read there.
-        n.closed.connect(why => { delete root._live[id]; if (why === NotificationCloseReason.CloseRequested) root._read(id); root._drop(id); root._strip(id) })
+        // Taken back by its own program: it was read there. A message read is
+        // a message done with; anything else stays in the history, no longer new.
+        n.closed.connect(why => {
+            delete root._live[id]
+            const back = why === NotificationCloseReason.CloseRequested
+            if (back) root._read(id)
+            root._drop(id)
+            if (back && e.category === "mensaje") { root.history = root.history.filter(h => h.id !== id); store.restart() } else root._strip(id)
+        })
         _add(e)
     }
     // Shell-made notices share the same path as everybody else's.
