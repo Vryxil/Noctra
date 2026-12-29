@@ -10,9 +10,14 @@ Item {
     property bool toast: false
     property bool piled: false             // on top of a folded group: a touch spreads it, its buttons still work
     property bool compact: false           // resting under others: only its edge matters
-    readonly property bool hot: hv.hovered || (reply.visible && reply.input.activeFocus)
+    readonly property bool hot: hv.hovered || reply.input.activeFocus
     readonly property bool critical: e.urgency === 2
     readonly property string pic: e.image && !String(e.image).startsWith("image://icon") && e.image !== e.icon ? e.image : ""
+    // A message brings the face of who wrote it, not a picture to look at. It rests
+    // small, and what can be done with it comes out when the pointer is on it.
+    readonly property bool chat: e.category === "mensaje"
+    readonly property bool face: chat && pic !== ""
+    readonly property bool open: !compact && (!chat || hot)
     property bool named: true
     signal gone()
     signal spread()
@@ -58,8 +63,9 @@ Item {
         Behavior on opacity { NumberAnimation { duration: Motion.quick } }
         Item {
             width: 44 * Theme.k; height: width
-            AppIcon { id: ic; anchors.fill: parent; name: c.e.icon ?? ""; size: parent.width; visible: path !== "" }
-            Rectangle { anchors.fill: parent; radius: width / 2; visible: !ic.visible; color: c.critical ? Theme.alpha(Theme.crit, 0.2) : Theme.wash
+            Photo { visible: c.face; anchors.fill: parent; source: c.face ? c.pic : ""; radius: width / 2; decode: Math.ceil(width * 2) }
+            AppIcon { id: ic; anchors { right: parent.right; bottom: parent.bottom; margins: c.face ? -4 * Theme.k : 0 } name: c.e.icon ?? ""; size: c.face ? 20 * Theme.k : parent.width; width: size; height: size; visible: path !== "" }
+            Rectangle { anchors.fill: parent; radius: width / 2; visible: !ic.visible && !c.face; color: c.critical ? Theme.alpha(Theme.crit, 0.2) : Theme.wash
                 Glyph { anchors.centerIn: parent; name: c.critical ? "alert" : c.e.glyph || "bell"; size: 22 * Theme.k; color: c.critical ? Theme.crit : Theme.accentSoft } }
         }
         Column {
@@ -72,15 +78,15 @@ Item {
                     Txt { visible: c.critical; text: Lang.t("Urgente"); size: Type.caption; weight: 600; color: Theme.crit } }
                 Button { anchors { right: parent.right; rightMargin: -6 * Theme.k; verticalCenter: parent.verticalCenter } visible: c.hot; glyph: "close"; kind: "plain"; size: 32 * Theme.k; onClicked: c.leave(1) }
             }
-            Txt { text: c.e.summary ?? ""; size: Type.lead; weight: 580; width: parent.width; wrapMode: Text.WordWrap; maximumLineCount: 2 }
-            Txt { visible: text !== ""; text: String(c.e.body ?? "").replace(/\n/g, "<br>"); textFormat: Text.StyledText; tone: 1; width: parent.width; wrapMode: Text.WordWrap; maximumLineCount: c.hot && !c.toast ? 14 : 3; lineHeight: 1.12; linkColor: Theme.accentSoft; onLinkActivated: l => Qt.openUrlExternally(l) }
-            Photo { visible: c.pic !== ""; width: parent.width; height: visible ? 170 * Theme.k : 0; source: c.pic; radius: Theme.rSmall }
+            Txt { text: c.e.summary ?? ""; size: Type.lead; weight: 580; width: parent.width; wrapMode: Text.WordWrap; maximumLineCount: c.chat && !c.hot ? 1 : 2 }
+            Txt { visible: text !== ""; text: String(c.e.body ?? "").replace(/\n/g, "<br>"); textFormat: Text.StyledText; tone: 1; width: parent.width; wrapMode: Text.WordWrap; maximumLineCount: c.hot && !c.toast ? 14 : c.chat && !c.hot ? 2 : 3; lineHeight: 1.12; linkColor: Theme.accentSoft; onLinkActivated: l => Qt.openUrlExternally(l) }
+            Photo { visible: c.pic !== "" && !c.face; width: parent.width; height: visible ? 170 * Theme.k : 0; source: c.face ? "" : c.pic; radius: Theme.rSmall }
             Rectangle { visible: c.e.progress >= 0; width: parent.width; height: 6 * Theme.k; radius: height / 2; color: Theme.wash; Rectangle { height: parent.height; radius: height / 2; color: Theme.accent; width: Math.max(height, parent.width * Math.min(100, c.e.progress) / 100); Behavior on width { NumberAnimation { duration: Motion.base } } } }
             Flow {
-                visible: c.e.actions?.length > 0 && !c.compact; width: parent.width; spacing: 8 * Theme.k; topPadding: 6 * Theme.k
+                visible: c.e.actions?.length > 0 && c.open; width: parent.width; spacing: 8 * Theme.k; topPadding: 6 * Theme.k
                 Repeater { model: c.e.actions ?? []; Button { required property var modelData; text: modelData.text; size: 38 * Theme.k; onClicked: Notices.invoke(c.e.id, modelData.id) } }
             }
-            Field { id: reply; visible: !!c.e.reply && !c.compact; width: parent.width; placeholder: c.e.replyHint ?? Lang.t("Responder"); onAccepted: t => { if (t.trim()) Notices.reply(c.e.id, t) } }
+            Field { id: reply; visible: !!c.e.reply && c.open; width: parent.width; placeholder: c.e.replyHint ?? Lang.t("Responder"); onAccepted: t => { if (t.trim()) Notices.reply(c.e.id, t) } }
         }
     }
 }
