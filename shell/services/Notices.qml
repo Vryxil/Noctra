@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Notifications
+import Quickshell.Wayland
 import qs.core
 
 // org.freedesktop.Notifications server, toast queue and persistent history.
@@ -62,9 +63,49 @@ Singleton {
         }
     }
 
-    function categoryOf(n) {
+    // --- web applications ------------------------------------------------------
+    // A browser signs with its own name and icon what an installed web app says, and
+    // leaves the site in the first line. The site leads back to the application.
+    readonly property var _webApps: DesktopEntries.applications.values.filter(a => /\s"?--app(-id)?=/.test(a.execString))
+    function _siteOf(n) {
+        if (!/brave|chrom|edge|vivaldi|opera/i.test(n.appName + " " + n.desktopEntry) && !_webApps.some(a => a.id === n.desktopEntry)) return null
+        const b = clean(n.body), m = /^<a href="https?:\/\/([^\/":]+)[^"]*">[^<]*<\/a>\s*/i.exec(b) ?? /^((?:[a-z0-9-]+\.)+[a-z][a-z0-9-]+)(?::\d+)?(?:\n\n|$)/i.exec(b)
+        return m ? { host: m[1].toLowerCase(), rest: b.slice(m[0].length) } : null
+    }
+    function _webApp(n, host) {
+        const own = _webApps.find(a => a.id === n.desktopEntry)
+        if (own || !host) return own ?? null
+        const at = _webApps.find(a => a.execString.includes("--app=https://" + host))
+        if (at) return at
+        // Its launcher only keeps a name: every word of it has to come from the site, and
+        // the other way round, so that YouTube Music never answers for YouTube.
+        const plain = ["www", "web", "app", "m", "business", "messenger", "online"]
+        const parts = host.split(".").slice(0, -1).filter(x => !plain.includes(x))
+        if (!parts.length) return null
+        return _webApps.find(a => { const w = a.name.toLowerCase().split(/[^a-z0-9]+/).filter(x => x && !plain.includes(x)); return w.length > 0 && w.every(x => parts.includes(x)) && parts.every(x => w.includes(x)) }) ?? null
+    }
+    // Sites tell how many are waiting in the title: "(2) WhatsApp". Once nothing waits, or its
+    // window is in front with nothing waiting, what that application had said has been read.
+    function _seenIn(web, until) { for (const h of history.filter(h => h.web === web && h.category === "mensaje" && h.time <= until)) dismiss(h.id) }
+    Instantiator {
+        model: ToplevelManager.toplevels
+        delegate: Scope {
+            id: win
+            required property var modelData
+            readonly property string web: { const a = modelData.appId && root._webApps.length ? DesktopEntries.heuristicLookup(modelData.appId) : null; return a && root._webApps.includes(a) ? a.id : "" }
+            readonly property bool waits: /\(\d+\+?\)/.test(modelData.title)
+            readonly property bool front: modelData.activated
+            property real since: 0
+            function look() { if (web && !waits) { since = Date.now(); sure.restart() } }
+            onWaitsChanged: if (waits) sure.stop(); else look()
+            onFrontChanged: if (front) look()
+            Timer { id: sure; interval: 1500; onTriggered: root._seenIn(win.web, win.since) }      // the title may come a little after the notice
+        }
+    }
+
+    function categoryOf(n, from) {
         if (n.urgency === NotificationUrgency.Critical) return "critico"
-        const c = String(n.hints?.category ?? ""), who = (n.appName + " " + n.desktopEntry).toLowerCase()
+        const c = String(n.hints?.category ?? ""), who = (n.appName + " " + n.desktopEntry + " " + (from ?? "")).toLowerCase()
         if (/^(im|email|call|presence)/.test(c) || /telegram|discord|signal|whatsapp|slack|thunderbird|element|matrix|mail|teams/.test(who)) return "mensaje"
         if (/spotify|mpd|mpv|vlc|music|rhythmbox/.test(who)) return "medios"
         return "sistema"
@@ -81,11 +122,12 @@ Singleton {
         const sync = n.hints?.["x-canonical-private-synchronous"] ?? ""
         const old = history.find(h => h.nid === n.id && _live[h.id]) ?? (sync ? history.find(h => h.sync === sync) : null)
         const id = old?.id ?? (Date.now() + "-" + (_seq++))
+        const site = _siteOf(n), web = _webApp(n, site?.host)
         const e = {
-            id: id, nid: n.id, sync: sync, time: Date.now(), app: n.appName || Lang.t("Aplicación"), desktop: n.desktopEntry,
-            summary: clean(n.summary), body: clean(n.body), icon: _iconPath(n), image: n.image,
+            id: id, nid: n.id, sync: sync, time: Date.now(), app: web?.name || n.appName || Lang.t("Aplicación"), desktop: web?.id ?? n.desktopEntry, web: web?.id ?? "",
+            summary: clean(n.summary), body: web && site ? site.rest : clean(n.body), icon: (web?.icon && Quickshell.iconPath(web.icon, true)) || _iconPath(n), image: n.image,
             urgency: n.urgency === NotificationUrgency.Critical ? 2 : n.urgency === NotificationUrgency.Low ? 0 : 1,
-            category: categoryOf(n), transient: n.transient, resident: n.resident, progress: n.hints?.value ?? -1,
+            category: categoryOf(n, (site?.host ?? "") + " " + (web?.name ?? "")), transient: n.transient, resident: n.resident, progress: n.hints?.value ?? -1,
             actions: n.actions.map(a => ({ id: a.identifier, text: a.text })).filter(a => a.id !== "default"),
             hasDefault: n.actions.some(a => a.identifier === "default"),
             reply: n.hasInlineReply, replyHint: n.inlineReplyPlaceholder || Lang.t("Responder"), timeout: n.expireTimeout, silent: n.hints?.["suppress-sound"] === true
