@@ -35,4 +35,8 @@ Page {
     Group { visible: p.trouble !== ""; Line { title: Lang.t("No se pudo cambiar"); hint: p.trouble } }
     Set { title: Lang.t("Cada día"); ids: ["web", "mail", "files", "terminal"] }
     Set { title: Lang.t("Al abrir un archivo"); ids: ["text", "image", "video", "audio", "pdf", "archive"]; note: Lang.t("Vale para todo el sistema, no solo para NOCTRA. Los formatos que la aplicación elegida no sabe abrir se quedan con la suya.") }
+    Group {
+        title: Lang.t("Al buscar aplicaciones")
+        Line { title: Lang.t("Elegir solo con las flechas"); hint: Lang.t("El ratón y el touchpad no cambian la aplicación elegida ni desplazan la lista"); Switch { checked: Config.launcher.keysOnly; onToggled: v => Config.launcher.keysOnly = v } }
+    }
 }

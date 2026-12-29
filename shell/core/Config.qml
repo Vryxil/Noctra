@@ -181,7 +181,10 @@ Singleton {
         property JsonObject displays: JsonObject { property var monitors: ({}) }
         property JsonObject network: JsonObject { property var dns: ({}) }      // connection uuid, or "*" -> { id, v4, v6 }
         property JsonObject bluetooth: JsonObject { property bool off: false }   // switched off here: it stays off after a restart
-        property JsonObject launcher: JsonObject { property var uses: ({}) }    // desktop id -> times opened
+        property JsonObject launcher: JsonObject {
+            property var uses: ({})                  // desktop id -> times opened
+            property bool keysOnly: true             // the list answers to the arrows, never to the pointer
+        }
         property JsonObject weather: JsonObject {
             property bool on: true
             property var place: ({})                 // { name, region, lat, lon }; nothing is asked without one

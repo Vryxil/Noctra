@@ -44,7 +44,7 @@
 "Todo lo que se abre sin tocar el ratón.": "Everything that opens without touching the mouse.",
 "teclado teclas combinaciones super shortcuts recordar": "keyboard keys combinations super shortcuts keybindings remember",
 "Con qué se abre cada cosa.": "What opens each thing.",
-"predeterminadas navegador correo archivos terminal editor texto imágenes fotos vídeo música pdf comprimidos abrir con por defecto": "default browser mail email files terminal editor text images photos video music pdf archives zip open with",
+"predeterminadas navegador correo archivos terminal editor texto imágenes fotos vídeo música pdf comprimidos abrir con por defecto lanzador buscador flechas teclado ratón touchpad": "default browser mail email files terminal editor text images photos video music pdf archives zip open with launcher search arrows keyboard mouse touchpad",
 "Qué te interrumpe y cómo suena.": "What interrupts you and how it sounds.",
 "notificaciones sonidos no molestar silenciar duración pantalla completa": "notifications alerts sounds do not disturb mute duration fullscreen",
 "Qué se recuerda, cuánto tiempo y qué nunca.": "What is remembered, for how long and what never is.",
@@ -1110,5 +1110,8 @@
 "Mes": "Month",
 "6 meses": "6 months",
 "Año": "Year",
+"Al buscar aplicaciones": "When finding applications",
+"Elegir solo con las flechas": "Choose with the arrow keys only",
+"El ratón y el touchpad no cambian la aplicación elegida ni desplazan la lista": "The mouse and touchpad do not change the chosen application or scroll the list",
 "Nada por aquí": "Nothing here"
 }

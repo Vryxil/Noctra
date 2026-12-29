@@ -14,6 +14,7 @@ FocusScope {
     readonly property real k: Theme.k
     readonly property real mx: Math.max(72 * k, width * 0.11)
     readonly property real top_: height * 0.15
+    readonly property bool keysOnly: Config.launcher.keysOnly
     property int index: 0
     property int deed: -1                  // -1 opens it; 0.. one of its own actions
     readonly property var pick: hits[index] ?? null
@@ -72,7 +73,7 @@ FocusScope {
         Txt { visible: ask.text !== "" && l.hits.length === 0; x: 18 * l.k; y: 12 * l.k; text: Lang.t("Nada se llama así"); size: Type.title; tone: 2 }
         ListView {
             id: list
-            anchors.fill: parent; clip: true; model: l.hits.length; currentIndex: l.index; boundsBehavior: Flickable.StopAtBounds
+            anchors.fill: parent; clip: true; model: l.hits.length; currentIndex: l.index; boundsBehavior: Flickable.StopAtBounds; interactive: !l.keysOnly
             highlightMoveDuration: Motion.base; highlightMoveVelocity: -1; highlightResizeDuration: 0
             highlight: Rectangle { radius: Theme.r; color: Theme.washPress }
             delegate: Item {
@@ -86,7 +87,8 @@ FocusScope {
                 Txt { id: nm; anchors { left: ic.right; leftMargin: 20 * l.k; verticalCenter: parent.verticalCenter } text: row.q.name; size: Type.title; weight: row.on ? 580 : 480; tone: row.on ? 0 : 1; width: Math.min(implicitWidth, row.width - 200 * l.k) }
                 Txt { visible: !row.q.app; anchors { left: nm.right; leftMargin: 14 * l.k; baseline: nm.baseline } text: row.q.hint ?? ""; tone: 2 }
                 // Hover follows a moving pointer only, or the list would fight the arrows.
-                MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onPositionChanged: l.index = row.index; onClicked: l.go(row.q, -1) }
+                // With keysOnly it still takes the click, or the stage behind would close.
+                MouseArea { anchors.fill: parent; hoverEnabled: !l.keysOnly; cursorShape: l.keysOnly ? Qt.ArrowCursor : Qt.PointingHandCursor; onPositionChanged: if (!l.keysOnly) l.index = row.index; onClicked: if (!l.keysOnly) l.go(row.q, -1) }
             }
         }
     }
