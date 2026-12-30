@@ -1,6 +1,10 @@
 /* Generado por NOCTRA. Solo toca los diálogos: sobre todo los de abrir y
    guardar archivos de las aplicaciones que dibujan el suyo en vez de pedírselo
    al escritorio. Las ventanas de los programas no cambian. */
+/* De aquí toma Telegram, a través de Qt, el color de acento del sistema. Va
+   rebajado hacia la base porque encima se escribe en blanco, y el acento, en
+   oscuro, es demasiado claro para eso. */
+@define-color theme_selected_bg_color {{accent|mix:72}};
 window.dialog, dialog.background, window.dialog > headerbar, dialog > headerbar, window.dialog .dialog-action-area, window.dialog > .titlebar { background-color: {{base}}; background-image: none; color: {{ink}}; border-color: transparent; box-shadow: none; }
 window.dialog > headerbar button, dialog > headerbar button { background-color: {{surface}}; background-image: none; color: {{ink}}; border: none; border-radius: 11px; box-shadow: none; text-shadow: none; }
 window.dialog button.suggested-action, dialog button.suggested-action { background-color: {{ink}}; background-image: none; color: {{void}}; }

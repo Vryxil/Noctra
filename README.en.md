@@ -99,6 +99,7 @@ Wallpaper Engine, if you turned it on, goes with the rest. Your screenshots, the
 ## Good to know
 
 - **Open and save dialogs.** NOCTRA acts as the file picker through `xdg-desktop-portal`. Firefox, GTK 4 and Qt applications use it as is. Those that draw their own GTK dialog receive the palette. An application that is already open picks it up when restarted.
+- **Telegram.** With “System accent color” on in its chat settings, it takes NOCTRA's accent when it starts: after changing the wallpaper, quit it completely and open it again. The Arch package gets it when opened from NOCTRA's launcher.
 - **Screen sharing.** When OBS, a browser or a video call wants to see something, NOCTRA asks what: a screen, a window, a workspace or an area you draw. “Do not ask again” lets that application remember the choice.
 - **Administrator password.** NOCTRA asks for it when an application needs permission, in place of whichever polkit agent you had. Turn it off in Settings → Power and lock. `sudo` in a terminal still asks in the terminal.
 - **Weather.** The dashboard shows the sky of your city; press the card and the next hours give way to the next days. The city, the units and the switch are in Settings → Weather. Without a city, or switched off, nothing is asked.

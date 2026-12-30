@@ -88,10 +88,16 @@ Singleton {
     // Sends a Lua expression to Hyprland (0.55+ speaks Lua only).
     // Programs get back the Qt theme the shell gave up for itself (see bin/noctra).
     readonly property string qtTheme: Quickshell.env("NOCTRA_QT_THEME") || ""
-    function run(command, dir) { Quickshell.execDetached({ command: command, workingDirectory: dir || Paths.home, environment: qtTheme ? { QT_QPA_PLATFORMTHEME: qtTheme } : {} }) }
+    function run(command, dir, env) { Quickshell.execDetached({ command: command, workingDirectory: dir || Paths.home, environment: Object.assign(qtTheme ? { QT_QPA_PLATFORMTHEME: qtTheme } : {}, env) }) }
+    // Telegram and its forks take the system colour from Qt, and Qt only asks GTK,
+    // where NOCTRA leaves it, on desktops of that family. Elsewhere it is always blue.
+    function accentEnv(id) {
+        const d = Quickshell.env("XDG_CURRENT_DESKTOP") || "Hyprland"
+        return /telegram|ayugram|64gram|materialgram|forkgram/i.test(id) && !/gnome/i.test(d) ? { XDG_CURRENT_DESKTOP: d + ":GNOME" } : {}
+    }
     function launch(entry) {
         const u = Object.assign({}, Config.launcher.uses); u[entry.id] = (u[entry.id] ?? 0) + 1; Config.launcher.uses = u
-        run(entry.runInTerminal ? ["kitty", ...entry.command] : entry.command, entry.workingDirectory)
+        run(entry.runInTerminal ? ["kitty", ...entry.command] : entry.command, entry.workingDirectory, accentEnv(entry.id))
     }
     function hypr(lua) { if (onHyprland) Quickshell.execDetached(["hyprctl", "eval", lua]) }
 }

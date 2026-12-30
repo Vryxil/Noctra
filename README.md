@@ -99,6 +99,7 @@ Wallpaper Engine, si lo activaste, se va con lo demás. Tus capturas, los fondos
 ## Conviene saber
 
 - **Diálogos de abrir y guardar.** NOCTRA hace de selector de archivos mediante `xdg-desktop-portal`. Firefox, las aplicaciones GTK 4 y las Qt lo usan sin más. Las que dibujan su propio diálogo GTK reciben la paleta. Una aplicación ya abierta lo nota al reiniciarla.
+- **Telegram.** Con «Color de acento del sistema» activado en sus ajustes de chat, toma el acento de NOCTRA al arrancar: si cambias de fondo, ciérralo del todo y vuelve a abrirlo. El paquete de Arch lo recibe cuando se abre desde el lanzador de NOCTRA.
 - **Compartir pantalla.** Cuando OBS, un navegador o una videollamada quiere ver algo, NOCTRA pregunta qué: una pantalla, una ventana, un escritorio o el sector que dibujes. «No volver a preguntar» deja que esa aplicación recuerde la elección.
 - **Contraseña de administrador.** La pide NOCTRA cuando una aplicación necesita permiso, en lugar del agente de polkit que hubiera. Se apaga en Ajustes → Energía y bloqueo. `sudo` en una terminal sigue preguntando en la terminal.
 - **Clima.** El panel principal enseña el cielo de tu ciudad; al pulsar la tarjeta, las próximas horas dejan sitio a los próximos días. La ciudad, las unidades y el interruptor están en Ajustes → Clima. Sin ciudad, o apagado, no se consulta nada.
